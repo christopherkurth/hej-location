@@ -123,7 +123,12 @@ final class Recalculate_Job implements Job {
 				$location = $repository->get( $post_id );
 				$place    = null === $location ? null : $provider->reverse( $location->latitude, $location->longitude, $lang, $location->precision );
 
-				if ( null !== $place && $repository->update_name( $post_id, $formatter->format( $place ), $place->country_code ) ) {
+				// The precision follows a region or country answer, but not
+				// while only the base data is loaded: that would coarsen every
+				// post to its country for good.
+				$limit = null === $place || null === $location || $provider->is_limited() ? null : $place->limit( $location->precision );
+
+				if ( null !== $place && $repository->update_name( $post_id, $formatter->format( $place ), $place->country_code, $limit ) ) {
 					++$updated;
 				}
 			}

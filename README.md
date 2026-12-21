@@ -4,8 +4,9 @@ Attaches locations to posts of any post type. Later versions will add a current 
 Privacy comes first: precise coordinates are never shown, and a location is private unless it is marked public.
 
 > **Status: 0.x – in development, private.** 0.1.0 laid the foundation (data model,
-> settings, uninstall, translations). 0.2.0 adds the local place database with search
-> and reverse search. There is no editor UI and no front-end output yet.
+> settings, uninstall, translations). 0.2.0 added the local place database with search
+> and reverse search. 0.3.0 adds entering locations in the block editor and the classic
+> editor. There is no current location and no front-end output yet.
 
 ## Requirements
 
@@ -19,14 +20,31 @@ composer install    # dev tools only, the plugin has no runtime dependencies
 composer lint       # PHPCS: WordPress Coding Standards + PHPCompatibility
 composer lint:fix   # fix what PHPCS can fix
 composer analyse    # PHPStan, level 6
+
+npm ci              # Node version in .nvmrc; dev tools only
+npm run build       # src-js/ → build/ (wp-scripts), needed for the editor UI
+npm run start       # the same, rebuilt on every change
+npm run lint:js     # ESLint (WordPress rules)
+npm run lint:css    # Stylelint
 ```
 
-Translations:
+`build/` is not in the repository; the release workflow builds it, and the release ZIP
+contains it (`src-js/`, `node_modules/` and `package*.json` are left out, see `.distignore`).
+
+Translations (run `npm run build` first: the JS strings are read from `build/`, so the
+JSON files match the scripts WordPress loads):
 
 ```sh
-wp i18n make-pot . languages/hej-location.pot --exclude=vendor,bin,tests
+wp i18n make-pot . languages/hej-location.pot --exclude=vendor,bin,tests,.cache,node_modules,src-js
+wp i18n update-po languages/hej-location.pot languages/
 wp i18n make-mo languages
-wp i18n make-json languages --no-purge   # translations for assets/js/database.js
+wp i18n make-json languages   # build/*.js and assets/js/database.js
+```
+
+Search order check (needs the full place database):
+
+```sh
+wp eval-file tests/search-ranking.php --use-include
 ```
 
 Bundled place data (development only, `bin/` is not in the release ZIP):
@@ -73,6 +91,11 @@ Post meta (only for post types enabled in the settings):
 | `_hej_location_precision` | Output precision: `exact`, `locality`, `region`, `country` |
 | `_hej_location_name_origin` | `auto` or `manual` |
 | `_hej_location_source` | `device`, `photo` or `manual` |
+| `_hej_location_captured_at` | When the location was taken, ISO 8601 UTC (photo capture time, else time of entry) |
+| `_hej_location_rev` | Change counter for the block editor (no location data, REST `edit` context only) |
+
+Attachment meta: `_hej_location_gps` caches the GPS data read from the original image file
+(`{ lat, lng, captured_at }` or `{ none: true }`).
 
 Rules:
 
@@ -80,9 +103,66 @@ Rules:
 - The output precision is never finer than the storage precision (the coarser level wins).
 - The `geo_*` fields follow the [WordPress Geodata](https://codex.wordpress.org/Geodata) convention and may be shared with other plugins.
   HEJ Location registers them only where no one else did, and on uninstall it deletes them only from posts that have `_hej_location_exact`.
-- No meta field is exposed in the REST API (`show_in_rest => false`).
+- No location field is exposed in the REST API (`show_in_rest => false`). The only
+  exception is `_hej_location_rev`, a counter without location data, in the `edit` context.
+  The editor reads and writes locations through `hej-location/v1/posts/<id>/location`.
 
 Precision levels round to 6 / 2 / 1 / 0 decimals (about 0.1 m / 1 km / 10 km / 100 km).
+
+## Entering a location
+
+Post types enabled in the settings get a panel **Location** in the block editor (document
+settings) and a meta box in the classic editor. Both use the same React components.
+
+Without a location, there are three ways in; each gives a **suggestion** to adjust before saving:
+
+1. **Use my location** – the browser's geolocation (`enableHighAccuracy`, 15 s timeout).
+   The accuracy (± m) suggests the precision: up to 100 m exact, 5 km locality, 50 km region,
+   else country (filter `hej_location/accuracy_thresholds`). The suggestion is never finer
+   than the default output precision. Without HTTPS or permission, a hint explains why.
+2. **Use location from photo** – the featured image and the images in the post (image and
+   gallery blocks, `wp-image-<id>` in the classic editor) that have GPS data, with thumbnail,
+   file name and capture time.
+3. **Search** – suggestions from the place database from 2 letters ("Place, Region, Country";
+   "found via …" if the hit came through another name). Optionally coordinates by hand.
+
+The suggestion: place name (typing makes it `manual`; "Restore automatic name"), precision
+(levels finer than the storage precision are disabled; changing it looks up a new automatic
+name; if only a region or country is found, the precision becomes that coarse), public (on for new locations), and the source. A set location shows a summary with
+"Change" and "Remove location".
+
+Saving happens with the post, not right away: in the block editor after the post was saved
+(`editor.savePost`, not on autosave or preview) through the REST endpoint, only if the
+location changed; in the classic editor through hidden fields on `save_post` (nonce,
+`edit_post`, no autosave or revision). While only the base data of the place database is
+loaded, places are found at most as countries, and the editor says so.
+
+**Existing Geodata.** Posts with `geo_*` from other code but without `_hej_location_exact`
+show "Existing location data found" with **Adopt**: coordinates taken as exact (the storage
+precision still rounds), source manual, the name kept as manual name (or looked up when
+empty), the default output precision, public only if `geo_public` is 1. `wp hej-location adopt`
+does the same for all posts of a site.
+
+**Coordinates 0/0** (both values below 0.0001°) are what devices and importers write without a
+position. They count as no location everywhere: the endpoint answers 400, the editor refuses
+them, photos with 0/0 are not offered, and foreign `geo_*` with 0/0 are shown as invalid and
+never adopted (their fields stay untouched). One check: `Location::is_null_island()`.
+
+**GPS of images.** Read with `exif_read_data()` from the original file
+(`wp_get_original_image_path()`; scaled copies have no EXIF), with `DateTimeOriginal` and
+`OffsetTimeOriginal` as capture time. Cached on upload and on first use. The media library
+shows "This image contains GPS data" in the attachment details (display only). Without the
+PHP extension `exif`, images give no GPS data.
+
+### HEJ Microblog
+
+Where `hej_micro` is enabled in HEJ Location:
+
+- HEJ Location hides HEJ Microblog's own location UI (filter `hej_micro/location_ui`): it
+  writes `geo_*` with exact coordinates and without `_hej_location_exact`.
+- **Transitional:** HEJ Microblog removes GPS from the image files and keeps it in
+  `_hej_micro_gps`. Until HEJ Microblog serves `hej_location/attachment_gps` itself,
+  HEJ Location reads that meta through the filter (priority 20, only if nobody answered).
 
 ## Place database
 
@@ -97,6 +177,10 @@ data (CC BY 4.0): searching and reverse search never contact another server.
   Any site admin (`manage_options`) may load it; the status shows who did it on which site.
 - Imports always write into `_new` tables and switch over with one atomic `RENAME TABLE`,
   so the old data stays in use until the new data is complete.
+- The base data is imported automatically only when the tables are missing or empty, or when
+  the status says `base` with an outdated hash and the table holds no more than base data.
+  A lost or invalid status is rebuilt from the tables instead (`base` or `unknown`; the
+  settings page then asks for an update). A full version is never replaced automatically.
 - Status: site options `hej_location_db` (dataset, data date, places, imported at/by)
   and `hej_location_db_schema`. Temporary files go to `uploads/hej-location/` of the
   main site and are removed after every run.
@@ -124,6 +208,20 @@ or Application Passwords.
 | `/names/start`, `/names/step`, `/names/cancel` | POST | `manage_options` | – (current site) |
 | `/places` | GET | `edit_posts` | `search` (2–100 chars), `lang` (`de`, `en`, empty), `limit` (1–10) |
 | `/places/reverse` | GET | `edit_posts` | `lat`, `lng`, `precision` (`exact`, `locality`, `region`, `country`), `lang` |
+| `/posts/<id>/location` | GET, PUT, DELETE | `edit_post` for this post, enabled post type | PUT: `lat`, `lng`, `precision`, `address`, `country_code`, `name_origin`, `source`, `public`, `captured_at` |
+| `/attachments/gps` | GET | `upload_files`, and `edit_post` per image | `ids` (1–50, comma-separated), `refresh` |
+
+Search and reverse results contain `address` (the name as it would be stored, in the
+site's name format); a search hit found through another name has it in `matched`. The
+reverse result has `limited: true` while only the base data is loaded (then at most a country).
+
+`/posts/<id>/location` answers `{ location, legacy }`: `location` with the **exact**
+coordinates (for editors only, never public), `legacy` with foreign `geo_*` data that can be
+adopted. `/attachments/gps` lists only images with GPS data (`id`, `filename`, `thumbnail`,
+`captured_at`, `lat`, `lng`); images the user may not edit are left out silently.
+
+Search order: one score per place, `log10(population + 10)` + 2 for a name equal to the query
+− 0.25 per character the matching name is longer + 0.4 for localities.
 
 ### WP-CLI
 
@@ -135,6 +233,7 @@ wp hej-location db reset [--yes]
 wp hej-location places search <query> [--lang=de|en|] [--limit=10]
 wp hej-location places reverse <lat> <lng> [--precision=region] [--lang=de]
 wp hej-location names recalculate      # per site, use --url
+wp hej-location adopt [--post_type=<type>] [--dry-run]   # adopt foreign geo_* data, per site
 ```
 
 ### PHP API
@@ -172,6 +271,8 @@ time budget per step).
 | `hej_location/jobs` | filter | `array<string, Job> $jobs` |
 | `hej_location/job_time_budget` | filter | `int $seconds` per job step (1–60, default 10) |
 | `hej_location/uninstalled` | action | – (after the per-site cleanup) |
+| `hej_location/accuracy_thresholds` | filter | `array{exact: int, locality: int, region: int}` – GPS accuracy limits in metres for the suggested precision (default 100 / 5,000 / 50,000) |
+| `hej_location/attachment_gps` | filter | `null\|array{lat, lng, captured_at}`, `int $attachment_id` – **integration hook**, runs before the image file is read; return the GPS data of images whose files no longer contain it (e.g. HEJ Microblog), or null. `captured_at`: Unix time or ISO 8601. Not cached. |
 
 PHP API:
 
@@ -182,6 +283,10 @@ $repository = new Repository();
 $repository->save( $post_id, new Location( 50.927, 11.589, 'Jena, Germany', 'DE', Precision::LOCALITY, Name_Origin::AUTO, Source::DEVICE, true ) );
 $location = $repository->get( $post_id ); // ?Location
 ```
+
+`Location` has an optional last parameter `captured_at` (Unix time, UTC).
+`Provider` implementations need `is_limited(): bool` since 0.3.0 (true while `reverse()` can
+answer at most with a country).
 
 ## License
 

@@ -66,11 +66,20 @@ final class Upgrader {
 		// A new base file with a plugin update replaces the base data, but
 		// only while nothing more is loaded: the full dataset contains the
 		// base data and is updated on request only (it needs a download).
-		return null === $status || ( Status::BASE === $status['dataset'] && Data_Info::get()['base_hash'] !== $status['data_hash'] );
+		return null === $status || self::base_outdated( $status );
 	}
 
 	/**
 	 * Installs or updates the schema and the base data if needed.
+	 *
+	 * The base data is imported only
+	 * - when the places table is missing or empty, or
+	 * - when the status says "base" explicitly and its hash differs from the
+	 *   bundled file, and the table holds no more than base data.
+	 *
+	 * A missing or invalid status alone never imports: it is rebuilt from the
+	 * tables (Status::reconstruct()). A loaded full version is never replaced
+	 * by the base data automatically.
 	 *
 	 * @return void
 	 */
@@ -85,11 +94,33 @@ final class Upgrader {
 			Schema::install();
 		}
 
+		$places = Schema::exists() ? Schema::count_places() : 0;
 		$status = Status::get();
-		if ( null === $status || ( Status::BASE === $status['dataset'] && Data_Info::get()['base_hash'] !== $status['data_hash'] ) || 0 === Schema::count_places() ) {
+
+		if ( 0 === $places ) {
 			( new Base_Importer() )->import_and_swap();
+		} elseif ( null === $status ) {
+			Status::reconstruct( $places );
+		} elseif ( self::base_outdated( $status ) ) {
+			if ( $places <= Status::base_limit() ) {
+				( new Base_Importer() )->import_and_swap();
+			} else {
+				// "base" in the status, but far more places in the table:
+				// the status is wrong, not the data.
+				Status::reconstruct( $places );
+			}
 		}
 
 		delete_site_transient( self::LOCK );
+	}
+
+	/**
+	 * Whether the status says base data whose hash differs from the bundled file.
+	 *
+	 * @param array<string, mixed> $status Status::get() result.
+	 * @return bool
+	 */
+	private static function base_outdated( array $status ): bool {
+		return Status::BASE === $status['dataset'] && Data_Info::get()['base_hash'] !== $status['data_hash'];
 	}
 }

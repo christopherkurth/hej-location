@@ -23,6 +23,18 @@ defined( 'ABSPATH' ) || exit;
 final readonly class Location {
 
 	/**
+	 * Coordinates closer to 0/0 than this (in degrees, both values) are
+	 * treated as no location.
+	 *
+	 * 0/0 ("Null Island", in the sea off Ghana) is what devices, cameras and
+	 * importers write when they had no position. Real places there are
+	 * practically never meant.
+	 *
+	 * @var float
+	 */
+	public const float NULL_ISLAND_TOLERANCE = 0.0001;
+
+	/**
 	 * ISO 3166-1 alpha-2 code in upper case, or an empty string.
 	 *
 	 * @var string
@@ -40,6 +52,8 @@ final readonly class Location {
 	 * @param Name_Origin $name_origin  Where the place name comes from.
 	 * @param Source      $source       Where the coordinates come from.
 	 * @param bool        $is_public    Whether the location may be shown.
+	 * @param int|null    $captured_at  When the location was taken (Unix time, UTC): the
+	 *                                  photo's capture time, else the moment it was entered.
 	 *
 	 * @throws InvalidArgumentException If a coordinate or the country code is invalid.
 	 */
@@ -52,6 +66,7 @@ final readonly class Location {
 		public Name_Origin $name_origin = Name_Origin::AUTO,
 		public Source $source = Source::MANUAL,
 		public bool $is_public = false,
+		public ?int $captured_at = null,
 	) {
 		// is_finite() also rejects NAN, which would pass both range checks.
 		if ( ! is_finite( $latitude ) || $latitude < -90.0 || $latitude > 90.0 ) {
@@ -69,5 +84,19 @@ final readonly class Location {
 		}
 
 		$this->country_code = $country_code;
+	}
+
+	/**
+	 * Whether coordinates are the placeholder 0/0 rather than a place.
+	 *
+	 * The one check for all input: editor, REST, meta box, photos, adoption.
+	 * Not done in the constructor, so stored data stays readable.
+	 *
+	 * @param float $latitude  Latitude.
+	 * @param float $longitude Longitude.
+	 * @return bool
+	 */
+	public static function is_null_island( float $latitude, float $longitude ): bool {
+		return abs( $latitude ) < self::NULL_ISLAND_TOLERANCE && abs( $longitude ) < self::NULL_ISLAND_TOLERANCE;
 	}
 }

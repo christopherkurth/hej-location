@@ -30,6 +30,7 @@ final readonly class Place {
 	 * @param float      $latitude     Latitude.
 	 * @param float      $longitude    Longitude.
 	 * @param Place_Type $type         Type.
+	 * @param string     $matched      Name the search matched, if it is not $name; '' otherwise.
 	 */
 	public function __construct(
 		public string $provider,
@@ -41,7 +42,32 @@ final readonly class Place {
 		public float $latitude,
 		public float $longitude,
 		public Place_Type $type,
+		public string $matched = '',
 	) {
+	}
+
+	/**
+	 * A precision no finer than this place can back up.
+	 *
+	 * A region or country as answer means nothing finer is known about the
+	 * coordinates, so "locality" would promise more than the name says. A
+	 * locality limits nothing: exact stays exact.
+	 *
+	 * @param Precision $precision Requested precision.
+	 * @return Precision
+	 */
+	public function limit( Precision $precision ): Precision {
+		return Place_Type::LOCALITY === $this->type ? $precision : Precision::coarser( $precision, $this->precision() );
+	}
+
+	/**
+	 * Copy with the name a search matched.
+	 *
+	 * @param string $matched Matched name.
+	 * @return Place
+	 */
+	public function with_matched( string $matched ): Place {
+		return new Place( $this->provider, $this->id, $this->name, $this->region, $this->country, $this->country_code, $this->latitude, $this->longitude, $this->type, $matched );
 	}
 
 	/**
@@ -56,7 +82,7 @@ final readonly class Place {
 	/**
 	 * Plain array, e.g. for REST and WP-CLI.
 	 *
-	 * @return array{provider: string, id: string, name: string, region: string, country: string, country_code: string, latitude: float, longitude: float, type: string, precision: string}
+	 * @return array{provider: string, id: string, name: string, region: string, country: string, country_code: string, latitude: float, longitude: float, type: string, precision: string, matched: string}
 	 */
 	public function to_array(): array {
 		return array(
@@ -70,6 +96,7 @@ final readonly class Place {
 			'longitude'    => $this->longitude,
 			'type'         => $this->type->value,
 			'precision'    => $this->precision()->value,
+			'matched'      => $this->matched,
 		);
 	}
 }

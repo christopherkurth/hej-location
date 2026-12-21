@@ -1,0 +1,136 @@
+/**
+ * "Use my location": position of the device.
+ */
+import { Button, Notice } from '@wordpress/components';
+import { useState } from '@wordpress/element';
+import { __ } from '@wordpress/i18n';
+
+import { fromAccuracy, suggest } from '../lib/precision';
+import { isNullIsland, newLocation } from '../lib/location';
+
+/**
+ * Timeout of the position request in milliseconds.
+ *
+ * @type {number}
+ */
+const TIMEOUT = 15000;
+
+/**
+ * Explanation for a failed position request.
+ *
+ * Shown as a hint, not as an error: a refused permission or a missing
+ * HTTPS connection is a normal situation, not a fault of the site.
+ *
+ * @param {number} code GeolocationPositionError code.
+ * @return {string} Hint.
+ */
+function hint( code ) {
+	switch ( code ) {
+		case 1:
+			return __(
+				'Your browser did not allow access to your location. You can allow it in the site settings of your browser, or search for the place instead.',
+				'hej-location'
+			);
+		case 3:
+			return __(
+				'Your location could not be determined in time. Try again outdoors or search for the place instead.',
+				'hej-location'
+			);
+		default:
+			return __(
+				'Your location is not available right now. Search for the place instead.',
+				'hej-location'
+			);
+	}
+}
+
+/**
+ * Button that turns the device position into a location.
+ *
+ * @param {Object}                                     props          Props.
+ * @param {(location: Object, place?: Object) => void} props.onPick   Receives the new location.
+ * @param {(message: string) => void}                  props.onStatus Receives status messages for screen readers.
+ * @param {boolean}                                    props.disabled Whether another step is running.
+ * @return {Element} Element.
+ */
+export default function DeviceLocation( { onPick, onStatus, disabled } ) {
+	const [ busy, setBusy ] = useState( false );
+	const [ message, setMessage ] = useState( '' );
+
+	const available =
+		window.isSecureContext &&
+		'undefined' !== typeof navigator &&
+		!! navigator.geolocation;
+
+	function locate() {
+		setMessage( '' );
+
+		if ( ! available ) {
+			setMessage(
+				__(
+					'Your location can only be used on a secure connection (HTTPS) in a browser that supports it. Search for the place instead.',
+					'hej-location'
+				)
+			);
+			return;
+		}
+
+		setBusy( true );
+		onStatus( __( 'Determining your location …', 'hej-location' ) );
+
+		navigator.geolocation.getCurrentPosition(
+			( position ) => {
+				setBusy( false );
+
+				if (
+					isNullIsland(
+						position.coords.latitude,
+						position.coords.longitude
+					)
+				) {
+					onStatus( '' );
+					setMessage( hint( 2 ) );
+					return;
+				}
+
+				const accuracy = Math.round( position.coords.accuracy );
+
+				onPick(
+					newLocation( {
+						lat: Number( position.coords.latitude.toFixed( 6 ) ),
+						lng: Number( position.coords.longitude.toFixed( 6 ) ),
+						precision: suggest( fromAccuracy( accuracy ) ),
+						source: 'device',
+						accuracy,
+					} )
+				);
+			},
+			( error ) => {
+				setBusy( false );
+				onStatus( '' );
+				setMessage( hint( error.code ) );
+			},
+			{ enableHighAccuracy: true, timeout: TIMEOUT, maximumAge: 60000 }
+		);
+	}
+
+	return (
+		<div className="hej-location-method">
+			<Button
+				variant="secondary"
+				onClick={ locate }
+				isBusy={ busy }
+				disabled={ disabled || busy }
+				accessibleWhenDisabled
+				__next40pxDefaultSize
+			>
+				{ __( 'Use my location', 'hej-location' ) }
+			</Button>
+			{ message && (
+				<Notice status="info" isDismissible={ false }>
+					{ message }
+				</Notice>
+			) }
+		</div>
+	);
+}

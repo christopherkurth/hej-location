@@ -11,12 +11,20 @@ namespace HejChris\Location;
 
 use HejChris\Location\Admin\Database_Notice;
 use HejChris\Location\Admin\Database_Section;
+use HejChris\Location\Cli\Adopt_Command;
 use HejChris\Location\Cli\Db_Command;
 use HejChris\Location\Cli\Names_Command;
 use HejChris\Location\Cli\Places_Command;
 use HejChris\Location\Database\Upgrader;
+use HejChris\Location\Editor\Assets;
+use HejChris\Location\Editor\Meta_Box;
+use HejChris\Location\Integration\Microblog;
+use HejChris\Location\Media\Attachment_Gps;
+use HejChris\Location\Media\Gps_Notice;
 use HejChris\Location\Meta\Meta_Registry;
+use HejChris\Location\Rest\Attachments_Controller;
 use HejChris\Location\Rest\Database_Controller;
+use HejChris\Location\Rest\Location_Controller;
 use HejChris\Location\Rest\Places_Controller;
 use HejChris\Location\Settings\Settings;
 use HejChris\Location\Settings\Settings_Page;
@@ -54,8 +62,18 @@ final class Plugin {
 		( new Upgrader() )->register();
 		( new Database_Controller() )->register();
 		( new Places_Controller() )->register();
+		( new Location_Controller( $settings ) )->register();
+
+		$gps = new Attachment_Gps();
+		$gps->register();
+		( new Attachments_Controller( $gps ) )->register();
+		( new Microblog( $settings ) )->register();
 
 		if ( is_admin() ) {
+			$assets = new Assets( $settings );
+			$assets->register();
+			( new Meta_Box( $settings, $assets ) )->register();
+			( new Gps_Notice( $gps ) )->register();
 			( new Settings_Page( $settings, new Database_Section() ) )->register();
 			( new Database_Notice() )->register();
 		}
@@ -64,6 +82,7 @@ final class Plugin {
 			\WP_CLI::add_command( 'hej-location db', Db_Command::class );
 			\WP_CLI::add_command( 'hej-location places', Places_Command::class );
 			\WP_CLI::add_command( 'hej-location names', Names_Command::class );
+			\WP_CLI::add_command( 'hej-location adopt', Adopt_Command::class );
 		}
 	}
 

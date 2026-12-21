@@ -66,6 +66,35 @@ final class Meta_Registry {
 	public const string SOURCE = '_hej_location_source';
 
 	/**
+	 * When the location was taken, ISO 8601 in UTC ("2026-12-21T10:00:00Z").
+	 *
+	 * Photo capture time, else the moment it was entered. Stage 4 decides
+	 * with it whether a current location is still fresh.
+	 *
+	 * @var string
+	 */
+	public const string CAPTURED_AT = '_hej_location_captured_at';
+
+	/**
+	 * Change counter for the block editor (integer, no location data).
+	 *
+	 * The location is saved through its own endpoint, not as post meta.
+	 * Bumping this counter makes the post dirty, so "Update" becomes active
+	 * when only the location changed.
+	 *
+	 * @var string
+	 */
+	public const string REV = '_hej_location_rev';
+
+	/**
+	 * Attachment meta: cached GPS data of the original image file,
+	 * array( 'lat', 'lng', 'captured_at' ) or array( 'none' => true ).
+	 *
+	 * @var string
+	 */
+	public const string ATTACHMENT_GPS = '_hej_location_gps';
+
+	/**
 	 * Geodata latitude, in output precision only.
 	 *
 	 * @var string
@@ -122,7 +151,7 @@ final class Meta_Registry {
 	 * @return string[]
 	 */
 	public static function own_keys(): array {
-		return array( self::EXACT, self::COUNTRY, self::PRECISION, self::NAME_ORIGIN, self::SOURCE );
+		return array( self::EXACT, self::COUNTRY, self::PRECISION, self::NAME_ORIGIN, self::SOURCE, self::CAPTURED_AT );
 	}
 
 	/**
@@ -200,11 +229,37 @@ final class Meta_Registry {
 				'description'       => 'Origin of the coordinates.',
 				'sanitize_callback' => array( self::class, 'sanitize_source' ),
 			),
+			self::CAPTURED_AT => array(
+				'type'              => 'string',
+				'description'       => 'When the location was taken (ISO 8601, UTC).',
+				'sanitize_callback' => array( self::class, 'sanitize_captured_at' ),
+			),
 		);
 
 		foreach ( $fields as $key => $args ) {
 			register_post_meta( $post_type, $key, $this->args( $args ) );
 		}
+
+		// The only field in the REST API, and only in the edit context: the
+		// block editor bumps it to enable "Update". It holds no location data.
+		register_post_meta(
+			$post_type,
+			self::REV,
+			$this->args(
+				array(
+					'type'              => 'integer',
+					'description'       => 'Change counter of the location (no location data).',
+					'default'           => 0,
+					'sanitize_callback' => 'absint',
+					'show_in_rest'      => array(
+						'schema' => array(
+							'type'    => 'integer',
+							'context' => array( 'edit' ),
+						),
+					),
+				)
+			)
+		);
 	}
 
 	/**
@@ -382,6 +437,18 @@ final class Meta_Registry {
 	 */
 	public static function sanitize_source( $value ): string {
 		return ( Source::tryFrom( is_string( $value ) ? $value : '' ) ?? Source::MANUAL )->value;
+	}
+
+	/**
+	 * Sanitizes a capture time.
+	 *
+	 * @param mixed $value Raw value.
+	 * @return string ISO 8601 in UTC, or empty if invalid.
+	 */
+	public static function sanitize_captured_at( $value ): string {
+		$time = is_string( $value ) && '' !== $value ? strtotime( $value ) : false;
+
+		return false === $time ? '' : gmdate( 'Y-m-d\TH:i:s\Z', $time );
 	}
 
 	/**

@@ -38,12 +38,25 @@ interface Provider {
 	/**
 	 * Places whose name starts with the query.
 	 *
+	 * A place found through another name than its displayed one should carry
+	 * that name in Place::$matched (Place::with_matched()).
+	 *
 	 * @param string $query Query.
 	 * @param string $lang  Language.
 	 * @param int    $limit Maximum results.
 	 * @return Place[]
 	 */
 	public function search( string $query, string $lang, int $limit ): array;
+
+	/**
+	 * Whether reverse() can only answer coarsely right now (at most the
+	 * country), e.g. while a provider's detailed data is not loaded.
+	 *
+	 * @since 0.3.0
+	 *
+	 * @return bool
+	 */
+	public function is_limited(): bool;
 
 	/**
 	 * The place at the coordinates, in the requested precision.

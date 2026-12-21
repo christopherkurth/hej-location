@@ -70,6 +70,8 @@ final class Repository {
 		// or unreadable geo_public means private.
 		$is_public = '1' === (string) get_post_meta( $post_id, Meta_Registry::GEO_PUBLIC, true );
 
+		$captured_at = strtotime( (string) get_post_meta( $post_id, Meta_Registry::CAPTURED_AT, true ) );
+
 		try {
 			return new Location(
 				latitude: (float) $exact['lat'],
@@ -80,6 +82,7 @@ final class Repository {
 				name_origin: $name_origin,
 				source: $source,
 				is_public: $is_public,
+				captured_at: false === $captured_at ? null : $captured_at,
 			);
 		} catch ( InvalidArgumentException ) {
 			// Stored data was changed outside this plugin. Treat it as no
@@ -119,6 +122,12 @@ final class Repository {
 		update_post_meta( $post_id, Meta_Registry::PRECISION, $output->value );
 		update_post_meta( $post_id, Meta_Registry::NAME_ORIGIN, $location->name_origin->value );
 		update_post_meta( $post_id, Meta_Registry::SOURCE, $location->source->value );
+
+		if ( null === $location->captured_at ) {
+			delete_post_meta( $post_id, Meta_Registry::CAPTURED_AT );
+		} else {
+			update_post_meta( $post_id, Meta_Registry::CAPTURED_AT, gmdate( 'Y-m-d\TH:i:s\Z', $location->captured_at ) );
+		}
 
 		/**
 		 * Fires after a location was saved.
@@ -181,15 +190,20 @@ final class Repository {
 	/**
 	 * Replaces the automatic place name and country of a post.
 	 *
-	 * Leaves coordinates, precision and visibility alone. Does nothing for a
+	 * Leaves the exact coordinates and visibility alone. Does nothing for a
 	 * name the author typed (see can_overwrite_name()).
 	 *
-	 * @param int    $post_id      Post ID.
-	 * @param string $address      New place name.
-	 * @param string $country_code ISO 3166-1 alpha-2 code, empty allowed.
+	 * With $precision, the output precision becomes at least that coarse
+	 * (never finer), and geo_latitude/geo_longitude are rounded again: a name
+	 * that is only a region or country must not come with finer coordinates.
+	 *
+	 * @param int            $post_id      Post ID.
+	 * @param string         $address      New place name.
+	 * @param string         $country_code ISO 3166-1 alpha-2 code, empty allowed.
+	 * @param Precision|null $precision    Coarsest precision the new name backs up.
 	 * @return bool Whether the name was written.
 	 */
-	public function update_name( int $post_id, string $address, string $country_code ): bool {
+	public function update_name( int $post_id, string $address, string $country_code, ?Precision $precision = null ): bool {
 		$country_code = strtoupper( trim( $country_code ) );
 
 		if ( ! $this->can_overwrite_name( $post_id ) || ( '' !== $country_code && 1 !== preg_match( '/^[A-Z]{2}$/', $country_code ) ) ) {
@@ -198,6 +212,18 @@ final class Repository {
 
 		update_post_meta( $post_id, Meta_Registry::GEO_ADDRESS, $address );
 		update_post_meta( $post_id, Meta_Registry::COUNTRY, $country_code );
+
+		$location = null === $precision ? null : $this->get( $post_id );
+
+		if ( null !== $location && null !== $precision ) {
+			$output = Precision::coarser( $location->precision, $precision );
+
+			if ( $output !== $location->precision ) {
+				update_post_meta( $post_id, Meta_Registry::PRECISION, $output->value );
+				update_post_meta( $post_id, Meta_Registry::GEO_LATITUDE, (string) $output->round( $location->latitude ) );
+				update_post_meta( $post_id, Meta_Registry::GEO_LONGITUDE, (string) $output->round( $location->longitude ) );
+			}
+		}
 
 		/**
 		 * Fires after an automatic place name was recalculated.
@@ -211,6 +237,16 @@ final class Repository {
 		do_action( 'hej_location/name_updated', $post_id, $address, $country_code );
 
 		return true;
+	}
+
+	/**
+	 * Whether the post exists and its post type is enabled.
+	 *
+	 * @param int $post_id Post ID.
+	 * @return bool
+	 */
+	public function supports_post( int $post_id ): bool {
+		return $this->supports( $post_id );
 	}
 
 	/**

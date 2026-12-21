@@ -10,6 +10,7 @@ declare(strict_types=1);
 namespace HejChris\Location\Rest;
 
 use HejChris\Location\Location\Precision;
+use HejChris\Location\Places\Formatter;
 use HejChris\Location\Places\GeoNames_Provider;
 use HejChris\Location\Places\Language;
 use HejChris\Location\Places\Place;
@@ -128,7 +129,9 @@ final class Places_Controller {
 			(int) $request->get_param( 'limit' )
 		);
 
-		return new WP_REST_Response( array_map( static fn( Place $place ): array => $place->to_array(), $places ) );
+		$formatter = new Formatter();
+
+		return new WP_REST_Response( array_map( static fn( Place $place ): array => self::place( $place, $formatter ), $places ) );
 	}
 
 	/**
@@ -138,14 +141,32 @@ final class Places_Controller {
 	 * @return WP_REST_Response
 	 */
 	public function reverse( WP_REST_Request $request ): WP_REST_Response {
-		$place = Providers::active()->reverse(
+		$provider = Providers::active();
+		$place    = $provider->reverse(
 			(float) $request->get_param( 'lat' ),
 			(float) $request->get_param( 'lng' ),
 			$this->lang( $request ),
 			Precision::tryFrom( (string) $request->get_param( 'precision' ) ) ?? Precision::LOCALITY
 		);
 
-		return new WP_REST_Response( null === $place ? null : $place->to_array() );
+		if ( null === $place ) {
+			return new WP_REST_Response( null );
+		}
+
+		// "limited": the provider could answer at most with the country
+		// (only base data loaded); the editor then shows a hint.
+		return new WP_REST_Response( self::place( $place, new Formatter() ) + array( 'limited' => $provider->is_limited() ) );
+	}
+
+	/**
+	 * A place for the response, with the name as it would be stored.
+	 *
+	 * @param Place     $place     Place.
+	 * @param Formatter $formatter Formatter.
+	 * @return array<string, mixed>
+	 */
+	private static function place( Place $place, Formatter $formatter ): array {
+		return $place->to_array() + array( 'address' => $formatter->format( $place ) );
 	}
 
 	/**
