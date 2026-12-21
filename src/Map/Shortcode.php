@@ -16,7 +16,8 @@ defined( 'ABSPATH' ) || exit;
  *
  * [hej_location_map region="world|continent:EU|country:DE,AT,CH|auto"
  *   post_types="post,hej_micro" density="normal|fine|coarse"
- *   show_current="0|1" label="…"]
+ *   show_current="0|1" label="…" legend="0|1" borders="1|0"
+ *   land="…" accent="…" current_color="…"]
  *
  * Every attribute is checked against a whitelist in Renderer::args().
  */
@@ -80,6 +81,7 @@ final class Shortcode {
 				'show_current'  => '0',
 				'label'         => '',
 				'legend'        => '0',
+				'borders'       => '1',
 				'land'          => '',
 				'accent'        => '',
 				'current_color' => '',

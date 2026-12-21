@@ -4,7 +4,7 @@ Tags: location, geolocation, map, privacy, geodata
 Requires at least: 6.7
 Tested up to: 7.2
 Requires PHP: 8.3
-Stable tag: 0.8.0
+Stable tag: 0.9.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -35,6 +35,7 @@ HEJ Location lets authors add where a post was written, to posts of any post typ
 = Dot map =
 
 * A dot map of all public post locations as SVG, without map tiles or JavaScript libraries: world, continents, countries or automatic.
+* Country borders: a narrow gap between neighbouring countries on maps of a few countries, a darker line on continents and the world (can be turned off).
 * Accessible: keyboard navigation, labels and a list for screen readers.
 
 = Output =
@@ -107,6 +108,9 @@ There are no other external requests: maps are drawn on your server and no map t
 
 == Changelog ==
 
+= 0.9.0 =
+* Added: country borders on the dot map: a narrow gap on maps of a few countries, darker dots along the border on continents and the world (chosen by the dot spacing); small countries always keep their dots. One option "Show country borders" (default on) in the shortcode, block, Bricks element, classic widget and statistics map.
+
 = 0.8.0 =
 * Added: tab Statistics with figures per post type, top places and countries and an admin map that marks private places by shape (frame Automatic, Europe or World).
 * Changed: the menu entry is now Settings → Places & Location.
@@ -143,6 +147,9 @@ There are no other external requests: maps are drawn on your server and no map t
 * First version: data model, settings, uninstall.
 
 == Upgrade Notice ==
+
+= 0.9.0 =
+Dot maps show country borders by default (a gap or a darker line, by scale); turn them off with borders="0" or the new option. No data changes on update.
 
 = 0.8.0 =
 Statistics, cleanup tools and privacy tools. No data changes on update.

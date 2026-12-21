@@ -81,8 +81,9 @@ final class Stats_Section {
 			return;
 		}
 
-		$lang = Language::current();
-		$view = self::current_view();
+		$lang    = Language::current();
+		$view    = self::current_view();
+		$borders = self::current_borders();
 		?>
 		<p><?php esc_html_e( 'Published posts of the enabled post types. Private locations are only shown here.', 'hej-location' ); ?></p>
 		<div class="hej-location-stats">
@@ -156,6 +157,7 @@ final class Stats_Section {
 						array(
 							'region'  => self::VIEWS[ $view ],
 							'density' => 'normal',
+							'borders' => $borders,
 							'label'   => __( 'Map of all post locations, public and private', 'hej-location' ),
 						),
 						$data['rows']
@@ -163,7 +165,7 @@ final class Stats_Section {
 					echo $map; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- SVG markup built and escaped by Map\Renderer.
 
 					// After the map, outside its <figure>: the box's grid puts it beside the legend.
-					$this->render_views( $view );
+					$this->render_views( $view, $borders );
 					?>
 				</div>
 			</div>
@@ -184,34 +186,68 @@ final class Stats_Section {
 	}
 
 	/**
-	 * Switcher for the map frame: plain links, so it works without JavaScript.
+	 * Whether the map shows country borders: only from the query, off with
+	 * borders=0, on without it (or with borders=1).
+	 *
+	 * @return bool
+	 */
+	public static function current_borders(): bool {
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Only chooses how the map is drawn; nothing is changed.
+		$value = isset( $_GET['borders'] ) && is_string( $_GET['borders'] ) ? sanitize_key( wp_unslash( $_GET['borders'] ) ) : '';
+
+		return '0' !== $value;
+	}
+
+	/**
+	 * Link to the tab with a view and the border switch. Only borders=0 is
+	 * ever written: on is the plain link, as when the tab is opened.
+	 *
+	 * @param string $view    A key of VIEWS.
+	 * @param bool   $borders Country borders.
+	 * @return string
+	 */
+	public static function view_url( string $view, bool $borders ): string {
+		$url = Settings_Page::url( 'stats' );
+
+		if ( array_key_first( self::VIEWS ) !== $view ) {
+			$url = add_query_arg( 'region', $view, $url );
+		}
+
+		return $borders ? $url : add_query_arg( 'borders', '0', $url );
+	}
+
+	/**
+	 * Switcher for the map frame and the borders: plain links, so it works without JavaScript.
 	 *
 	 * @param string $current Current view.
+	 * @param bool   $borders Whether the map shows country borders.
 	 * @return void
 	 */
-	private function render_views( string $current ): void {
+	private function render_views( string $current, bool $borders ): void {
 		$labels = array(
 			'auto'   => _x( 'Automatic', 'map frame', 'hej-location' ),
 			'europe' => _x( 'Europe', 'map frame', 'hej-location' ),
 			'world'  => _x( 'World', 'map frame', 'hej-location' ),
 		);
 		?>
-		<div class="hej-location-stats__views button-group" role="group" aria-label="<?php esc_attr_e( 'Map frame', 'hej-location' ); ?>">
-			<?php foreach ( self::VIEWS as $view => $region ) : ?>
-				<?php
-				$url = Settings_Page::url( 'stats' );
-				if ( array_key_first( self::VIEWS ) !== $view ) {
-					$url = add_query_arg( 'region', $view, $url );
-				}
-				$pressed = $current === $view;
-				?>
-				<a
-					href="<?php echo esc_url( $url ); ?>"
-					class="button button-small<?php echo $pressed ? ' button-primary' : ''; ?>"
-					role="button"
-					aria-pressed="<?php echo $pressed ? 'true' : 'false'; ?>"
-				><?php echo esc_html( $labels[ $view ] ); ?></a>
-			<?php endforeach; ?>
+		<div class="hej-location-stats__views">
+			<div class="button-group" role="group" aria-label="<?php esc_attr_e( 'Map frame', 'hej-location' ); ?>">
+				<?php foreach ( array_keys( self::VIEWS ) as $view ) : ?>
+					<?php $pressed = $current === $view; ?>
+					<a
+						href="<?php echo esc_url( self::view_url( $view, $borders ) ); ?>"
+						class="button button-small<?php echo $pressed ? ' button-primary' : ''; ?>"
+						role="button"
+						aria-pressed="<?php echo $pressed ? 'true' : 'false'; ?>"
+					><?php echo esc_html( $labels[ $view ] ); ?></a>
+				<?php endforeach; ?>
+			</div>
+			<a
+				href="<?php echo esc_url( self::view_url( $current, ! $borders ) ); ?>"
+				class="button button-small hej-location-stats__toggle"
+				role="button"
+				aria-pressed="<?php echo $borders ? 'true' : 'false'; ?>"
+			><?php esc_html_e( 'Show country borders', 'hej-location' ); ?></a>
 		</div>
 		<?php
 	}

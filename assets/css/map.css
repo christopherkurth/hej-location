@@ -2,7 +2,8 @@
  * HEJ Location: dot map ([hej_location_map], hej_location_map()).
  *
  * Colours only through CSS variables. Set them on the map or any parent:
- *   --hej-location-map-land, --hej-location-map-dot-1 … -4,
+ *   --hej-location-map-land, --hej-location-map-border (dots at a country
+ *   border on maps with shaded borders), --hej-location-map-dot-1 … -4,
  *   --hej-location-map-current, --hej-location-map-tooltip-bg/-fg
  * The private --hej-location-map--* variables hold the light and dark
  * defaults, so a theme value wins in both colour schemes.
@@ -10,10 +11,15 @@
  * --hej-location-map-accent (with the class has-accent, set by blocks and
  * elements) derives the four levels by mixing the accent into the land
  * colour; a --hej-location-map-dot-N set by the theme still wins.
+ *
+ * The border colour is derived from the land colour (also one chosen in a
+ * block): a little darker in the light scheme, a little lighter in the
+ * dark one, so it always stands out a little more from the background.
  */
 
 .hej-location-map {
 	--hej-location-map--land: var(--hej-location-map-land, #d5d9de);
+	--hej-location-map--border: var(--hej-location-map-border, #b3bac2);
 	--hej-location-map--dot-1: var(--hej-location-map-dot-1, #f4bfa3);
 	--hej-location-map--dot-2: var(--hej-location-map-dot-2, #eb8f60);
 	--hej-location-map--dot-3: var(--hej-location-map-dot-3, #d9602b);
@@ -31,6 +37,7 @@
 
 	.hej-location-map {
 		--hej-location-map--land: var(--hej-location-map-land, #3b4048);
+		--hej-location-map--border: var(--hej-location-map-border, #565d68);
 		--hej-location-map--dot-1: var(--hej-location-map-dot-1, #7a4630);
 		--hej-location-map--dot-2: var(--hej-location-map-dot-2, #b0582f);
 		--hej-location-map--dot-3: var(--hej-location-map-dot-3, #e57a45);
@@ -42,6 +49,10 @@
 }
 
 @supports (color: color-mix(in oklab, red, blue)) {
+
+	.hej-location-map {
+		--hej-location-map--border: var(--hej-location-map-border, color-mix(in oklab, var(--hej-location-map--land) 80%, #000));
+	}
 
 	.hej-location-map.has-accent {
 		--hej-location-map--dot-1: var(--hej-location-map-dot-1, color-mix(in oklab, var(--hej-location-map-accent) 35%, var(--hej-location-map--land)));
@@ -60,6 +71,10 @@
 
 .hej-location-map__land {
 	stroke: var(--hej-location-map--land);
+}
+
+.hej-location-map__land.is-border {
+	stroke: var(--hej-location-map--border);
 }
 
 .hej-location-map__dot {
@@ -252,4 +267,14 @@
 	clip-path: inset(50%) !important;
 	white-space: nowrap !important;
 	border: 0 !important;
+}
+
+@media (prefers-color-scheme: dark) {
+
+	@supports (color: color-mix(in oklab, red, blue)) {
+
+		.hej-location-map {
+			--hej-location-map--border: var(--hej-location-map-border, color-mix(in oklab, var(--hej-location-map--land) 80%, #fff));
+		}
+	}
 }

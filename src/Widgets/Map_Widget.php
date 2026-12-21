@@ -24,7 +24,7 @@ defined( 'ABSPATH' ) || exit;
  * The same options as the block, without colour pickers: classic themes
  * set the CSS variables (--hej-location-map-land, -accent, …) instead.
  *
- * @phpstan-type Instance array{title: string, region_type: string, continent: string, countries: string, density: string, post_types: string[], show_current: bool, legend: bool, label: string}
+ * @phpstan-type Instance array{title: string, region_type: string, continent: string, countries: string, density: string, post_types: string[], show_current: bool, legend: bool, borders: bool, label: string}
  */
 final class Map_Widget extends WP_Widget {
 
@@ -96,6 +96,7 @@ final class Map_Widget extends WP_Widget {
 					'postTypes'   => $instance['post_types'],
 					'showCurrent' => $instance['show_current'],
 					'legend'      => $instance['legend'],
+					'borders'     => $instance['borders'],
 					'label'       => $instance['label'],
 				)
 			)
@@ -161,6 +162,9 @@ final class Map_Widget extends WP_Widget {
 
 		echo '<p>';
 		Widget_Fields::checkbox( $this, 'legend', 'legend', __( 'Show legend', 'hej-location' ), $instance['legend'] );
+		// Sent also when unchecked, so a saved "off" differs from a widget saved before the option.
+		printf( '<input type="hidden" name="%s" value="0">', esc_attr( $this->get_field_name( 'borders' ) ) );
+		Widget_Fields::checkbox( $this, 'borders', 'borders', __( 'Show country borders', 'hej-location' ), $instance['borders'] );
 		Widget_Fields::checkbox( $this, 'show_current', 'show_current', __( 'Show current location', 'hej-location' ), $instance['show_current'] );
 		echo '</p>';
 
@@ -243,6 +247,8 @@ final class Map_Widget extends WP_Widget {
 			'post_types'   => $types,
 			'show_current' => ! empty( $instance['show_current'] ),
 			'legend'       => ! empty( $instance['legend'] ),
+			// Missing in widgets saved before 0.9.0: on, as everywhere.
+			'borders'      => ! array_key_exists( 'borders', $instance ) || ! empty( $instance['borders'] ),
 			'label'        => $text( 'label' ),
 		);
 	}

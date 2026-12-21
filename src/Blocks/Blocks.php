@@ -226,7 +226,7 @@ final class Blocks {
 	 * Map renderer arguments from block attributes (also used by Bricks).
 	 *
 	 * @param array<mixed> $attributes Attributes: regionType, continent, countries, density, postTypes,
-	 *                                 showCurrent, legend, label, landColor, accentColor, currentColor.
+	 *                                 showCurrent, legend, borders, label, landColor, accentColor, currentColor.
 	 * @return array<string, mixed>
 	 */
 	public static function map_args( array $attributes ): array {
@@ -248,6 +248,7 @@ final class Blocks {
 			'density'       => $attributes['density'] ?? 'normal',
 			'show_current'  => $attributes['showCurrent'] ?? false,
 			'legend'        => $attributes['legend'] ?? false,
+			'borders'       => $attributes['borders'] ?? true,
 			'label'         => $attributes['label'] ?? '',
 			'land'          => $attributes['landColor'] ?? '',
 			'accent'        => $attributes['accentColor'] ?? '',
