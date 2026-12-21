@@ -9,6 +9,7 @@ declare(strict_types=1);
 
 namespace HejChris\Location\Rest;
 
+use HejChris\Location\Admin\Database_Section;
 use HejChris\Location\Database\Base_Importer;
 use HejChris\Location\Database\Import_Job;
 use HejChris\Location\Database\Overview;
@@ -133,7 +134,10 @@ final class Database_Controller {
 	 * @return WP_REST_Response
 	 */
 	public function status(): WP_REST_Response {
-		return new WP_REST_Response( Overview::get() );
+		$overview = Overview::get();
+
+		// The settings page updates its table from this after an import.
+		return new WP_REST_Response( $overview + array( 'display' => Database_Section::display( $overview ) ) );
 	}
 
 	/**

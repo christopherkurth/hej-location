@@ -1,13 +1,14 @@
 # HEJ Location
 
-Attaches locations to posts of any post type. Later versions will add a current location and a point map of all places.
+Attaches locations to posts of any post type and keeps a current location per site. A later version will add a point map of all places.
 Privacy comes first: precise coordinates are never shown, and a location is private unless it is marked public.
 
 > **Status: 0.x – in development, private.** 0.1.0 laid the foundation (data model,
 > settings, uninstall, translations). 0.2.0 added the local place database with search
 > and reverse search. 0.3.0 adds entering locations in the block editor and the classic
-> editor; 0.3.1 makes its summary compact. There is no current location and no front-end
-> output yet.
+> editor; 0.3.1 makes its summary compact. 0.4.0 adds the current location with a
+> dashboard widget, a follow model for multisite and the shortcode `[hej_location_current]`.
+> Blocks, Bricks elements and widgets for the output follow later.
 
 ## Requirements
 
@@ -79,6 +80,7 @@ the repository themselves need the same workaround.
 ## Data model
 
 Settings: one option per site, `hej_location_settings`, plus `hej_location_version`.
+The current location: `hej_location_current` on sites with their own current location (see below).
 
 Post meta (only for post types enabled in the settings):
 
@@ -94,6 +96,7 @@ Post meta (only for post types enabled in the settings):
 | `_hej_location_source` | `device`, `photo`, `manual` or `adopted` (since 0.3.1) |
 | `_hej_location_captured_at` | When the location was taken, ISO 8601 UTC (photo capture time, else time of entry) |
 | `_hej_location_rev` | Change counter for the block editor (no location data, REST `edit` context only) |
+| `_hej_location_use_current` | "Use as current location": missing = automatic (fresh → yes), `1` yes, `0` no (since 0.4.0) |
 
 Attachment meta: `_hej_location_gps` caches the GPS data read from the original image file
 (`{ lat, lng, captured_at }` or `{ none: true }`).
@@ -182,6 +185,66 @@ Where `hej_micro` is enabled in HEJ Location:
   `_hej_micro_gps`. Until HEJ Microblog serves `hej_location/attachment_gps` itself,
   HEJ Location reads that meta through the filter (priority 20, only if nobody answered).
 
+## Current location
+
+One current location per site: the last known place, no history. Switch it on under
+Settings → HEJ Location → Current location (`current_enabled`, off by default). While it is off there
+is no dashboard widget, no checkbox in the editor, nothing is taken from posts, the shortcode
+renders nothing and the REST answer is `{ "current": null }`.
+
+**Setting it.** The dashboard widget "Update location" (users with `publish_posts`, filter
+`hej_location/current_capability`) offers "Use my location" and the place search, the same
+components as the editor panel, with the level, "Save" and "Remove". The state shows the place,
+where it comes from ("from post '…'", "set by hand", "from your device"), the relative time and
+"expired" after the period. `wp hej-location current set` does the same.
+
+**From posts.** Below the location in the panel and the meta box: "Use as current location".
+It is preselected when the public location is fresh:
+
+- device or hand-entered, and the post is published now (post date at most one hour back,
+  `hej_location/current_publish_window`), or
+- a photo taken in the last 24 hours (`hej_location/current_photo_window`).
+
+Scheduled posts are checked when they are actually published. Ticked on a post that is not
+fresh, "newest wins" decides: a state replaces the stored one only if its `event_at` is later
+(set by hand: now; device or hand-entered post: publication time; photo: capture time), or if
+both come from the same post. The post author needs the capability (cron publishes without a
+user). The current location is emptied when its source post is unpublished, trashed or deleted,
+when its location becomes private or is removed, or when the checkbox is unticked on it.
+
+**Precision.** The level is stored when the location is set (never finer than the storage
+precision; a region or country answer of the place database makes it that coarse). It is shown at
+the coarsest of the stored level and the setting "Precision of the current location" (default
+locality) of the source and the showing site. The name is looked up per site in its language and
+name format (cached in the transient `hej_location_current_name`, keyed by revision and set time
+of the state); a typed name is shown as typed on every site, but only at the stored level.
+
+**Period.** 1–24 hours (default 24) after `event_at`; then "Last in Jena, Germany · 2 days ago",
+or nothing in the mode "Hide" (then the public answer contains nothing either).
+
+**Follow model (multisite).** Each site has its own current location, or follows one other site
+(setting "Source"). No chains: only sites with their own location and HEJ Location active are
+offered, and a site that others follow cannot follow ("Also used by: …"). Sites linked through
+[Multisite Language Switcher](https://msls.co/) are suggested first; MSLS is optional. A
+following site shows the location only while the switch is on there and on the source ("The
+source has turned off the current location"). Writing from a following site goes into the
+source; the capability is checked on the source site. If the source can no longer be followed,
+the site falls back to its own location and the settings say so.
+
+**Output, cache-safe.** `[hej_location_current]` renders the state at render time, with classes
+(`is-current`, `is-stale`, `is-empty`) and `data-*` (REST URL, mode, locale, time zone, text
+templates). `assets/js/current.js` (no dependencies, deferred, enqueued only with the shortcode)
+fetches `GET hej-location/v1/current` without cookies and updates text, relative time
+(`Intl.RelativeTimeFormat`) and the absolute time in the site time zone as `title`. Without
+JavaScript the rendered state stays. While the current location is switched on, the container is
+always there (`hidden` when empty), so a cached page can show a later state.
+
+| Attribute | Values |
+|---|---|
+| `prefix` | Text before the place instead of "Currently in" |
+| `stale_prefix` | Text before the place instead of "Last in" |
+| `show_time` | `auto` (time only after the period, default), `always`, `never` |
+
 ## Place database
 
 One database for the whole network (`{$wpdb->base_prefix}hej_location_places` and
@@ -191,7 +254,7 @@ data (CC BY 4.0): searching and reverse search never contact another server.
 - **Base data** is bundled and imported automatically (admin, cron, WP-CLI or REST
   requests, never on the front end): about 250 countries, 3,800 regions and 240 capitals.
 - **Full version**: GeoNames `cities500` (fallback `cities1000`), loaded only on request
-  after consent, in the browser (Settings → Location → Place database) or via WP-CLI.
+  after consent, in the browser (Settings → HEJ Location → Place database) or via WP-CLI.
   Any site admin (`manage_options`) may load it; the status shows who did it on which site.
 - Imports always write into `_new` tables and switch over with one atomic `RENAME TABLE`,
   so the old data stays in use until the new data is complete.
@@ -226,8 +289,10 @@ or Application Passwords.
 | `/names/start`, `/names/step`, `/names/cancel` | POST | `manage_options` | – (current site) |
 | `/places` | GET | `edit_posts` | `search` (2–100 chars), `lang` (`de`, `en`, empty), `limit` (1–10) |
 | `/places/reverse` | GET | `edit_posts` | `lat`, `lng`, `precision` (`exact`, `locality`, `region`, `country`), `lang` |
-| `/posts/<id>/location` | GET, PUT, DELETE | `edit_post` for this post, enabled post type | PUT: `lat`, `lng`, `precision`, `address`, `country_code`, `name_origin`, `source`, `public`, `captured_at` |
+| `/posts/<id>/location` | GET, PUT, DELETE | `edit_post` for this post, enabled post type | PUT: `lat`, `lng`, `precision`, `address`, `country_code`, `name_origin`, `source`, `public`, `captured_at`, `use_current` (`''`, `0`, `1`) |
 | `/attachments/gps` | GET | `upload_files`, and `edit_post` per image | `ids` (1–50, comma-separated), `refresh` |
+| `/current` | GET | public; `context=edit` needs the capability below | `context` (`view`, `edit`) |
+| `/current` | PUT, DELETE | `hej_location/current_capability` (default `publish_posts`), on the source site | PUT: `lat`, `lng`, `precision`, `address`, `name_origin`, `source` (`manual`, `device`) |
 
 Search and reverse results contain `address` (the name as it would be stored, in the
 site's name format); a search hit found through another name has it in `matched`. The
@@ -237,6 +302,13 @@ reverse result has `limited: true` while only the base data is loaded (then at m
 coordinates (for editors only, never public), `legacy` with foreign `geo_*` data that can be
 adopted. `/attachments/gps` lists only images with GPS data (`id`, `filename`, `thumbnail`,
 `captured_at`, `lat`, `lng`); images the user may not edit are left out silently.
+
+`GET /current` answers `{ current, mode }` with `current` = `name` (in the site language),
+`country_code`, `precision`, `event_at`, `expires_at`, `stale`, or null; switched off only
+`{ "current": null }`. **No coordinates**, `Cache-Control: public, max-age=60`. The edit context,
+`PUT` and `DELETE` answer with the editor state (also without coordinates): `active`, `problem`,
+`following`, `source_site`, `shared_with`, `current` plus `stored_precision`, `source`, `post`,
+`set_at`, `set_by`. `PUT` and `DELETE` answer 409 while the current location is switched off.
 
 Search order: one score per place, `log10(population + 10)` + 2 for a name equal to the query
 − 0.25 per character the matching name is longer + 0.4 for localities.
@@ -252,6 +324,10 @@ wp hej-location places search <query> [--lang=de|en|] [--limit=10]
 wp hej-location places reverse <lat> <lng> [--precision=region] [--lang=de]
 wp hej-location names recalculate      # per site, use --url
 wp hej-location adopt [--post_type=<type>] [--dry-run]   # adopt foreign geo_* data, per site
+wp hej-location current get [--format=json]              # per site, use --url
+wp hej-location current set <query> [--precision=region] [--name=<typed name>]
+wp hej-location current set --lat=50.927 --lng=11.589
+wp hej-location current clear [--yes]
 ```
 
 ### PHP API
@@ -290,6 +366,13 @@ time budget per step).
 | `hej_location/job_time_budget` | filter | `int $seconds` per job step (1–60, default 10) |
 | `hej_location/uninstalled` | action | – (after the per-site cleanup) |
 | `hej_location/accuracy_thresholds` | filter | `array{exact: int, locality: int, region: int}` – GPS accuracy limits in metres for the suggested precision (default 100 / 5,000 / 50,000) |
+| `hej_location/current_capability` | filter | `string $capability` – needed to set the current location (default `publish_posts`), checked on the source site |
+| `hej_location/current_publish_window` | filter | `int $seconds` – how far a post date may lie back for "published now" (default 3600) |
+| `hej_location/current_photo_window` | filter | `int $seconds` – how old a photo may be to count as fresh (default 86400) |
+| `hej_location/current_text` | filter | `string $template`, `string $state` (`current`, `stale`), `array $atts` – text template with `{place}` and `{time}`, used by PHP and the front-end script |
+| `hej_location/current_updated` | action | `Current_Location $location`, `int $site_id` (source) |
+| `hej_location/current_cleared` | action | `int $site_id` (source) |
+| `hej_location/use_current_changed` | action | `int $post_id`, `string $value` (`''`, `0`, `1`) |
 | `hej_location/attachment_gps` | filter | `null\|array{lat, lng, captured_at}`, `int $attachment_id` – **integration hook**, runs before the image file is read; return the GPS data of images whose files no longer contain it (e.g. HEJ Microblog), or null. `captured_at`: Unix time or ISO 8601. Not cached. |
 
 PHP API:
@@ -303,6 +386,13 @@ $location = $repository->get( $post_id ); // ?Location
 ```
 
 `Location` has an optional last parameter `captured_at` (Unix time, UTC).
+
+```php
+use HejChris\Location\Current\{ Store, Public_State };
+
+$store   = new Store();                        // resolves the follow model
+$details = ( new Public_State( $store ) )->details(); // ?array, no coordinates
+```
 `Provider` implementations need `is_limited(): bool` since 0.3.0 (true while `reverse()` can
 answer at most with a country).
 

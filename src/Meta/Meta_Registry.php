@@ -76,6 +76,17 @@ final class Meta_Registry {
 	public const string CAPTURED_AT = '_hej_location_captured_at';
 
 	/**
+	 * Whether the post location may become the current location of the site.
+	 *
+	 * Missing: automatic (yes if the post is fresh). '1': yes, under "newest
+	 * wins". '0': no. Written only when the author ticks or unticks it, so an
+	 * untouched checkbox never stores an outdated default.
+	 *
+	 * @var string
+	 */
+	public const string USE_CURRENT = '_hej_location_use_current';
+
+	/**
 	 * Change counter for the block editor (integer, no location data).
 	 *
 	 * The location is saved through its own endpoint, not as post meta.
@@ -151,7 +162,7 @@ final class Meta_Registry {
 	 * @return string[]
 	 */
 	public static function own_keys(): array {
-		return array( self::EXACT, self::COUNTRY, self::PRECISION, self::NAME_ORIGIN, self::SOURCE, self::CAPTURED_AT );
+		return array( self::EXACT, self::COUNTRY, self::PRECISION, self::NAME_ORIGIN, self::SOURCE, self::CAPTURED_AT, self::USE_CURRENT );
 	}
 
 	/**
@@ -233,6 +244,11 @@ final class Meta_Registry {
 				'type'              => 'string',
 				'description'       => 'When the location was taken (ISO 8601, UTC).',
 				'sanitize_callback' => array( self::class, 'sanitize_captured_at' ),
+			),
+			self::USE_CURRENT => array(
+				'type'              => 'string',
+				'description'       => 'Use as current location: 1 yes, 0 no, missing automatic.',
+				'sanitize_callback' => array( self::class, 'sanitize_use_current' ),
 			),
 		);
 
@@ -449,6 +465,16 @@ final class Meta_Registry {
 		$time = is_string( $value ) && '' !== $value ? strtotime( $value ) : false;
 
 		return false === $time ? '' : gmdate( 'Y-m-d\TH:i:s\Z', $time );
+	}
+
+	/**
+	 * Sanitizes the "use as current location" choice.
+	 *
+	 * @param mixed $value Raw value.
+	 * @return string '1' or '0' ('0' for anything unclear: privacy first).
+	 */
+	public static function sanitize_use_current( $value ): string {
+		return '1' === ( is_scalar( $value ) ? (string) $value : '' ) ? '1' : '0';
 	}
 
 	/**

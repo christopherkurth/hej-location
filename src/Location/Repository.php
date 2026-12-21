@@ -166,6 +166,52 @@ final class Repository {
 	}
 
 	/**
+	 * Whether the location of a post may become the current location.
+	 *
+	 * @param int $post_id Post ID.
+	 * @return string '' automatic, '1' yes, '0' no.
+	 */
+	public function use_current( int $post_id ): string {
+		if ( ! $this->supports( $post_id ) || ! metadata_exists( 'post', $post_id, Meta_Registry::USE_CURRENT ) ) {
+			return '';
+		}
+
+		return Meta_Registry::sanitize_use_current( get_post_meta( $post_id, Meta_Registry::USE_CURRENT, true ) );
+	}
+
+	/**
+	 * Stores the choice whether the location may become the current location.
+	 *
+	 * Call it before save(): hej_location/location_saved then sees the new
+	 * choice.
+	 *
+	 * @param int    $post_id Post ID.
+	 * @param string $value   '' automatic, '1' yes, '0' no; anything else is ignored.
+	 * @return void
+	 */
+	public function set_use_current( int $post_id, string $value ): void {
+		if ( ! $this->supports( $post_id ) || ! in_array( $value, array( '', '0', '1' ), true ) || $this->use_current( $post_id ) === $value ) {
+			return;
+		}
+
+		if ( '' === $value ) {
+			delete_post_meta( $post_id, Meta_Registry::USE_CURRENT );
+		} else {
+			update_post_meta( $post_id, Meta_Registry::USE_CURRENT, $value );
+		}
+
+		/**
+		 * Fires after the choice "use as current location" of a post changed.
+		 *
+		 * @since 0.4.0
+		 *
+		 * @param int    $post_id Post ID.
+		 * @param string $value   '' automatic, '1' yes, '0' no.
+		 */
+		do_action( 'hej_location/use_current_changed', $post_id, $value );
+	}
+
+	/**
 	 * Whether a post has a location.
 	 *
 	 * @param int $post_id Post ID.

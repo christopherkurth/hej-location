@@ -9,7 +9,8 @@ declare(strict_types=1);
 
 namespace HejChris\Location\Editor;
 
-use HejChris\Location\Admin\Database_Section;
+use HejChris\Location\Current\Freshness;
+use HejChris\Location\Current\Store;
 use HejChris\Location\Location\Location;
 use HejChris\Location\Location\Precision;
 use HejChris\Location\Meta\Meta_Registry;
@@ -109,7 +110,8 @@ final class Assets {
 
 		wp_enqueue_script( $handle, HEJ_LOCATION_URL . 'build/' . $name . '.js', $deps, $ver, array( 'in_footer' => true ) );
 		wp_set_script_translations( $handle, 'hej-location', HEJ_LOCATION_PATH . 'languages' );
-		wp_add_inline_script( $handle, 'window.hejLocationConfig = ' . wp_json_encode( $this->config() + $extra ) . ';', 'before' );
+		// The entry point's own values win (the dashboard uses the source site's precisions).
+		wp_add_inline_script( $handle, 'window.hejLocationConfig = ' . wp_json_encode( array_merge( $this->config(), $extra ) ) . ';', 'before' );
 
 		if ( is_readable( HEJ_LOCATION_PATH . 'build/' . $name . '.css' ) ) {
 			wp_enqueue_style( $handle, HEJ_LOCATION_URL . 'build/' . $name . '.css', array( 'wp-components' ), $ver );
@@ -146,7 +148,26 @@ final class Assets {
 			'revKey'           => Meta_Registry::REV,
 			'nullIsland'       => Location::NULL_ISLAND_TOLERANCE,
 			// The hint links to the place database only for those who may load it.
-			'settingsUrl'      => current_user_can( 'manage_options' ) ? admin_url( 'options-general.php?page=' . Settings_Page::SLUG . '#' . Database_Section::ANCHOR ) : '',
+			'settingsUrl'      => current_user_can( 'manage_options' ) ? Settings_Page::url( 'database' ) : '',
+			'current'          => $this->current_config(),
+		);
+	}
+
+	/**
+	 * Configuration of the checkbox "Use as current location".
+	 *
+	 * Shown only while the current location is in use and the user may set
+	 * it (on the source site when following).
+	 *
+	 * @return array{enabled: bool, publishWindow: int, photoWindow: int}
+	 */
+	private function current_config(): array {
+		$store = new Store();
+
+		return array(
+			'enabled'       => $store->is_active() && $store->can_set( get_current_user_id() ),
+			'publishWindow' => Freshness::publish_window(),
+			'photoWindow'   => Freshness::photo_window(),
 		);
 	}
 

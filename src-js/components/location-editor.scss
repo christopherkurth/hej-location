@@ -242,6 +242,25 @@
 		outline-offset: 1px;
 	}
 
+	// Colour plus text, never colour alone.
+	&.is-success {
+		background: #edfaef;
+		color: #005c12;
+
+		&:hover {
+			background: #d8f3dc;
+		}
+	}
+
+	&.is-warning {
+		background: #fcf0f1;
+		color: #8a2424;
+
+		&:hover {
+			background: #f8dadc;
+		}
+	}
+
 	&__popover .components-popover__content {
 		max-width: 220px;
 		padding: 6px 8px;

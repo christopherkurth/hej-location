@@ -21,6 +21,7 @@ import SourceInfo from './SourceInfo';
  * @param {(precision: string) => void} props.onPrecision   Receives a new precision (looks up the name).
  * @param {() => void}                  props.onRestoreName Restores the automatic name.
  * @param {boolean}                     props.disabled      Whether a lookup is running.
+ * @param {boolean}                     props.showPublic    Whether to offer the visibility (the current location is always public).
  * @return {Element} Element.
  */
 export default function Suggestion( {
@@ -29,6 +30,7 @@ export default function Suggestion( {
 	onPrecision,
 	onRestoreName,
 	disabled,
+	showPublic = true,
 } ) {
 	return (
 		<div className="hej-location-suggestion">
@@ -72,19 +74,24 @@ export default function Suggestion( {
 				__next40pxDefaultSize
 				__nextHasNoMarginBottom
 			/>
-			<ToggleControl
-				label={ __( 'Public', 'hej-location' ) }
-				help={
-					location.public
-						? __( 'The location may be shown.', 'hej-location' )
-						: __( 'The location stays private.', 'hej-location' )
-				}
-				checked={ !! location.public }
-				onChange={ ( value ) =>
-					onChange( { ...location, public: value } )
-				}
-				__nextHasNoMarginBottom
-			/>
+			{ showPublic && (
+				<ToggleControl
+					label={ __( 'Public', 'hej-location' ) }
+					help={
+						location.public
+							? __( 'The location may be shown.', 'hej-location' )
+							: __(
+									'The location stays private.',
+									'hej-location'
+								)
+					}
+					checked={ !! location.public }
+					onChange={ ( value ) =>
+						onChange( { ...location, public: value } )
+					}
+					__nextHasNoMarginBottom
+				/>
+			) }
 			<SourceInfo location={ location } />
 		</div>
 	);

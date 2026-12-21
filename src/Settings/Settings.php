@@ -9,6 +9,7 @@ declare(strict_types=1);
 
 namespace HejChris\Location\Settings;
 
+use HejChris\Location\Current\Network;
 use HejChris\Location\Location\Precision;
 
 defined( 'ABSPATH' ) || exit;
@@ -18,6 +19,8 @@ defined( 'ABSPATH' ) || exit;
  *
  * One option per site. Every reader goes through get(), so a missing or
  * partial option always falls back to the defaults.
+ *
+ * @phpstan-type SettingsArray array{post_types: string[], storage_precision: string, output_precision: string, name_format: string, schema: bool, delete_data: bool, current_enabled: bool, current_source_site: int, current_precision: string, current_ttl: int, current_stale_mode: string}
  */
 final class Settings {
 
@@ -50,18 +53,87 @@ final class Settings {
 	public const array EXCLUDED_POST_TYPES = array( 'bricks_template' );
 
 	/**
+	 * What the current location shows after its period: "Last in …" or nothing.
+	 *
+	 * @var string[]
+	 */
+	public const array STALE_MODES = array( 'last', 'hide' );
+
+	/**
+	 * Shortest and longest period of the current location, in hours.
+	 *
+	 * @var int[]
+	 */
+	public const array TTL_RANGE = array( 1, 24 );
+
+	/**
+	 * Fields per tab of the settings page.
+	 *
+	 * Each tab is its own form and submits only its own fields; sanitize()
+	 * keeps the stored values of all others.
+	 *
+	 * @var array<string, string[]>
+	 */
+	public const array TAB_FIELDS = array(
+		'general'  => array( 'post_types', 'storage_precision', 'output_precision', 'name_format', 'schema' ),
+		'current'  => array( 'current_enabled', 'current_source_site', 'current_precision', 'current_ttl', 'current_stale_mode' ),
+		'advanced' => array( 'delete_data' ),
+	);
+
+	/**
+	 * Request key that names the tab a form belongs to.
+	 *
+	 * @var string
+	 */
+	public const string TAB_KEY = '_tab';
+
+	/**
+	 * Site whose option is read; null for the current site.
+	 *
+	 * @var int|null
+	 */
+	private ?int $site_id;
+
+	/**
+	 * Creates the settings of a site.
+	 *
+	 * @param int|null $site_id Site ID (multisite); null for the current site.
+	 */
+	public function __construct( ?int $site_id = null ) {
+		$this->site_id = $site_id;
+	}
+
+	/**
+	 * Settings of another site of the network.
+	 *
+	 * Reads that site's option without switching to it; the filters of the
+	 * current request apply, which is what a reader of the values expects.
+	 *
+	 * @param int $site_id Site ID.
+	 * @return Settings
+	 */
+	public static function for_site( int $site_id ): Settings {
+		return new self( $site_id );
+	}
+
+	/**
 	 * Default values.
 	 *
-	 * @return array{post_types: string[], storage_precision: string, output_precision: string, name_format: string, schema: bool, delete_data: bool}
+	 * @return SettingsArray
 	 */
 	public static function defaults(): array {
 		$defaults = array(
-			'post_types'        => array(),
-			'storage_precision' => Precision::EXACT->value,
-			'output_precision'  => Precision::LOCALITY->value,
-			'name_format'       => 'locality_country',
-			'schema'            => true,
-			'delete_data'       => false,
+			'post_types'          => array(),
+			'storage_precision'   => Precision::EXACT->value,
+			'output_precision'    => Precision::LOCALITY->value,
+			'name_format'         => 'locality_country',
+			'schema'              => true,
+			'delete_data'         => false,
+			'current_enabled'     => false,
+			'current_source_site' => 0,
+			'current_precision'   => Precision::LOCALITY->value,
+			'current_ttl'         => 24,
+			'current_stale_mode'  => 'last',
 		);
 
 		/**
@@ -81,11 +153,13 @@ final class Settings {
 	/**
 	 * Returns all settings, completed with the defaults.
 	 *
-	 * @return array{post_types: string[], storage_precision: string, output_precision: string, name_format: string, schema: bool, delete_data: bool}
+	 * @return SettingsArray
 	 */
 	public function all(): array {
 		$defaults = self::defaults();
-		$stored   = get_option( self::OPTION, array() );
+		$stored   = null !== $this->site_id && is_multisite() && get_current_blog_id() !== $this->site_id
+			? get_blog_option( $this->site_id, self::OPTION, array() )
+			: get_option( self::OPTION, array() );
 
 		return is_array( $stored ) ? self::normalize( $stored, $defaults ) : $defaults;
 	}
@@ -153,6 +227,53 @@ final class Settings {
 	}
 
 	/**
+	 * Whether the current location is switched on for this site.
+	 *
+	 * @return bool
+	 */
+	public function current_enabled(): bool {
+		return $this->all()['current_enabled'];
+	}
+
+	/**
+	 * Site whose current location this site follows; 0 for its own.
+	 *
+	 * Only the stored choice: Current\Store checks whether it is still valid.
+	 *
+	 * @return int
+	 */
+	public function current_source_site(): int {
+		return is_multisite() ? $this->all()['current_source_site'] : 0;
+	}
+
+	/**
+	 * Precision of the current location on this site.
+	 *
+	 * @return Precision
+	 */
+	public function current_precision(): Precision {
+		return Precision::from( $this->all()['current_precision'] );
+	}
+
+	/**
+	 * Period of the current location in seconds.
+	 *
+	 * @return int
+	 */
+	public function current_ttl(): int {
+		return $this->all()['current_ttl'] * HOUR_IN_SECONDS;
+	}
+
+	/**
+	 * What the current location shows after its period: last or hide.
+	 *
+	 * @return string
+	 */
+	public function current_stale_mode(): string {
+		return $this->all()['current_stale_mode'];
+	}
+
+	/**
 	 * Post types that can be enabled.
 	 *
 	 * The one list for both the settings page and sanitize(), so what is
@@ -212,19 +333,42 @@ final class Settings {
 	 * Not typed: the Settings API passes whatever was submitted.
 	 *
 	 * @param mixed $input Submitted value.
-	 * @return array{post_types: string[], storage_precision: string, output_precision: string, name_format: string, schema: bool, delete_data: bool}
+	 * @return SettingsArray
 	 */
 	public static function sanitize( $input ): array {
 		$input    = is_array( $input ) ? $input : array();
 		$defaults = self::defaults();
+		$tab      = isset( $input[ self::TAB_KEY ] ) && is_string( $input[ self::TAB_KEY ] ) && isset( self::TAB_FIELDS[ $input[ self::TAB_KEY ] ] ) ? $input[ self::TAB_KEY ] : '';
+		// Without a tab (code calling update_option()) the input is complete.
+		$fields = '' === $tab ? array_keys( $defaults ) : self::TAB_FIELDS[ $tab ];
+
+		unset( $input[ self::TAB_KEY ] );
 
 		// Checkboxes are missing from the request when unchecked, so a missing
-		// key means false/empty here, not "keep the default".
-		$input['post_types']  = isset( $input['post_types'] ) && is_array( $input['post_types'] ) ? $input['post_types'] : array();
-		$input['schema']      = ! empty( $input['schema'] );
-		$input['delete_data'] = ! empty( $input['delete_data'] );
+		// key means false/empty here, not "keep the default". Only for the
+		// fields of the submitted form: the other tabs did not send theirs.
+		foreach ( array( 'schema', 'delete_data', 'current_enabled' ) as $key ) {
+			if ( in_array( $key, $fields, true ) ) {
+				$input[ $key ] = ! empty( $input[ $key ] );
+			}
+		}
+		if ( in_array( 'post_types', $fields, true ) ) {
+			$input['post_types'] = isset( $input['post_types'] ) && is_array( $input['post_types'] ) ? $input['post_types'] : array();
+		}
+
+		if ( '' !== $tab ) {
+			$input = array_merge( ( new self() )->all(), array_intersect_key( $input, array_flip( $fields ) ) );
+		}
 
 		$clean = self::normalize( $input, $defaults );
+
+		// Follow only a valid source, and never while other sites follow this
+		// one: a chain would make the source of the source decide.
+		$network = new Network();
+		$site_id = get_current_blog_id();
+		if ( 0 !== $clean['current_source_site'] && ( array() !== $network->followers( $site_id ) || ! $network->is_valid_source( $clean['current_source_site'], $site_id ) ) ) {
+			$clean['current_source_site'] = 0;
+		}
 
 		// Only post types that exist right now may be stored. This runs on
 		// save in the admin, where all post types are registered.
@@ -236,9 +380,10 @@ final class Settings {
 	/**
 	 * Completes and whitelists a settings array.
 	 *
-	 * @param array<mixed>                                                                                                                           $values   Values to check.
-	 * @param array{post_types: string[], storage_precision: string, output_precision: string, name_format: string, schema: bool, delete_data: bool} $defaults Fallbacks.
-	 * @return array{post_types: string[], storage_precision: string, output_precision: string, name_format: string, schema: bool, delete_data: bool}
+	 * @param array<mixed> $values   Values to check.
+	 * @param array        $defaults Fallbacks.
+	 * @phpstan-param SettingsArray $defaults
+	 * @return SettingsArray
 	 */
 	private static function normalize( array $values, array $defaults ): array {
 		$precisions = array_map( static fn( Precision $p ): string => $p->value, Precision::cases() );
@@ -253,12 +398,17 @@ final class Settings {
 		}
 
 		return array(
-			'post_types'        => array_values( array_unique( $post_types ) ),
-			'storage_precision' => self::pick( $values['storage_precision'] ?? null, $precisions, $defaults['storage_precision'] ),
-			'output_precision'  => self::pick( $values['output_precision'] ?? null, $precisions, $defaults['output_precision'] ),
-			'name_format'       => self::pick( $values['name_format'] ?? null, self::NAME_FORMATS, $defaults['name_format'] ),
-			'schema'            => isset( $values['schema'] ) ? (bool) $values['schema'] : $defaults['schema'],
-			'delete_data'       => isset( $values['delete_data'] ) ? (bool) $values['delete_data'] : $defaults['delete_data'],
+			'post_types'          => array_values( array_unique( $post_types ) ),
+			'storage_precision'   => self::pick( $values['storage_precision'] ?? null, $precisions, $defaults['storage_precision'] ),
+			'output_precision'    => self::pick( $values['output_precision'] ?? null, $precisions, $defaults['output_precision'] ),
+			'name_format'         => self::pick( $values['name_format'] ?? null, self::NAME_FORMATS, $defaults['name_format'] ),
+			'schema'              => isset( $values['schema'] ) ? (bool) $values['schema'] : $defaults['schema'],
+			'delete_data'         => isset( $values['delete_data'] ) ? (bool) $values['delete_data'] : $defaults['delete_data'],
+			'current_enabled'     => isset( $values['current_enabled'] ) ? (bool) $values['current_enabled'] : $defaults['current_enabled'],
+			'current_source_site' => isset( $values['current_source_site'] ) && is_numeric( $values['current_source_site'] ) ? max( 0, (int) $values['current_source_site'] ) : $defaults['current_source_site'],
+			'current_precision'   => self::pick( $values['current_precision'] ?? null, $precisions, $defaults['current_precision'] ),
+			'current_ttl'         => isset( $values['current_ttl'] ) && is_numeric( $values['current_ttl'] ) ? max( self::TTL_RANGE[0], min( self::TTL_RANGE[1], (int) $values['current_ttl'] ) ) : $defaults['current_ttl'],
+			'current_stale_mode'  => self::pick( $values['current_stale_mode'] ?? null, self::STALE_MODES, $defaults['current_stale_mode'] ),
 		);
 	}
 

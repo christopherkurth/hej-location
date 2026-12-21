@@ -15,9 +15,15 @@ use HejChris\Location\Admin\List_Filter;
 use HejChris\Location\Admin\List_Screen;
 use HejChris\Location\Admin\List_State;
 use HejChris\Location\Cli\Adopt_Command;
+use HejChris\Location\Cli\Current_Command;
 use HejChris\Location\Cli\Db_Command;
 use HejChris\Location\Cli\Names_Command;
 use HejChris\Location\Cli\Places_Command;
+use HejChris\Location\Current\Dashboard_Widget;
+use HejChris\Location\Current\Post_Listener;
+use HejChris\Location\Current\Renderer;
+use HejChris\Location\Current\Shortcode;
+use HejChris\Location\Current\Store;
 use HejChris\Location\Database\Upgrader;
 use HejChris\Location\Editor\Assets;
 use HejChris\Location\Editor\Meta_Box;
@@ -27,6 +33,7 @@ use HejChris\Location\Media\Attachment_Gps;
 use HejChris\Location\Media\Gps_Notice;
 use HejChris\Location\Meta\Meta_Registry;
 use HejChris\Location\Rest\Attachments_Controller;
+use HejChris\Location\Rest\Current_Controller;
 use HejChris\Location\Rest\Database_Controller;
 use HejChris\Location\Rest\Location_Controller;
 use HejChris\Location\Rest\Places_Controller;
@@ -68,6 +75,13 @@ final class Plugin {
 		( new Places_Controller() )->register();
 		( new Location_Controller( $settings ) )->register();
 
+		$store = new Store();
+		( new Current_Controller() )->register();
+		( new Post_Listener( $settings, $store ) )->register();
+		$renderer = new Renderer();
+		$renderer->register();
+		( new Shortcode( $renderer ) )->register();
+
 		$gps = new Attachment_Gps();
 		$gps->register();
 		( new Attachments_Controller( $gps ) )->register();
@@ -77,6 +91,7 @@ final class Plugin {
 			$assets = new Assets( $settings );
 			$assets->register();
 			( new Meta_Box( $settings, $assets ) )->register();
+			( new Dashboard_Widget( $assets, $store ) )->register();
 			( new Gps_Notice( $gps ) )->register();
 			( new Settings_Page( $settings, new Database_Section() ) )->register();
 			( new Database_Notice() )->register();
@@ -91,6 +106,7 @@ final class Plugin {
 			\WP_CLI::add_command( 'hej-location places', Places_Command::class );
 			\WP_CLI::add_command( 'hej-location names', Names_Command::class );
 			\WP_CLI::add_command( 'hej-location adopt', Adopt_Command::class );
+			\WP_CLI::add_command( 'hej-location current', Current_Command::class );
 		}
 	}
 

@@ -7,6 +7,89 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-12-21
+
+### Added
+
+- Current location per site: the last known place, stored without history in the option
+  `hej_location_current` (exact coordinates for name lookups only, stored level, provider and
+  place ID, country, optional typed name, source `manual`/`device`/`post` with post and site ID,
+  `event_at`, `set_at`, `set_by`, a revision). `Current\Store` is the only access point.
+- Main switch "Use current location" per site (`current_enabled`, default off). Off: no dashboard
+  widget, no checkbox in the editor, nothing is taken from posts, the shortcode renders nothing and
+  `GET /current` answers `{ "current": null }`.
+- Follow model (multisite): a site keeps its own current location or follows another site
+  (`current_source_site`). No chains: only sites with their own location and HEJ Location active
+  are offered, and a site that others follow cannot follow. Sites linked through Multisite
+  Language Switcher are suggested first (MSLS is optional). A following site shows the location
+  only while the switch is on there and on the source; writing goes to the source, with the
+  capability checked on the source site.
+- "Newest wins": a new state replaces the stored one only if its `event_at` is later (set by
+  hand: now; post with device or hand-entered location: publication time; photo: capture time),
+  or if both come from the same post.
+- Checkbox "Use as current location" in the block editor panel and the classic meta box (post
+  meta `_hej_location_use_current`: missing = automatic, `1` yes, `0` no; saved with the post
+  through the location endpoint). Preselected for fresh public locations: device or hand-entered
+  and published now (post date at most one hour back, `hej_location/current_publish_window`), or a
+  photo taken in the last 24 hours (`hej_location/current_photo_window`). Scheduled posts are
+  checked when they are actually published. The post author needs the capability.
+- The current location is emptied when its source post is unpublished, trashed or deleted, when
+  its location becomes private or is removed, or when the checkbox is unticked on it.
+- Dashboard widget "Update location" (capability `publish_posts`, filter
+  `hej_location/current_capability`): "Also applies to: …" for shared locations; set it with
+  "Use my location" or the search (the same components as the panel, build entry point
+  `dashboard`), choose the level, save, remove with a confirmation. Large touch targets for phones.
+- REST `hej-location/v1/current`: public `GET` (name in the site language, country code, level,
+  `event_at`, `expires_at`, `stale`, mode; no coordinates; `Cache-Control: public, max-age=60`),
+  `GET ?context=edit`, `PUT` and `DELETE` with the capability.
+- Shortcode `[hej_location_current prefix="" stale_prefix="" show_time="auto|always|never"]` and
+  `Current\Renderer`: the page carries the state at render time; `assets/js/current.js` (no
+  dependencies, deferred, only enqueued with the shortcode) fetches the live state and updates
+  text, relative time (`Intl.RelativeTimeFormat`) and the absolute time in the site time zone as
+  title. Text templates with `{place}` and `{time}` (filter `hej_location/current_text`).
+- Settings section "Current location": switch, source (multisite), precision (default locality,
+  never finer than the stored level), period (1–24 hours, default 24), after the period ("Last in …"
+  or hide), hints "Also used by: …" and "The source has turned off the current location".
+- WP-CLI `wp hej-location current get|set|clear`.
+- Hooks: `hej_location/current_capability`, `hej_location/current_publish_window`,
+  `hej_location/current_photo_window`, `hej_location/current_text`, `hej_location/current_updated`,
+  `hej_location/current_cleared`, `hej_location/use_current_changed`.
+
+### Changed
+
+- `Settings` can read another site (`Settings::for_site()`) and has the keys `current_enabled`,
+  `current_source_site`, `current_precision`, `current_ttl`, `current_stale_mode`.
+- `Suggestion` takes `showPublic` (the dashboard hides the visibility toggle).
+- Uninstall also removes `hej_location_current` and the cached name of the current location.
+- Settings page in tabs (`?tab=general|current|database|advanced`), each tab its own form with
+  its own save button; the tab stays open after saving. `Settings::sanitize()` takes the tab
+  (`_tab`) and keeps the stored values of the other tabs (`Settings::TAB_FIELDS`). The menu item
+  and page title are the product name "HEJ Location"; the editor panel title has the context
+  `editor panel title`, so the two never share a translation.
+- Tab "Current location": "Also used by: …" is the description of the source; a locked source
+  (other sites follow) is plain text instead of a disabled select. The other fields are hidden
+  while the main switch is off (`assets/js/settings.js`; without JavaScript they stay visible).
+- Tab "Place database": compact status table; "Last update" with date and time in the site time
+  zone and how it happened ("via WP-CLI", "by <name> on <site>", "automatically by the plugin";
+  `imported_by.via` in the database status). One area per import state (idle, running,
+  interrupted, failed with "Load the smaller version", done), also correct after reloading. The
+  consent and the start button sit in a collapsible "Update the place database" (closed once the
+  full version is loaded); the table updates after an import without a reload (REST answers carry
+  `display`). "Recalculate place names" is a box of its own; "Reset to base data" a small link at
+  the end of the tab.
+- Post type slugs on the settings page in grey instead of code chips.
+- Dashboard widget: no second heading; without a location two large buttons "Use my location"
+  and "Search for a place"; with one the compact summary (marker, name, chips for freshness
+  "current · 21 hours left" / "expired · 2 days ago", precision and source), origin line, "Set
+  again" and a trash button with confirmation. A short success message after saving, a hint with a
+  settings link when the followed source has switched the current location off, and a
+  "Settings" link for users with `manage_options`.
+
+### Fixed
+
+- The current location is emptied when its source post gets a password later (status stays
+  `publish`; `post_updated` compares the old and the new password).
+
 ## [0.3.1] - 2026-12-21
 
 ### Added
@@ -156,7 +239,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - German translation (de_DE).
 - Development tools: PHPCS (WPCS 3), PHPStan level 6, GitHub Actions workflow.
 
-[Unreleased]: https://github.com/christopherkurth/hej-location/compare/0.3.1...HEAD
+[Unreleased]: https://github.com/christopherkurth/hej-location/compare/0.4.0...HEAD
+[0.4.0]: https://github.com/christopherkurth/hej-location/compare/0.3.1...0.4.0
 [0.3.1]: https://github.com/christopherkurth/hej-location/compare/0.3.0...0.3.1
 [0.3.0]: https://github.com/christopherkurth/hej-location/compare/0.2.0...0.3.0
 [0.2.0]: https://github.com/christopherkurth/hej-location/compare/0.1.0...0.2.0

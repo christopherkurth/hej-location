@@ -18,13 +18,15 @@ import {
 	PluginDocumentSettingPanel,
 	store as editorStore,
 } from '@wordpress/editor';
+import { getDate } from '@wordpress/date';
 import { useEffect, useState } from '@wordpress/element';
 import { addAction, doActionAsync } from '@wordpress/hooks';
-import { __, sprintf } from '@wordpress/i18n';
+import { __, _x, sprintf } from '@wordpress/i18n';
 import { store as noticesStore } from '@wordpress/notices';
 import { registerPlugin } from '@wordpress/plugins';
 
 import LocationEditor from '../components/LocationEditor';
+import UseAsCurrent from '../components/UseAsCurrent';
 import config from '../lib/config';
 import {
 	deleteLocation,
@@ -32,7 +34,7 @@ import {
 	imagesWithGps,
 	saveLocation,
 } from '../lib/api';
-import { imageIds } from '../lib/location';
+import { imageIds, keepChoice } from '../lib/location';
 import { store } from './store';
 
 /**
@@ -140,13 +142,27 @@ function loadImages() {
  * @return {Element} Element.
  */
 function LocationPanel() {
-	const { postId, loaded, current, legacy } = useSelect(
-		( selectStore ) => ( {
-			postId: selectStore( editorStore ).getCurrentPostId(),
-			loaded: selectStore( store ).isLoaded(),
-			current: selectStore( store ).getCurrent(),
-			legacy: selectStore( store ).getLegacy(),
-		} ),
+	const { postId, loaded, current, legacy, post } = useSelect(
+		( selectStore ) => {
+			const editor = selectStore( editorStore );
+			const date = editor.getEditedPostAttribute( 'date' );
+
+			return {
+				postId: editor.getCurrentPostId(),
+				loaded: selectStore( store ).isLoaded(),
+				current: selectStore( store ).getCurrent(),
+				legacy: selectStore( store ).getLegacy(),
+				post: {
+					status: editor.getEditedPostAttribute( 'status' ),
+					// The date is in the site's time zone; a floating date
+					// becomes the moment of publishing.
+					date:
+						date && ! editor.isEditedPostDateFloating()
+							? getDate( date )
+							: null,
+				},
+			};
+		},
 		[]
 	);
 	const { loaded: setLoaded, setCurrent } = useDispatch( store );
@@ -173,7 +189,7 @@ function LocationPanel() {
 	}, [ postId, loaded, setLoaded ] );
 
 	function onChange( location ) {
-		setCurrent( location );
+		setCurrent( keepChoice( location, current ) );
 		bumpRevision();
 	}
 
@@ -188,19 +204,26 @@ function LocationPanel() {
 		content = <Spinner />;
 	} else {
 		content = (
-			<LocationEditor
-				value={ current }
-				legacy={ legacy }
-				onChange={ onChange }
-				loadImages={ loadImages }
-			/>
+			<>
+				<LocationEditor
+					value={ current }
+					legacy={ legacy }
+					onChange={ onChange }
+					loadImages={ loadImages }
+				/>
+				<UseAsCurrent
+					location={ current }
+					post={ post }
+					onChange={ onChange }
+				/>
+			</>
 		);
 	}
 
 	return (
 		<PluginDocumentSettingPanel
 			name="hej-location"
-			title={ __( 'Location', 'hej-location' ) }
+			title={ _x( 'Location', 'editor panel title', 'hej-location' ) }
 			className="hej-location-panel"
 		>
 			{ content }

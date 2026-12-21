@@ -10,13 +10,14 @@ import { useEffect, useRef, useState } from '@wordpress/element';
 /**
  * Chip.
  *
- * @param {Object}  props      Props.
- * @param {Element} props.icon Icon.
- * @param {string}  props.text Visible text (empty: icon only).
- * @param {string}  props.hint Full text: tooltip, popover and accessible name.
+ * @param {Object}  props        Props.
+ * @param {Element} props.icon   Icon.
+ * @param {string}  props.text   Visible text (empty: icon only).
+ * @param {string}  props.hint   Full text: tooltip, popover and accessible name.
+ * @param {string}  [props.tone] Colour: '' (neutral), 'success' or 'warning'.
  * @return {Element} Element.
  */
-export default function Chip( { icon, text = '', hint } ) {
+export default function Chip( { icon, text = '', hint, tone = '' } ) {
 	const [ anchor, setAnchor ] = useState( null );
 	const [ open, setOpen ] = useState( false );
 	const pointer = useRef( '' );
@@ -66,11 +67,13 @@ export default function Chip( { icon, text = '', hint } ) {
 				<button
 					type="button"
 					ref={ setAnchor }
-					className={
-						text
-							? 'hej-location-chip'
-							: 'hej-location-chip is-icon-only'
-					}
+					className={ [
+						'hej-location-chip',
+						text ? '' : 'is-icon-only',
+						tone ? `is-${ tone }` : '',
+					]
+						.filter( Boolean )
+						.join( ' ' ) }
 					aria-label={ hint }
 					onPointerDown={ ( event ) => {
 						pointer.current = event.pointerType;
