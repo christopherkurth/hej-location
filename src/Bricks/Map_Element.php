@@ -159,6 +159,21 @@ final class Map_Element extends \Bricks\Element {
 			'type'  => 'checkbox',
 		);
 
+		// A select, not a checkbox: Bricks drops an unticked checkbox from the
+		// settings, so "off" could not be told from an element saved before
+		// the option. Empty means yes, also for those elements.
+		$this->controls['borders'] = array(
+			'tab'         => 'content',
+			'label'       => __( 'Show country borders', 'hej-location' ),
+			'type'        => 'select',
+			'options'     => array(
+				'yes' => __( 'Yes', 'hej-location' ),
+				'no'  => __( 'No', 'hej-location' ),
+			),
+			'placeholder' => __( 'Yes', 'hej-location' ),
+			'inline'      => true,
+		);
+
 		$this->controls['showCurrent'] = array(
 			'tab'   => 'content',
 			'label' => __( 'Show current location', 'hej-location' ),
@@ -211,6 +226,7 @@ final class Map_Element extends \Bricks\Element {
 					'postTypes'    => $settings['postTypes'] ?? array(),
 					'showCurrent'  => ! empty( $settings['showCurrent'] ),
 					'legend'       => ! empty( $settings['legend'] ),
+					'borders'      => 'no' !== ( $settings['borders'] ?? 'yes' ),
 					'label'        => $settings['label'] ?? '',
 					'landColor'    => Integration::color( $settings['landColor'] ?? null ),
 					'accentColor'  => Integration::color( $settings['accentColor'] ?? null ),

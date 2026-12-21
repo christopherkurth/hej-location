@@ -81,6 +81,7 @@ export default function MapEdit( { attributes, setAttributes } ) {
 		postTypes,
 		showCurrent,
 		legend,
+		borders,
 		label,
 		landColor,
 		accentColor,
@@ -236,6 +237,18 @@ export default function MapEdit( { attributes, setAttributes } ) {
 						checked={ legend }
 						onChange={ ( value ) =>
 							setAttributes( { legend: value } )
+						}
+					/>
+					<ToggleControl
+						__nextHasNoMarginBottom
+						label={ __( 'Show country borders', 'hej-location' ) }
+						help={ __(
+							'A narrow gap on maps of a few countries, a darker line on continents and the world.',
+							'hej-location'
+						) }
+						checked={ borders }
+						onChange={ ( value ) =>
+							setAttributes( { borders: value } )
 						}
 					/>
 					<ToggleControl

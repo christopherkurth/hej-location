@@ -178,11 +178,41 @@
 	margin: 0;
 }
 
+/*
+ * The map's figure spans this row too (subgrid for the legend) and is
+ * positioned, so it would lie over the switcher and swallow clicks on
+ * every button not raised by itself (the toggle while off).
+ */
 .hej-location-stats__views {
+	position: relative;
+	z-index: 1;
+	display: flex;
+	flex-wrap: wrap;
 	grid-column: 2;
 	grid-row: 2;
+	gap: 8px;
+	align-items: center;
 	align-self: center;
 	white-space: nowrap;
+}
+
+.hej-location-stats__toggle::before {
+	display: inline-block;
+	width: 1em;
+	margin-inline-end: 4px;
+	content: "";
+}
+
+/* A toggle, not a choice: pressed like core's .button.active, with a tick. */
+.hej-location-stats__views .hej-location-stats__toggle[aria-pressed="true"] {
+	border-color: #8c8f94;
+	background: #f0f0f1;
+	box-shadow: inset 0 2px 5px -3px rgba(0, 0, 0, 0.5);
+}
+
+/* aria-pressed already says it: the tick is not read out. */
+.hej-location-stats__toggle[aria-pressed="true"]::before {
+	content: "✓" / "";
 }
 
 .hej-location-stats__views .button[aria-pressed="true"] {

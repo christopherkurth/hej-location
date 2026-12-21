@@ -57,6 +57,10 @@ final class Map_Command {
 	 * [--legend]
 	 * : Show the legend below the map.
 	 *
+	 * [--[no-]borders]
+	 * : Draw country borders (default): a gap of one dot where dots are at most 30 km apart, else
+	 * darker dots along the border (filter hej_location/map_border_style). --no-borders draws without.
+	 *
 	 * [--land=<color>]
 	 * : Land colour (hex, rgb(), hsl(), var(--name)).
 	 *
@@ -102,6 +106,7 @@ final class Map_Command {
 				'show_current'  => ! empty( $assoc_args['show_current'] ),
 				'label'         => $assoc_args['label'] ?? '',
 				'legend'        => ! empty( $assoc_args['legend'] ),
+				'borders'       => false !== ( $assoc_args['borders'] ?? true ),
 				'land'          => $assoc_args['land'] ?? '',
 				'accent'        => $assoc_args['accent'] ?? '',
 				'current_color' => $assoc_args['current_color'] ?? '',
@@ -133,7 +138,10 @@ final class Map_Command {
 					'density'      => $params['density'],
 					'bytes'        => $stats['bytes'],
 					'grid nodes'   => $stats['nodes'],
+					'borders'      => $stats['border_style'],
 					'land dots'    => $stats['land'],
+					'border gaps'  => $stats['gaps'],
+					'border dots'  => $stats['border'],
 					'highlighted'  => $stats['highlighted'],
 					'posts'        => $stats['posts'],
 					'country only' => $stats['country_only'],
@@ -142,7 +150,7 @@ final class Map_Command {
 					'ms'           => (int) round( $time * 1000 ),
 				),
 			),
-			array( 'region', 'density', 'bytes', 'grid nodes', 'land dots', 'highlighted', 'posts', 'country only', 'current', 'cache', 'ms' )
+			array( 'region', 'density', 'borders', 'bytes', 'grid nodes', 'land dots', 'border gaps', 'border dots', 'highlighted', 'posts', 'country only', 'current', 'cache', 'ms' )
 		);
 
 		if ( isset( $assoc_args['output'] ) && is_string( $assoc_args['output'] ) && '' !== $assoc_args['output'] ) {

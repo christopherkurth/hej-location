@@ -56,6 +56,13 @@ on WordPress.org. Works per site; may be network-activated on multisite.
   coordinates, marker `_hej_location_exact` required) and moves every place to a grid node.
   Country-precision places are listed, never drawn. The current location appears only at its public
   level, in use and not stale, never at level country; the map shows grid nodes, never coordinates.
+- Country borders (`borders`, default on, also for old blocks/widgets/Bricks elements; one switch, no
+  more UI): `Map\Borders` picks the border dots (eight neighbours; the country with more dots in the
+  frame gives way; every country keeps a dot; sea is no border). Style by dot spacing
+  (`Grid::GAP_MAX_KM`, filter `hej_location/map_border_style`): gap leaves them out (`locate()` then
+  uses only remaining nodes, own country first), shade keeps every dot and draws them `is-border`
+  (places as without borders). Countries without a node claim one (never a country's last, never at
+  sea). Borders off must stay byte for byte the old map. `tests/borders.php` checks it.
 - Map caches: revision option `hej_location_map_rev`, raised by `Map\Invalidator` (once per request
   and site). Transients hold `{ rev, … }` under a key without the revision and are overwritten when
   it differs, never one entry per revision. The unpacked raster (6.5 MB) never goes into the object
@@ -127,11 +134,13 @@ PHP: Homebrew CLI PHP works for Composer. WP-CLI needs MAMP's PHP:
   but goes into the release ZIP. `@wordpress/*` imports are WordPress externals, not
   npm dependencies (see `eslint.config.cjs`).
 - `npm run build`, then
-  `wp i18n make-pot . languages/hej-location.pot --exclude=vendor,bin,tests,.cache,node_modules,src-js`
+  `wp i18n make-pot . languages/hej-location.pot --exclude=vendor,bin,tests,.cache,node_modules,src-js,dist`
   (JS strings are read from `build/` so the JSON hashes match the loaded files),
   then `wp i18n update-po languages/hej-location.pot languages/`, translate, and run
   `wp i18n make-mo languages` and `wp i18n make-json languages` (WP-CLI 3 has no `--no-purge`)
 - `wp eval-file tests/search-ranking.php --use-include` — search order cases (full database)
+- `wp eval-file tests/borders.php --use-include` — country borders of world, Europe, DE,AT,CH and auto
+- `wp eval-file tests/stats-links.php --use-include` — links of the statistics map (region × borders)
 - `wp eval-file tests/microformats.php [<post-id>…] --use-include` — parses the block's microformats with
   php-mf2 (dev dependency `mf2/mf2`)
 - `wp hej-location current get|set|clear` — current location per site (`--url`)

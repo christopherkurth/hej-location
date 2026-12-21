@@ -34,8 +34,8 @@ defined( 'ABSPATH' ) || exit;
  * map is built again and the same transient overwritten, so frequent
  * changes leave no old entries behind.
  *
- * @phpstan-type Args array{region: string, post_types: string[], density: string, show_current: bool, label: string, legend: bool, land: string, accent: string, current_color: string}
- * @phpstan-type Stats array{nodes: int, land: int, highlighted: int, places: int, posts: int, country_only: int, current: bool, bytes: int, grid_cached: bool, view_box: string, current_x: int, current_y: int}
+ * @phpstan-type Args array{region: string, post_types: string[], density: string, show_current: bool, label: string, legend: bool, borders: bool, land: string, accent: string, current_color: string}
+ * @phpstan-type Stats array{nodes: int, land: int, gaps: int, border: int, border_style: string, highlighted: int, places: int, posts: int, country_only: int, current: bool, bytes: int, grid_cached: bool, view_box: string, current_x: int, current_y: int}
  * @phpstan-type Marker array{lat: float, lng: float, name: string, country: string, expires_at: string, sig: string}
  * @phpstan-type Row array{type: string, lat: float, lng: float, address: string, precision: string, country: string, count: int, private: int}
  *
@@ -84,6 +84,7 @@ final class Renderer {
 	 */
 	private const array COLORS = array(
 		'land'    => '#d5d9de',
+		'border'  => '#b3bac2',
 		'level-1' => '#f4bfa3',
 		'level-2' => '#eb8f60',
 		'level-3' => '#d9602b',
@@ -185,6 +186,8 @@ final class Renderer {
 			'show_current'  => filter_var( $raw['show_current'] ?? false, FILTER_VALIDATE_BOOLEAN ),
 			'label'         => $label,
 			'legend'        => filter_var( $raw['legend'] ?? false, FILTER_VALIDATE_BOOLEAN ),
+			// On unless asked otherwise, also for maps saved before the option existed.
+			'borders'       => filter_var( $raw['borders'] ?? true, FILTER_VALIDATE_BOOLEAN ),
 			'land'          => Colors::sanitize( $raw['land'] ?? '' ),
 			'accent'        => Colors::sanitize( $raw['accent'] ?? '' ),
 			'current_color' => Colors::sanitize( $raw['current_color'] ?? '' ),
@@ -217,7 +220,7 @@ final class Renderer {
 		 *
 		 * @param string $markup Markup.
 		 * @param array  $args   Normalized arguments (region, post_types, density, show_current, label,
-		 *                       legend, land, accent, current_color).
+		 *                       legend, borders, land, accent, current_color).
 		 */
 		$filtered = apply_filters( 'hej_location/map_svg', $markup, $args );
 
@@ -231,7 +234,7 @@ final class Renderer {
 	 * for it. No current location, no live update, no map_svg filter (that
 	 * filter is for public maps).
 	 *
-	 * @param array<mixed>    $raw  Raw arguments (region, density, label).
+	 * @param array<mixed>    $raw  Raw arguments (region, density, label, borders).
 	 * @param array<int, Row> $rows Places with public and private posts.
 	 * @return string Empty without map data.
 	 */
@@ -239,7 +242,7 @@ final class Renderer {
 		$args                 = $this->args( $raw );
 		$args['show_current'] = false;
 		$args['legend']       = true;
-		$key                  = self::ADMIN_CACHE_PREFIX . md5( (string) wp_json_encode( array( $args, get_locale(), Map_Data::hash(), HEJ_LOCATION_VERSION ) ) );
+		$key                  = self::ADMIN_CACHE_PREFIX . md5( (string) wp_json_encode( array( $args, self::border_style( $args ), get_locale(), Map_Data::hash(), HEJ_LOCATION_VERSION ) ) );
 		$revision             = Points::revision();
 		$stored               = get_transient( $key );
 
@@ -334,7 +337,42 @@ final class Renderer {
 	 * @return string
 	 */
 	public function cache_key( array $args ): string {
-		return self::CACHE_PREFIX . md5( (string) wp_json_encode( array( $args, get_locale(), Map_Data::hash(), HEJ_LOCATION_VERSION ) ) );
+		return self::CACHE_PREFIX . md5( (string) wp_json_encode( array( $args, self::border_style( $args ), get_locale(), Map_Data::hash(), HEJ_LOCATION_VERSION ) ) );
+	}
+
+	/**
+	 * Border style asked for: none without borders, else auto, gap or shade
+	 * from the filter.
+	 *
+	 * The style auto is decided by the dot spacing (Grid::GAP_MAX_KM). That follows
+	 * from the arguments, the map data and, for an auto frame, the places,
+	 * whose changes raise the map revision anyway; so the key holds the
+	 * effective style without building the grid first.
+	 *
+	 * @param array $args Normalized arguments.
+	 * @phpstan-param Args $args
+	 * @return string none, auto, gap or shade.
+	 */
+	public static function border_style( array $args ): string {
+		if ( ! $args['borders'] ) {
+			return 'none';
+		}
+
+		/**
+		 * Filters how a map with country borders draws them.
+		 *
+		 * The default auto leaves a gap of one dot where dots are at most
+		 * Grid::GAP_MAX_KM (30 km) apart and else draws the dots at a border a
+		 * little darker. gap or shade force one of them.
+		 *
+		 * @since 0.9.0
+		 *
+		 * @param string $style auto, gap or shade.
+		 * @param array  $args  Normalized arguments of the map.
+		 */
+		$style = apply_filters( 'hej_location/map_border_style', 'auto', $args );
+
+		return in_array( $style, array( 'auto', 'gap', 'shade' ), true ) ? $style : 'auto';
 	}
 
 	/**
@@ -374,6 +412,9 @@ final class Renderer {
 		$stats = array(
 			'nodes'        => 0,
 			'land'         => 0,
+			'gaps'         => 0,
+			'border'       => 0,
+			'border_style' => 'none',
 			'highlighted'  => 0,
 			'places'       => 0,
 			'posts'        => 0,
@@ -442,12 +483,13 @@ final class Renderer {
 		$fixed = 'world' === $region->type() || 'continent' === $region->type();
 		$frame = $fixed ? $region->frame() : $drawn->frame( $coords );
 		$west  = $fixed ? $region->west() : $drawn->west( $coords );
-		$grid  = Grid::for_region( $drawn, $frame, $args['density'], $west );
+		$grid  = Grid::for_region( $drawn, $frame, $args['density'], $west, self::border_style( $args ) );
+		$own   = 'gap' === $grid->border_style();
 
 		// Places to their nodes.
 		$nodes = array();
-		foreach ( $places as $place ) {
-			$node = $grid->locate( $place['lat'], $place['lng'] );
+		foreach ( $places as $i => $place ) {
+			$node = $grid->locate( $place['lat'], $place['lng'], $own ? self::index_of( $isos[ $i ], $place['lat'], $place['lng'] ) : 0 );
 			if ( null === $node ) {
 				continue;
 			}
@@ -472,7 +514,7 @@ final class Renderer {
 
 		$current = null;
 		if ( null !== $marker ) {
-			$node = $grid->locate( $marker['lat'], $marker['lng'] );
+			$node = $grid->locate( $marker['lat'], $marker['lng'], $own ? self::index_of( (string) end( $isos ), $marker['lat'], $marker['lng'] ) : 0 );
 			if ( null !== $node ) {
 				$current = array(
 					'col'    => $node[0],
@@ -492,6 +534,9 @@ final class Renderer {
 
 		$stats['nodes']        = $grid->node_count();
 		$stats['land']         = $grid->land_count();
+		$stats['gaps']         = $grid->gap_count();
+		$stats['border']       = $grid->border_count();
+		$stats['border_style'] = $grid->border_style();
 		$stats['highlighted']  = count( $nodes );
 		$stats['country_only'] = $country_posts;
 		$stats['current']      = null !== $current;
@@ -804,14 +849,34 @@ final class Renderer {
 		$title  = '' !== $args['label'] ? $args['label'] : __( 'Map of post locations', 'hej-location' );
 
 		// Land: one path of zero-length segments with round caps, a dot each.
-		// Relative moves keep it short (about 8 bytes per dot).
-		$path = '';
-		$prev = null;
+		// Relative moves keep it short (about 8 bytes per dot). Shaded
+		// borders get a second path, so a dot is still about 8 bytes.
+		$paths = array(
+			''           => '',
+			' is-border' => '',
+		);
+		$prev  = array(
+			''           => null,
+			' is-border' => null,
+		);
 		foreach ( $grid->land() as [ $c, $r ] ) {
-			$x     = $c * $unit + $half;
-			$y     = $r * $unit + $half;
-			$path .= null === $prev ? "M{$x} {$y}h0" : 'm' . ( $x - $prev[0] ) . ' ' . ( $y - $prev[1] ) . 'h0';
-			$prev  = array( $x, $y );
+			$x               = $c * $unit + $half;
+			$y               = $r * $unit + $half;
+			$part            = $grid->is_border( $c, $r ) ? ' is-border' : '';
+			$paths[ $part ] .= null === $prev[ $part ] ? "M{$x} {$y}h0" : 'm' . ( $x - $prev[ $part ][0] ) . ' ' . ( $y - $prev[ $part ][1] ) . 'h0';
+			$prev[ $part ]   = array( $x, $y );
+		}
+
+		$land = '';
+		foreach ( $paths as $part => $path ) {
+			if ( '' !== $path || '' === $part ) {
+				$land .= sprintf(
+					'<path class="hej-location-map__land%1$s" d="%2$s" fill="none" stroke="%3$s" stroke-width="6" stroke-linecap="round" aria-hidden="true"/>',
+					$part,
+					$path,
+					self::COLORS[ '' === $part ? 'land' : 'border' ]
+				);
+			}
 		}
 
 		$items = array();
@@ -948,14 +1013,14 @@ final class Renderer {
 		// browsers show that one as a tooltip over the whole map. <desc> is
 		// never shown, so it stays (also for the SVG on its own).
 		return sprintf(
-			'<figure class="%11$s" data-hej-location-map="" data-hint="%1$s"%12$s>'
+			'<figure class="%10$s" data-hej-location-map="" data-hint="%1$s"%11$s>'
 				. '<svg class="hej-location-map__svg" viewBox="0 0 %2$d %3$d" role="group" aria-label="%5$s" aria-describedby="%4$s-desc" xmlns="http://www.w3.org/2000/svg">'
 				. '<desc id="%4$s-desc">%6$s</desc>'
-				. '<path class="hej-location-map__land" d="%7$s" fill="none" stroke="%8$s" stroke-width="6" stroke-linecap="round" aria-hidden="true"/>'
-				. '%9$s'
+				. '%7$s'
+				. '%8$s'
 				. '</svg>'
-				. '%10$s'
-				. '%13$s'
+				. '%9$s'
+				. '%12$s'
 				. '</figure>',
 			esc_attr__( 'Arrow keys move between places, Escape closes the label.', 'hej-location' ),
 			$width,
@@ -963,14 +1028,26 @@ final class Renderer {
 			self::UID,
 			esc_attr( $title ),
 			esc_html( implode( ' ', $summary ) ),
-			$path,
-			self::COLORS['land'],
+			$land,
 			'' !== $dots ? '<g class="hej-location-map__places">' . $dots . '</g>' : '',
 			'' !== $list ? '<ul class="hej-location-visually-hidden">' . $list . '</ul>' : '',
 			esc_attr( $classes ),
 			$attrs,
 			$legend
 		);
+	}
+
+	/**
+	 * Country index of a place for the grid: by its code, else (a country
+	 * without one) from the raster.
+	 *
+	 * @param string $iso ISO code ('' unknown).
+	 * @param float  $lat Latitude.
+	 * @param float  $lng Longitude.
+	 * @return int 0 unknown.
+	 */
+	private static function index_of( string $iso, float $lat, float $lng ): int {
+		return '' !== $iso ? ( Map_Data::index_of( $iso ) ?? 0 ) : Map_Data::country_at( $lat, $lng );
 	}
 
 	/**

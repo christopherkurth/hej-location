@@ -12,7 +12,8 @@ Privacy comes first: precise coordinates are never shown, and a location is priv
 > Bricks elements and dynamic tags, classic widgets, the post location, map colours, a legend
 > and the live current location on maps; 0.6.1 copes with a checkout without JS build. 0.7.0 gives
 > public locations to the outside: REST field, microformats, Schema.org through SEOPress and
-> ActivityPub, all from one source (`Location\Public_Location`).
+> ActivityPub, all from one source (`Location\Public_Location`). 0.8.0 adds statistics, cleanup
+> and privacy tools. 0.9.0 draws country borders on the dot map, as a narrow gap or a darker line by scale.
 
 ## Requirements
 
@@ -338,6 +339,7 @@ projection; each place lights up its nearest dot, in four levels by the number o
 | `show_current` | `1` marks the current location (at its public level, only while in use and within its period) |
 | `label` | Title of the map (default "Map of post locations") |
 | `legend` | `1` shows the legend below the map (default off) |
+| `borders` | `0` draws the land without country borders (default `1`: a gap of one dot on maps of a few countries, darker dots along the border on continents and the world) |
 | `land`, `accent`, `current_color` | Colours (hex, `rgb()`/`hsl()`, `var(--name)`, keywords), see Colours |
 
 Themes: `echo hej_location_map( array( 'region' => 'continent:EU' ) );` (same arguments,
@@ -362,7 +364,8 @@ itself, which browsers would show as a tooltip over the whole area). The land is
 highlighted dots are `<circle>` elements with `role="img"`, `aria-label` ("Jena, Germany ·
 12 posts") and a `<title>` as tooltip without JavaScript. Below it a visually hidden list
 (class `hej-location-visually-hidden`, defined in `map.css`, not the theme's
-`screen-reader-text`) repeats all places. A world map is about 23 KB (`fine` 45 KB).
+`screen-reader-text`) repeats all places. A world map is about 23 KB (`fine` 45 KB); shaded
+borders add about 2 %.
 
 **Script.** `assets/js/map.js` (no dependencies, deferred, enqueued only with a map):
 tooltip on hover, focus and tap; Escape and a tap elsewhere close it; one tab stop per
@@ -375,6 +378,41 @@ a page served from a cache. The pulse of the current location only runs with
 middle, so Oceania (110° E to 165° W, with Fiji, Tonga and Samoa), `country:FJ` or an `auto` map
 with places on both sides of 180° stay in one piece (`Projection` with a western meridian,
 `Region::west()`, `Region::arc()`).
+
+**Country borders.** On by default, in one of two styles by the dot spacing (at the middle of the
+frame, `Grid::GAP_MAX_KM` = 30 km):
+
+- **gap** (dots at most 30 km apart: maps of a few countries, `auto` around them): the dots along a
+  border are left out, so neighbouring countries stand apart like puzzle pieces;
+- **shade** (further apart: continents, the world): every dot stays, the dots along a border are
+  drawn a little darker in a second land path with the class `is-border`. A gap there would eat
+  small countries, break the map into confetti and merge places onto fewer dots.
+
+| Section | coarse | normal | fine | Style |
+|---|---|---|---|---|
+| `country:DE,AT,CH` | 17.8 km | 12.6 km | 8.9 km | gap |
+| `auto` (around Germany) | 22.0 km | 15.6 km | 11.0 km | gap |
+| `continent:EU` | 73 km | 51 km | 36 km | shade |
+| `world` | 396 km | 280 km | 198 km | shade |
+
+`hej_location/map_border_style` returns `auto` (default), `gap` or `shade` and gets the map
+arguments. The border colour is `--hej-location-map-border`, by default mixed from the land colour
+(`color-mix`, 20 % black in the light scheme, 20 % white in the dark one, so it always stands out a
+little more from the background; a fixed grey without `color-mix()`).
+
+The same dots form the border in both styles (`Map\Borders`): where two land dots of different
+countries touch (any of the eight neighbours, so diagonal borders are as wide as straight ones),
+the dot of the country with more dots on this map gives way. The line is one dot wide and on one
+side, small countries keep their dots, and every country keeps at least one. A country too small
+for a dot of its own (Vatican, San Marino, Monaco, Liechtenstein, Andorra) takes over the dot at
+its place, or at the coast the nearest one of a country it borders, if that country can spare it;
+an island too small for a dot stays without one, as before. Sea is no border. Countries without an
+ISO code count as countries of their own; a map of a single country has no inner borders, and a
+`country:` map only separates the countries drawn. The grid keeps the spacing of the map without
+borders, so every style has the same frame. With gaps, places, the current location and the admin
+map only use the dots that remain, preferring a dot of the place's own country, so no highlighted
+dot lies in a gap; with shade they sit exactly as without borders. On the world map Liechtenstein
+shares Switzerland's single dot. The style is part of the grid cache and of every map cache key.
 
 **Legend.** With `legend="1"` a small line below the map (`<figcaption>`) names the levels by
 their real limits on this map, e.g. "1 · 2–3 · 4+ posts", and "current location" while that dot is
@@ -529,7 +567,7 @@ renderers' handles in `block.json` and load only where a block is rendered.
 
 | Block | Attributes | Supports |
 |---|---|---|
-| `hej-location/map` "Dot map" | `regionType` (`world`, `continent`, `countries`, `auto`), `continent`, `countries` (searchable, names in the site language), `density`, `postTypes`, `showCurrent`, `legend`, `label`, `landColor`, `accentColor`, `currentColor` (theme palette entries are stored as `var(--wp--preset--color--…)`) | align wide/full, spacing |
+| `hej-location/map` "Dot map" | `regionType` (`world`, `continent`, `countries`, `auto`), `continent`, `countries` (searchable, names in the site language), `density`, `postTypes`, `showCurrent`, `legend`, `borders` (default on), `label`, `landColor`, `accentColor`, `currentColor` (theme palette entries are stored as `var(--wp--preset--color--…)`) | align wide/full, spacing |
 | `hej-location/current` "Current location" | `prefix`, `stalePrefix`, `showTime` | align, spacing, typography, text colour |
 | `hej-location/post-location` "Post location" | `showIcon`, `format` (`setting`, `locality_country`, `locality_region_country`); context `postId`, so it works in a query loop and in templates | align, spacing, typography, text colour |
 
@@ -564,7 +602,10 @@ all locations. The figures are on the left, the map with its legend on the right
 scrolling; one column below about 1200 px). Next to the legend, below the map, a small button group
 chooses the frame:
 Automatic (default), Europe, World, as plain links (`?tab=stats&region=auto|europe|world`,
-whitelisted, no JavaScript needed). Public means `geo_public` = 1 and no password, as everywhere data leaves the site.
+whitelisted, no JavaScript needed); beside it the small toggle "Show country borders" (`aria-pressed`)
+switches the borders. The state comes only from the query: `&borders=0` is off, without it (or any
+other value) on; the frame links keep it and the toggle keeps the frame.
+`wp eval-file tests/stats-links.php --use-include` checks every combination. Public means `geo_public` = 1 and no password, as everywhere data leaves the site.
 
 - `Stats\Statistics`: **one** aggregation query per site, cached in the transient
   `hej_location_stats` with the map revision (`hej_location_map_rev`), so every change that
@@ -708,15 +749,20 @@ wp hej-location current set <query> [--precision=region] [--name=<typed name>]
 wp hej-location current set --lat=50.927 --lng=11.589
 wp hej-location current clear [--yes]
 wp hej-location map render [--region=world|auto|continent:EU|country:DE,AT,CH] [--density=coarse|normal|fine]
-    [--post_types=post,hej_micro] [--show_current] [--label=<title>] [--legend] [--land=<color>] [--accent=<color>]
+    [--post_types=post,hej_micro] [--show_current] [--label=<title>] [--legend] [--no-borders] [--land=<color>] [--accent=<color>]
     [--current_color=<color>] [--output=<file.svg|file.html>] [--no-cache]
 wp hej-location map stats                                # per site: locations, revision, cache state, map data
 wp hej-location map flush                                # raise the map revision, delete the map caches
 wp hej-location cleanup <null-island|duplicates|caches|all> [--dry-run] [--all-post-types] [--yes]
 ```
 
-`map render` prints size, grid nodes, land dots, highlighted dots, posts and country-only
-posts. `--output` writes the SVG element alone (`*.svg`) or a page with the stylesheet and
+`map render` prints size, border style, grid nodes, land dots, border gaps, border dots,
+highlighted dots, posts and country-only posts. `wp eval-file tests/borders.php --use-include`
+checks the borders of the world, Europe, `country:DE,AT,CH` and `auto` in both styles (auto picks
+the expected style; gap: no countries touching, every country keeps a dot, Liechtenstein,
+Luxembourg and Andorra on the map of Europe, DE/PL and DE/CH as gaps, no place in a gap; shade: no
+dot removed, the line one dot wide, small countries unshaded, places as without borders).
+`--output` writes the SVG element alone (`*.svg`) or a page with the stylesheet and
 script inlined to try it in a browser (`*.html`).
 
 ### PHP API

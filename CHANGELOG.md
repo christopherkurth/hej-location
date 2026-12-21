@@ -7,6 +7,61 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.9.0] - 2026-12-22
+
+### Added
+
+- Country borders on the dot map, with no new map data (the country raster knows the country of
+  every cell), in two styles chosen by the dot spacing (`Grid::GAP_MAX_KM`, 30 km at the middle of
+  the frame):
+  - **gap** where dots are close (maps of a few countries, `auto` around them): the dots at a
+    border are left out, so neighbouring countries stand apart like puzzle pieces;
+  - **shade** where a dot stands for tens of kilometres (Europe, the world): no dot is left out,
+    the dots at a border are drawn a little darker (second land path with the class `is-border`,
+    CSS variable `--hej-location-map-border`, by default mixed from the land colour: darker in the
+    light scheme, lighter in the dark one). A gap there ate small countries, broke the map into
+    confetti and merged places (world 6 → 4 dots, Europe 10 → 8).
+  Measured spacing (coarse / normal / fine): DE,AT,CH 17.8 / 12.6 / 8.9 km, `auto` around Germany
+  22.0 / 15.6 / 11.0 km, Europe 73 / 51 / 36 km, world 396 / 280 / 198 km; 30 km lies in the empty
+  band between them. Filter `hej_location/map_border_style` (`auto`, `gap`, `shade`; gets the map
+  arguments).
+- Which dots form the border, in both styles (`Map\Borders`): where two land dots of different
+  countries touch (all eight neighbours, so a diagonal border gets the same width as a straight
+  one), the dot of the country with more dots in the frame gives way, so the border is one dot wide
+  and on one side. Small countries keep their dots, every country keeps at least one; a country too
+  small for a dot of its own (Vatican, San Marino, Monaco, Liechtenstein, Andorra) takes over the dot
+  at its place, at the coast the nearest one of a country it borders, if that one can spare it. Sea
+  is no border; countries without an ISO code count as their own; a map of one country has no inner
+  borders. Part of the grid cache (key with the asked style).
+- One switch "Show country borders" (default on, also for maps saved before): renderer argument and
+  shortcode attribute `borders`, block attribute `borders` (Inspector), Bricks control (a Yes/No
+  select: Bricks drops an unticked checkbox, so "off" could not be told from an older element),
+  classic widget, a small toggle button next to the frame switcher of the statistics map, `wp
+  hej-location map render --no-borders`. The statistics map reads the state only from the query
+  (`borders=0` off, missing or any other value on); the frame links keep it, the toggle keeps the
+  frame and links to the opposite state, `aria-pressed` follows. The whole switcher lies above the
+  map's figure, which shares its grid row, so every button takes clicks in both states. The effective style is part of every map cache key, so the
+  live update of the current location keeps finding its map.
+- `tests/borders.php` (`wp eval-file … --use-include`): auto chooses the expected style at every
+  density; gap: no countries touching, every country keeps a dot, Liechtenstein, Luxembourg and
+  Andorra on the map of Europe, DE/PL and DE/CH as gaps, no place located into a gap; shade: no dot
+  removed, the shaded dots are exactly the gap dots, small countries keep an unshaded dot, places on
+  the same dots as without borders.
+- `tests/stats-links.php` (`wp eval-file … --use-include`): every combination of `region` (missing,
+  auto, europe, world, invalid) and `borders` (missing, 1, 0, invalid) gives the expected frame and
+  toggle links, `aria-pressed` and the map drawn with that state.
+
+### Changed
+
+- With gaps, places, the current location and the admin map use only the dots that remain and
+  prefer a dot of their own country within reach, so a place at a border stays in its piece and no
+  highlighted dot lies in a gap. With shade they sit exactly as without borders.
+- `map render` also prints the border style and the numbers of border gaps and border dots.
+- Map sizes (normal density, borders on / off): world (shade) 2,993 dots, 23.7 / 23.3 KB; Europe
+  (shade) 2,978 dots, 24.6 / 24.2 KB; `country:DE,AT,CH` (gap) 2,915 / 2,985 dots, 23.5 / 23.9 KB;
+  `auto` (gap) 3,001 / 3,042 dots, 24.6 / 24.8 KB. Without borders the maps are byte for byte those
+  of 0.8.0.
+
 ## [0.8.0] - 2026-12-21
 
 ### Added
@@ -451,7 +506,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - German translation (de_DE).
 - Development tools: PHPCS (WPCS 3), PHPStan level 6, GitHub Actions workflow.
 
-[Unreleased]: https://github.com/christopherkurth/hej-location/compare/0.8.0...HEAD
+[Unreleased]: https://github.com/christopherkurth/hej-location/compare/0.9.0...HEAD
+[0.9.0]: https://github.com/christopherkurth/hej-location/compare/0.8.0...0.9.0
 [0.8.0]: https://github.com/christopherkurth/hej-location/compare/0.7.0...0.8.0
 [0.7.0]: https://github.com/christopherkurth/hej-location/compare/0.6.1...0.7.0
 [0.6.1]: https://github.com/christopherkurth/hej-location/compare/0.6.0...0.6.1

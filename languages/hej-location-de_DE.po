@@ -6,7 +6,7 @@ msgstr ""
 "Language-Team: German\n"
 "Last-Translator: Christopher Kurth\n"
 "MIME-Version: 1.0\n"
-"PO-Revision-Date: 2026-12-21T22:31:21+00:00\n"
+"PO-Revision-Date: 2026-12-21T23:10:30+00:00\n"
 "POT-Creation-Date: 2026-12-21T17:32:25+00:00\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 "Project-Id-Version: HEJ Location 0.4.0\n"
@@ -387,13 +387,13 @@ msgid "All locations"
 msgstr "Alle Orte"
 
 #: src/Admin/List_Filter.php:67
-#: src/Admin/Stats_Section.php:95
+#: src/Admin/Stats_Section.php:96
 msgid "With location"
 msgstr "Mit Ort"
 
 #: src/Admin/List_Filter.php:68
-#: src/Admin/Stats_Section.php:96
-#: src/Admin/Stats_Section.php:229
+#: src/Admin/Stats_Section.php:97
+#: src/Admin/Stats_Section.php:261
 #: build/dashboard.js:10
 #: build/editor.js:7
 #: build/metabox.js:7
@@ -401,8 +401,8 @@ msgid "Public"
 msgstr "Öffentlich"
 
 #: src/Admin/List_Filter.php:69
-#: src/Admin/Stats_Section.php:97
-#: src/Admin/Stats_Section.php:230
+#: src/Admin/Stats_Section.php:98
+#: src/Admin/Stats_Section.php:262
 msgid "Private"
 msgstr "Privat"
 
@@ -450,37 +450,37 @@ msgstr "%s (privat)"
 msgid "No post types are enabled yet. Choose them in the tab General."
 msgstr "Es sind noch keine Inhaltstypen aktiviert. Wähle sie im Reiter Allgemein."
 
-#: src/Admin/Stats_Section.php:87
+#: src/Admin/Stats_Section.php:88
 msgid "Published posts of the enabled post types. Private locations are only shown here."
 msgstr "Veröffentlichte Beiträge der aktivierten Inhaltstypen. Private Orte werden nur hier angezeigt."
 
-#: src/Admin/Stats_Section.php:90
+#: src/Admin/Stats_Section.php:91
 msgid "Posts with a location"
 msgstr "Beiträge mit Ort"
 
-#: src/Admin/Stats_Section.php:94
+#: src/Admin/Stats_Section.php:95
 msgid "Post type"
 msgstr "Inhaltstyp"
 
 #. translators: 1: posts with a location, 2: published posts
-#: src/Admin/Stats_Section.php:110
+#: src/Admin/Stats_Section.php:111
 #, php-format
 msgid "%1$s of %2$s"
 msgstr "%1$s von %2$s"
 
 #. translators: %s: number of countries
-#: src/Admin/Stats_Section.php:130
+#: src/Admin/Stats_Section.php:131
 #, php-format
 msgid "Locations in %s country."
 msgid_plural "Locations in %s countries."
 msgstr[0] "Orte in %s Land."
 msgstr[1] "Orte in %s Ländern."
 
-#: src/Admin/Stats_Section.php:139
+#: src/Admin/Stats_Section.php:140
 msgid "Top 5 places"
 msgstr "Top 5 Orte"
 
-#: src/Admin/Stats_Section.php:144
+#: src/Admin/Stats_Section.php:145
 msgid "Top 5 countries"
 msgstr "Top 5 Länder"
 
@@ -489,44 +489,51 @@ msgstr "Top 5 Länder"
 msgid "Map"
 msgstr "Karte"
 
-#: src/Admin/Stats_Section.php:162
+#: src/Admin/Stats_Section.php:161
 msgid "Map of all post locations, public and private"
 msgstr "Karte aller Beitragsorte, öffentlich und privat"
 
-#: src/Admin/Stats_Section.php:194
+#: src/Admin/Stats_Section.php:224
 msgctxt "map frame"
 msgid "Automatic"
 msgstr "Automatisch"
 
-#: src/Admin/Stats_Section.php:195
+#: src/Admin/Stats_Section.php:225
 msgctxt "map frame"
 msgid "Europe"
 msgstr "Europa"
 
-#: src/Admin/Stats_Section.php:196
+#: src/Admin/Stats_Section.php:226
 msgctxt "map frame"
 msgid "World"
 msgstr "Welt"
 
-#: src/Admin/Stats_Section.php:199
+#: src/Admin/Stats_Section.php:230
 msgid "Map frame"
 msgstr "Kartenausschnitt"
 
-#: src/Admin/Stats_Section.php:239
+#: src/Admin/Stats_Section.php:246
+#: src/Bricks/Map_Element.php:167
+#: src/Widgets/Map_Widget.php:167
+#: build/blocks.js:2
+msgid "Show country borders"
+msgstr "Ländergrenzen zeigen"
+
+#: src/Admin/Stats_Section.php:271
 msgid "None yet."
 msgstr "Noch keine."
 
-#: src/Admin/Stats_Section.php:246
+#: src/Admin/Stats_Section.php:278
 #: src/Cli/Adopt_Command.php:111
-#: src/Map/Renderer.php:734
+#: src/Map/Renderer.php:779
 #: build/editor.js:11
 #: build/metabox.js:11
 msgid "private"
 msgstr "privat"
 
 #. translators: %s: number of posts
-#: src/Admin/Stats_Section.php:253
-#: src/Map/Renderer.php:886
+#: src/Admin/Stats_Section.php:285
+#: src/Map/Renderer.php:951
 #, php-format
 msgid "%s post"
 msgid_plural "%s posts"
@@ -535,7 +542,7 @@ msgstr[1] "%s Beiträge"
 
 #: src/Bricks/Current_Element.php:56
 #: src/Bricks/Dynamic_Tags.php:80
-#: src/Bricks/Map_Element.php:182
+#: src/Bricks/Map_Element.php:197
 #: src/Settings/Settings_Page.php:335
 #: build/blocks.js:2
 msgid "Current location"
@@ -624,63 +631,63 @@ msgstr "Ausschnitt"
 
 #: src/Bricks/Map_Element.php:77
 #: src/Bricks/Map_Element.php:85
-#: src/Widgets/Map_Widget.php:129
+#: src/Widgets/Map_Widget.php:130
 #: build/blocks.js:1
 msgid "World"
 msgstr "Welt"
 
 #: src/Bricks/Map_Element.php:78
 #: src/Bricks/Map_Element.php:103
-#: src/Widgets/Map_Widget.php:130
+#: src/Widgets/Map_Widget.php:131
 #: build/blocks.js:1
 msgid "Continent"
 msgstr "Kontinent"
 
 #: src/Bricks/Map_Element.php:79
 #: src/Bricks/Map_Element.php:112
-#: src/Widgets/Map_Widget.php:131
+#: src/Widgets/Map_Widget.php:132
 #: build/blocks.js:1
 msgid "Countries"
 msgstr "Länder"
 
 #: src/Bricks/Map_Element.php:80
-#: src/Widgets/Map_Widget.php:132
+#: src/Widgets/Map_Widget.php:133
 #: build/blocks.js:1
 msgid "Automatic (around all places)"
 msgstr "Automatisch (um alle Orte)"
 
 #: src/Bricks/Map_Element.php:91
-#: src/Widgets/Map_Widget.php:201
+#: src/Widgets/Map_Widget.php:205
 #: build/blocks.js:1
 msgid "Europe"
 msgstr "Europa"
 
 #: src/Bricks/Map_Element.php:92
-#: src/Widgets/Map_Widget.php:202
+#: src/Widgets/Map_Widget.php:206
 #: build/blocks.js:1
 msgid "Asia"
 msgstr "Asien"
 
 #: src/Bricks/Map_Element.php:93
-#: src/Widgets/Map_Widget.php:203
+#: src/Widgets/Map_Widget.php:207
 #: build/blocks.js:1
 msgid "Africa"
 msgstr "Afrika"
 
 #: src/Bricks/Map_Element.php:94
-#: src/Widgets/Map_Widget.php:204
+#: src/Widgets/Map_Widget.php:208
 #: build/blocks.js:1
 msgid "North America"
 msgstr "Nordamerika"
 
 #: src/Bricks/Map_Element.php:95
-#: src/Widgets/Map_Widget.php:205
+#: src/Widgets/Map_Widget.php:209
 #: build/blocks.js:1
 msgid "South America"
 msgstr "Südamerika"
 
 #: src/Bricks/Map_Element.php:96
-#: src/Widgets/Map_Widget.php:206
+#: src/Widgets/Map_Widget.php:210
 #: build/blocks.js:1
 msgid "Oceania"
 msgstr "Ozeanien"
@@ -695,19 +702,19 @@ msgid "Density"
 msgstr "Dichte"
 
 #: src/Bricks/Map_Element.php:126
-#: src/Widgets/Map_Widget.php:155
+#: src/Widgets/Map_Widget.php:156
 #: build/blocks.js:2
 msgid "Coarse"
 msgstr "Grob"
 
 #: src/Bricks/Map_Element.php:127
-#: src/Widgets/Map_Widget.php:156
+#: src/Widgets/Map_Widget.php:157
 #: build/blocks.js:2
 msgid "Normal"
 msgstr "Normal"
 
 #: src/Bricks/Map_Element.php:128
-#: src/Widgets/Map_Widget.php:157
+#: src/Widgets/Map_Widget.php:158
 #: build/blocks.js:2
 msgid "Fine"
 msgstr "Fein"
@@ -727,33 +734,42 @@ msgid "Label"
 msgstr "Bezeichnung"
 
 #: src/Bricks/Map_Element.php:153
-#: src/Map/Renderer.php:804
+#: src/Map/Renderer.php:849
 msgid "Map of post locations"
 msgstr "Karte der Beitragsorte"
 
 #: src/Bricks/Map_Element.php:158
-#: src/Widgets/Map_Widget.php:163
+#: src/Widgets/Map_Widget.php:164
 #: build/blocks.js:2
 msgid "Show legend"
 msgstr "Legende anzeigen"
 
-#: src/Bricks/Map_Element.php:164
-#: src/Widgets/Map_Widget.php:164
+#: src/Bricks/Map_Element.php:170
+#: src/Bricks/Map_Element.php:173
+msgid "Yes"
+msgstr "Ja"
+
+#: src/Bricks/Map_Element.php:171
+msgid "No"
+msgstr "Nein"
+
+#: src/Bricks/Map_Element.php:179
+#: src/Widgets/Map_Widget.php:168
 #: build/blocks.js:2
 msgid "Show current location"
 msgstr "Aktuellen Standort anzeigen"
 
-#: src/Bricks/Map_Element.php:170
+#: src/Bricks/Map_Element.php:185
 #: build/blocks.js:2
 msgid "Land"
 msgstr "Landfläche"
 
-#: src/Bricks/Map_Element.php:176
+#: src/Bricks/Map_Element.php:191
 #: build/blocks.js:2
 msgid "Accent (places)"
 msgstr "Akzent (Orte)"
 
-#: src/Bricks/Map_Element.php:223
+#: src/Bricks/Map_Element.php:239
 #: build/blocks.js:2
 msgid "The map data is missing."
 msgstr "Die Kartendaten fehlen."
@@ -860,7 +876,7 @@ msgid "no valid coordinates, skipped"
 msgstr "keine gültigen Koordinaten, übersprungen"
 
 #: src/Cli/Adopt_Command.php:111
-#: src/Map/Renderer.php:733
+#: src/Map/Renderer.php:778
 msgid "public"
 msgstr "öffentlich"
 
@@ -906,8 +922,8 @@ msgstr "Kein aktueller Standort gesetzt."
 #. translators: %s: place name
 #. translators: %s: place name. Same text as the label of the current location on the map.
 #: src/Current/Dashboard_Widget.php:191
-#: src/Map/Renderer.php:863
-#: src/Map/Renderer.php:941
+#: src/Map/Renderer.php:928
+#: src/Map/Renderer.php:1006
 #, php-format
 msgid "Current location: %s"
 msgstr "Aktueller Standort: %s"
@@ -1133,20 +1149,20 @@ msgstr "ca. 10 km"
 msgid "about 100 km"
 msgstr "ca. 100 km"
 
-#: src/Map/Renderer.php:589
+#: src/Map/Renderer.php:634
 #: build/editor.js:11
 #: build/metabox.js:11
 msgid "Unnamed place"
 msgstr "Ort ohne Namen"
 
 #. translators: 1, 2: place names
-#: src/Map/Renderer.php:605
+#: src/Map/Renderer.php:650
 #, php-format
 msgid "%1$s and %2$s"
 msgstr "%1$s und %2$s"
 
 #. translators: 1, 2: place names, 3: number of further places
-#: src/Map/Renderer.php:611
+#: src/Map/Renderer.php:656
 #, php-format
 msgid "%1$s, %2$s and %3$s more"
 msgid_plural "%1$s, %2$s and %3$s more"
@@ -1154,7 +1170,7 @@ msgstr[0] "%1$s, %2$s und %3$s weiterer"
 msgstr[1] "%1$s, %2$s und %3$s weitere"
 
 #. translators: 1: place name, 2: number of posts
-#: src/Map/Renderer.php:623
+#: src/Map/Renderer.php:668
 #, php-format
 msgid "%1$s · %2$s post"
 msgid_plural "%1$s · %2$s posts"
@@ -1162,49 +1178,49 @@ msgstr[0] "%1$s · %2$s Beitrag"
 msgstr[1] "%1$s · %2$s Beiträge"
 
 #. translators: %s: smallest number of posts of the strongest level, e.g. "4+"
-#: src/Map/Renderer.php:701
+#: src/Map/Renderer.php:746
 #, php-format
 msgid "%s+"
 msgstr "%s+"
 
 #. translators: 1: first, 2: last number of posts of a level, e.g. "2–3"
-#: src/Map/Renderer.php:704
+#: src/Map/Renderer.php:749
 #, php-format
 msgid "%1$s–%2$s"
 msgstr "%1$s–%2$s"
 
-#: src/Map/Renderer.php:718
+#: src/Map/Renderer.php:763
 msgid "post"
 msgid_plural "posts"
 msgstr[0] "Beitrag"
 msgstr[1] "Beiträge"
 
-#: src/Map/Renderer.php:726
+#: src/Map/Renderer.php:771
 msgid "current location"
 msgstr "aktueller Standort"
 
-#: src/Map/Renderer.php:735
+#: src/Map/Renderer.php:780
 msgid "public and private"
 msgstr "öffentlich und privat"
 
-#: src/Map/Renderer.php:753
+#: src/Map/Renderer.php:798
 msgid "Legend:"
 msgstr "Legende:"
 
 #. translators: 1: label of a map dot, e.g. "Jena · 3 posts", 2: number of private posts among them
-#: src/Map/Renderer.php:827
+#: src/Map/Renderer.php:892
 #, php-format
 msgid "%1$s (%2$s private)"
 msgstr "%1$s (%2$s privat)"
 
 #. translators: 1: number of posts with its noun, 2: number of places with its noun
-#: src/Map/Renderer.php:884
+#: src/Map/Renderer.php:949
 #, php-format
 msgid "%1$s at %2$s."
 msgstr "%1$s an %2$s."
 
 #. translators: %s: number of places on the map. German needs the dative here ("an 5 Orten").
-#: src/Map/Renderer.php:888
+#: src/Map/Renderer.php:953
 #, php-format
 msgctxt "map summary: at … places"
 msgid "%s place"
@@ -1213,22 +1229,22 @@ msgstr[0] "%s Ort"
 msgstr[1] "%s Orten"
 
 #. translators: 1: number of posts, 2: list of countries
-#: src/Map/Renderer.php:896
+#: src/Map/Renderer.php:961
 #, php-format
 msgid "%1$s post only with a country: %2$s"
 msgid_plural "%1$s posts only with a country: %2$s"
 msgstr[0] "%1$s Beitrag nur mit Landesangabe: %2$s"
 msgstr[1] "%1$s Beiträge nur mit Landesangabe: %2$s"
 
-#: src/Map/Renderer.php:904
+#: src/Map/Renderer.php:969
 msgid "No post locations yet."
 msgstr "Noch keine Beitragsorte."
 
-#: src/Map/Renderer.php:904
+#: src/Map/Renderer.php:969
 msgid "No public post locations yet."
 msgstr "Noch keine öffentlichen Beitragsorte."
 
-#: src/Map/Renderer.php:960
+#: src/Map/Renderer.php:1025
 msgid "Arrow keys move between places, Escape closes the label."
 msgstr "Mit den Pfeiltasten wechselst du zwischen den Orten, Escape schließt die Beschriftung."
 
@@ -1668,7 +1684,7 @@ msgid "Where you are right now."
 msgstr "Wo du gerade bist."
 
 #: src/Widgets/Current_Widget.php:84
-#: src/Widgets/Map_Widget.php:122
+#: src/Widgets/Map_Widget.php:123
 msgid "Title:"
 msgstr "Titel:"
 
@@ -1692,33 +1708,33 @@ msgstr "HEJ Location: Punktkarte"
 msgid "Map of the public post locations as dots."
 msgstr "Karte der öffentlichen Beitragsorte als Punkte."
 
-#: src/Widgets/Map_Widget.php:126
+#: src/Widgets/Map_Widget.php:127
 msgid "Section:"
 msgstr "Ausschnitt:"
 
-#: src/Widgets/Map_Widget.php:140
+#: src/Widgets/Map_Widget.php:141
 msgid "Continent (for \"Continent\"):"
 msgstr "Kontinent (für „Kontinent“):"
 
-#: src/Widgets/Map_Widget.php:144
+#: src/Widgets/Map_Widget.php:145
 msgid "Countries (for \"Countries\"):"
 msgstr "Länder (für „Länder“):"
 
 #. translators: %d: most countries of one map
-#: src/Widgets/Map_Widget.php:147
+#: src/Widgets/Map_Widget.php:148
 #, php-format
 msgid "ISO codes separated by commas, e.g. DE,AT,CH; up to %d."
 msgstr "ISO-Codes, durch Kommas getrennt, z. B. DE,AT,CH; bis zu %d."
 
-#: src/Widgets/Map_Widget.php:152
+#: src/Widgets/Map_Widget.php:153
 msgid "Density:"
 msgstr "Dichte:"
 
-#: src/Widgets/Map_Widget.php:160
+#: src/Widgets/Map_Widget.php:161
 msgid "Label for screen readers (empty: \"Map of post locations\"):"
 msgstr "Bezeichnung für Screenreader (leer: „Karte der Beitragsorte“):"
 
-#: src/Widgets/Map_Widget.php:169
+#: src/Widgets/Map_Widget.php:173
 msgid "Content types (none: all enabled):"
 msgstr "Inhaltstypen (keiner: alle aktivierten):"
 
@@ -1818,6 +1834,10 @@ msgstr "Suche nach Namen. Nur diese Länder werden gezeichnet, bis zu %d."
 #: build/blocks.js:2
 msgid "Name of the map for screen readers. Empty: \"Map of post locations\"."
 msgstr "Name der Karte für Screenreader. Leer: „Karte der Beitragsorte“."
+
+#: build/blocks.js:2
+msgid "A narrow gap on maps of a few countries, a darker line on continents and the world."
+msgstr "Eine schmale Lücke auf Karten weniger Länder, eine dunklere Linie auf Kontinenten und der Welt."
 
 #: build/blocks.js:2
 msgid "At its public level, while it is within its period."
