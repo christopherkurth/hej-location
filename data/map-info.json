@@ -6,7 +6,7 @@
     "resolution": 0.1,
     "width": 3600,
     "height": 1800,
-    "file": "map-countries.bin.gz",
+    "file": "map-countries.raster",
     "sha256": "3ad68143f89e598ce0a8534c0bcfd0d98f1a6b7b933618ed6793e2db61999f0d",
     "countries": [
         {

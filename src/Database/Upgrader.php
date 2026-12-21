@@ -121,6 +121,6 @@ final class Upgrader {
 	 * @return bool
 	 */
 	private static function base_outdated( array $status ): bool {
-		return Status::BASE === $status['dataset'] && Data_Info::get()['base_hash'] !== $status['data_hash'];
+		return Status::BASE === $status['dataset'] && ! Data_Info::is_current( Data_Info::BASE_FILE, (string) $status['data_hash'] );
 	}
 }

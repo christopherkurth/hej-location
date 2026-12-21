@@ -9,6 +9,8 @@ declare(strict_types=1);
 
 namespace HejChris\Location\Jobs;
 
+use HejChris\Location\Cleanup\Duplicates_Job;
+use HejChris\Location\Cleanup\Null_Island_Job;
 use HejChris\Location\Database\Import_Job;
 use HejChris\Location\Names\Recalculate_Job;
 
@@ -28,6 +30,8 @@ final class Jobs {
 		$jobs = array(
 			Import_Job::ID      => new Import_Job(),
 			Recalculate_Job::ID => new Recalculate_Job(),
+			Null_Island_Job::ID => new Null_Island_Job(),
+			Duplicates_Job::ID  => new Duplicates_Job(),
 		);
 
 		/**

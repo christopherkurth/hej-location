@@ -80,3 +80,164 @@
 .hej-location-db-reset {
 	margin-top: 24px;
 }
+
+/* Tab Statistics: figures left, the sticky map right; one column if narrow. */
+.hej-location-stats {
+	display: grid;
+	grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+	gap: 0 32px;
+	align-items: start;
+	max-width: 1600px;
+}
+
+/* Both columns start with the same heading, at the same height. */
+.hej-location-stats__figures > h2:first-child,
+.hej-location-stats__aside > h2:first-child {
+	margin: 0 0 8px;
+}
+
+.hej-location-stats h2 {
+	margin: 16px 0 8px;
+}
+
+.hej-location-stats__table td,
+.hej-location-stats__table th[scope="row"] {
+	font-variant-numeric: tabular-nums;
+}
+
+.hej-location-stats__countries {
+	margin: 8px 0 0;
+}
+
+.hej-location-stats__list h3 {
+	margin: 8px 0 4px;
+	font-size: 13px;
+}
+
+.hej-location-stats__list ol {
+	margin: 0 0 0 1.5em;
+}
+
+.hej-location-stats__list li {
+	margin-bottom: 2px;
+}
+
+.hej-location-stats__count {
+	color: #646970;
+}
+
+/* Private entries: a word, not only a colour. */
+.hej-location-stats__badge {
+	display: inline-block;
+	padding: 0 6px;
+	border: 1px dashed #8c8f94;
+	border-radius: 2px;
+	font-size: 12px;
+	line-height: 1.6;
+}
+
+/* Sticky below the admin bar (32px); container of the map box query. */
+.hej-location-stats__aside {
+	container-type: inline-size;
+	position: sticky;
+	top: 48px;
+}
+
+/*
+ * The map's <figure> joins the box's grid (subgrid): the map spans both
+ * columns, below it the legend (its <figcaption>) on the left and the
+ * frame switcher on the right, centred to each other. The renderer's
+ * markup stays as it is.
+ */
+.hej-location-stats__map {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) auto;
+	grid-template-rows: auto auto;
+	gap: 8px 16px;
+	padding: 8px 12px;
+	border: 1px solid #c3c4c7;
+	background: #fff;
+}
+
+.hej-location-stats__map .hej-location-map {
+	display: grid;
+	grid-column: 1 / -1;
+	grid-row: 1 / span 2;
+	grid-template-columns: subgrid;
+	grid-template-rows: subgrid;
+}
+
+.hej-location-stats__map .hej-location-map__svg {
+	grid-column: 1 / -1;
+}
+
+.hej-location-stats__map .hej-location-map__legend {
+	grid-column: 1;
+	grid-row: 2;
+	align-self: center;
+	margin: 0;
+}
+
+.hej-location-stats__views {
+	grid-column: 2;
+	grid-row: 2;
+	align-self: center;
+	white-space: nowrap;
+}
+
+.hej-location-stats__views .button[aria-pressed="true"] {
+	z-index: 1;
+}
+
+/* Narrow column: the switcher wraps below the legend. */
+@container (max-width: 480px) {
+
+	.hej-location-stats__map {
+		grid-template-columns: minmax(0, 1fr);
+		grid-template-rows: auto auto auto;
+	}
+
+	.hej-location-stats__views {
+		grid-column: 1;
+		grid-row: 3;
+		justify-self: start;
+	}
+}
+
+@media (max-width: 1199px) {
+
+	.hej-location-stats {
+		grid-template-columns: minmax(0, 1fr);
+	}
+
+	.hej-location-stats__aside {
+		position: static;
+		margin-top: 16px;
+	}
+
+	.hej-location-stats__map {
+		max-width: 960px;
+	}
+}
+
+/* Tab Advanced: cleanup tools. */
+.hej-location-cleanup__tool h3 {
+	margin: 12px 0 0;
+	font-size: 14px;
+}
+
+.hej-location-cleanup__actions {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 8px;
+}
+
+.hej-location-cleanup__list {
+	max-height: 240px;
+	overflow: auto;
+}
+
+.hej-location-cleanup__list .is-conflict {
+	font-weight: 600;
+}

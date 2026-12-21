@@ -7,3 +7,4 @@
 /.cache/
 /build/
 /tests/output/
+/dist/

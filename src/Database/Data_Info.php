@@ -21,14 +21,14 @@ final class Data_Info {
 	 *
 	 * @var string
 	 */
-	public const string BASE_FILE = 'places-base.tsv.gz';
+	public const string BASE_FILE = 'places-base.tsv';
 
 	/**
 	 * Name list file.
 	 *
 	 * @var string
 	 */
-	public const string NAMES_FILE = 'names-cities15000.tsv.gz';
+	public const string NAMES_FILE = 'names-cities15000.tsv';
 
 	/**
 	 * Parsed info, cached per request.
@@ -65,6 +65,35 @@ final class Data_Info {
 		);
 
 		return self::$info;
+	}
+
+	/**
+	 * Whether a stored hash names the bundled content of a file.
+	 *
+	 * Besides the current hash, the file may list earlier hashes of the same
+	 * content ("previous_sha256"): 0.8.0 unpacked the .gz files, which
+	 * changed the file hash but not the data, and must not ask for a
+	 * reimport for that.
+	 *
+	 * @param string $file File name (BASE_FILE or NAMES_FILE).
+	 * @param string $hash Hash from the database status.
+	 * @return bool
+	 */
+	public static function is_current( string $file, string $hash ): bool {
+		$info  = self::get();
+		$known = array( self::BASE_FILE === $file ? $info['base_hash'] : $info['names_hash'] );
+
+		$raw  = is_readable( self::path( 'data-info.json' ) ) ? file_get_contents( self::path( 'data-info.json' ) ) : false; // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- Local file of this plugin.
+		$json = is_string( $raw ) ? json_decode( $raw, true ) : null;
+		$list = is_array( $json ) ? ( $json['files'][ $file ]['previous_sha256'] ?? array() ) : array();
+
+		foreach ( is_array( $list ) ? $list : array() as $previous ) {
+			if ( is_string( $previous ) && '' !== $previous ) {
+				$known[] = $previous;
+			}
+		}
+
+		return '' !== $hash && in_array( $hash, $known, true );
 	}
 
 	/**

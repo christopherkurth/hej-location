@@ -19,7 +19,6 @@ use HejChris\Location\Places\Formatter;
 use HejChris\Location\Places\Language;
 use HejChris\Location\Places\Providers;
 use HejChris\Location\Settings\Settings;
-use WP_Query;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -73,16 +72,10 @@ final class Recalculate_Job implements Job {
 	 * @return array<string, mixed>
 	 */
 	public function start( array $args ): array {
-		$total = 0;
-
-		if ( array() !== ( new Settings() )->enabled_post_types() ) {
-			$query = new WP_Query( $this->query_args( 0, 1 ) + array( 'no_found_rows' => false ) );
-			$total = (int) $query->found_posts;
-		}
-
 		return array(
 			'offset'  => 0,
-			'total'   => $total,
+			'last_id' => 0,
+			'total'   => self::count(),
 			'updated' => 0,
 		);
 	}
@@ -102,12 +95,13 @@ final class Recalculate_Job implements Job {
 		$parts      = new Place_Parts( $settings, $repository );
 		$lang       = Language::current();
 		$offset     = (int) $data['offset'];
+		$last_id    = (int) ( $data['last_id'] ?? 0 );
 		$total      = (int) $data['total'];
 		$updated    = (int) $data['updated'];
 		$done       = array() === $settings->enabled_post_types();
 
 		while ( ! $done && microtime( true ) < $deadline ) {
-			$ids = ( new WP_Query( $this->query_args( $offset, self::BATCH ) ) )->posts;
+			$ids = self::ids( $last_id, self::BATCH );
 
 			if ( array() === $ids ) {
 				$done = true;
@@ -115,7 +109,7 @@ final class Recalculate_Job implements Job {
 			}
 
 			foreach ( $ids as $post_id ) {
-				$post_id = (int) $post_id;
+				$last_id = $post_id;
 				++$offset;
 
 				if ( ! $repository->can_overwrite_name( $post_id ) ) {
@@ -145,6 +139,7 @@ final class Recalculate_Job implements Job {
 		}
 
 		$data['offset']  = $offset;
+		$data['last_id'] = $last_id;
 		$data['updated'] = $updated;
 
 		if ( $done ) {
@@ -205,41 +200,78 @@ final class Recalculate_Job implements Job {
 			return false;
 		}
 
-		$query = new WP_Query( ( new self() )->query_args( 0, 1 ) );
-
-		return array() !== $query->posts;
+		return array() !== self::ids( 0, 1 );
 	}
 
 	/**
-	 * Query for posts with a HEJ Location location.
+	 * Post IDs with a HEJ Location location, after a given ID.
 	 *
-	 * Status "any" includes drafts, pending, scheduled and private posts;
-	 * WordPress leaves out trash and auto-drafts there. Ordered by ID with an
-	 * offset: the job never changes which posts match, so the order is stable.
+	 * A direct query instead of WP_Query: query filters (for example of
+	 * multilingual plugins, which limit posts to one language) must not hide
+	 * posts from a job that covers the whole site. Every status but trash,
+	 * auto-draft and inherit, like WP_Query's "any". Ordered by ID with a
+	 * cursor: the job never changes which posts match.
 	 *
-	 * @param int $offset Offset.
-	 * @param int $number Posts per page.
-	 * @return array<string, mixed>
+	 * @param int $after Last ID done.
+	 * @param int $limit Posts per batch.
+	 * @return int[]
 	 */
-	private function query_args( int $offset, int $number ): array {
-		return array(
-			'post_type'              => ( new Settings() )->enabled_post_types(),
-			'post_status'            => 'any',
-			'fields'                 => 'ids',
-			'posts_per_page'         => $number,
-			'offset'                 => $offset,
-			'orderby'                => 'ID',
-			'order'                  => 'ASC',
-			'no_found_rows'          => true,
-			'suppress_filters'       => true,
-			'update_post_meta_cache' => false,
-			'update_post_term_cache' => false,
-			'meta_query'             => array( // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_query -- Batch job in the admin; the marker key is the only way to find these posts.
-				array(
-					'key'     => Meta_Registry::EXACT,
-					'compare' => 'EXISTS',
-				),
-			),
+	private static function ids( int $after, int $limit ): array {
+		global $wpdb;
+
+		$types = ( new Settings() )->enabled_post_types();
+
+		if ( array() === $types ) {
+			return array();
+		}
+
+		$placeholders = implode( ', ', array_fill( 0, count( $types ), '%s' ) );
+
+		// phpcs:disable WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare, WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Table names from $wpdb and $placeholders (one %s per post type, filled by the spread arguments) only.
+		$ids = $wpdb->get_col( // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Admin batch job; the result changes with every step.
+			$wpdb->prepare(
+				"SELECT DISTINCT p.ID FROM {$wpdb->posts} AS p
+				INNER JOIN {$wpdb->postmeta} AS marker ON marker.post_id = p.ID AND marker.meta_key = %s
+				WHERE p.ID > %d AND p.post_status NOT IN ( 'trash', 'auto-draft', 'inherit' ) AND p.post_type IN ( {$placeholders} )
+				ORDER BY p.ID ASC LIMIT %d",
+				Meta_Registry::EXACT,
+				$after,
+				...array_merge( $types, array( $limit ) )
+			)
 		);
+		// phpcs:enable WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare, WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+
+		return array_map( 'intval', $ids );
+	}
+
+	/**
+	 * Number of posts with a HEJ Location location (for the progress bar).
+	 *
+	 * @return int
+	 */
+	private static function count(): int {
+		global $wpdb;
+
+		$types = ( new Settings() )->enabled_post_types();
+
+		if ( array() === $types ) {
+			return 0;
+		}
+
+		$placeholders = implode( ', ', array_fill( 0, count( $types ), '%s' ) );
+
+		// phpcs:disable WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare, WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Table names from $wpdb and $placeholders (one %s per post type, filled by the spread arguments) only.
+		$count = $wpdb->get_var( // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Once per job start.
+			$wpdb->prepare(
+				"SELECT COUNT( DISTINCT p.ID ) FROM {$wpdb->posts} AS p
+				INNER JOIN {$wpdb->postmeta} AS marker ON marker.post_id = p.ID AND marker.meta_key = %s
+				WHERE p.post_status NOT IN ( 'trash', 'auto-draft', 'inherit' ) AND p.post_type IN ( {$placeholders} )",
+				Meta_Registry::EXACT,
+				...$types
+			)
+		);
+		// phpcs:enable WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare, WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+
+		return (int) $count;
 	}
 }

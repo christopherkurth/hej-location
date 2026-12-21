@@ -1,6 +1,9 @@
-# Files left out of the release ZIP (wp dist-archive).
+# Files left out of the release (bin/build-release.sh, the WordPress.org deploy; same syntax as wp dist-archive).
 /.git
 /.github
+/.wordpress-org
+/.claude
+/dist
 /vendor
 /node_modules
 /src-js

@@ -15,7 +15,7 @@ use RuntimeException;
 defined( 'ABSPATH' ) || exit;
 
 /**
- * Imports data/places-base.tsv.gz: countries, regions and capitals.
+ * Imports data/places-base.tsv: countries, regions and capitals.
  *
  * Small enough (a few thousand rows) for a single request. Also used by the
  * full import, which always contains the base data.
@@ -32,15 +32,15 @@ final class Base_Importer {
 	 */
 	public function write( Row_Writer $writer ): int {
 		$path = Data_Info::path( Data_Info::BASE_FILE );
-		$gz   = is_readable( $path ) ? gzopen( $path, 'rb' ) : false;
+		$file = is_readable( $path ) ? fopen( $path, 'rb' ) : false; // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fopen -- Reads a bundled file of this plugin line by line; WP_Filesystem has no streaming read.
 
-		if ( false === $gz ) {
+		if ( false === $file ) {
 			throw new RuntimeException( 'The base data file is missing.' );
 		}
 
 		$count = 0;
 		while ( true ) {
-			$line = gzgets( $gz );
+			$line = fgets( $file );
 
 			if ( false === $line ) {
 				break;
@@ -60,7 +60,7 @@ final class Base_Importer {
 			++$count;
 		}
 
-		gzclose( $gz );
+		fclose( $file ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fclose -- Pairs with the fopen() above.
 
 		return $count;
 	}

@@ -34,13 +34,21 @@
         "lint:fix": "phpcbf",
         "analyse": "phpstan analyse --memory-limit=1G",
         "build-data": "@php -d memory_limit=1G bin/build-data.php",
-        "build-map": "@php -d memory_limit=1G bin/build-map.php"
+        "build-map": "@php -d memory_limit=1G bin/build-map.php",
+        "release": [
+            "npm ci",
+            "npm run build",
+            "bin/build-release.sh"
+        ],
+        "check-version": "bin/check-version.sh"
     },
     "scripts-descriptions": {
         "lint": "Check the code with PHPCS (WordPress Coding Standards, PHPCompatibility).",
         "lint:fix": "Fix what PHPCS can fix automatically.",
         "analyse": "Run PHPStan.",
         "build-data": "Build data/ from the GeoNames dumps (downloads into .cache/geonames/).",
-        "build-map": "Build the map raster in data/ from Natural Earth (downloads into .cache/naturalearth/)."
+        "build-map": "Build the map raster in data/ from Natural Earth (downloads into .cache/naturalearth/).",
+        "release": "Build the release ZIP in dist/ (npm ci, npm run build, then the files allowed by .distignore).",
+        "check-version": "Check that all version numbers match: composer check-version -- 0.8.0"
     }
 }

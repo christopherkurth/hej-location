@@ -63,3 +63,41 @@ jobs:
 
       - name: Lint JS
         run: npm run lint:js
+
+  plugin-check:
+    name: Plugin Check (release build)
+    runs-on: ubuntu-latest
+
+    steps:
+      # Same SHA-256 workaround as above: actions/checkout cannot fetch here.
+      - name: Checkout (SHA-256)
+        run: |
+          git init --object-format=sha256 "$GITHUB_WORKSPACE"
+          cd "$GITHUB_WORKSPACE"
+          git remote add origin "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git"
+          git fetch --depth=1 origin "${{ github.ref }}"
+          git checkout --detach FETCH_HEAD
+
+      - name: Set up Node
+        uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - name: Build (wp-scripts)
+        run: |
+          npm ci
+          npm run build
+
+      # The files of the ZIP, by .distignore: Plugin Check sees what ships.
+      - name: Release folder
+        run: bin/build-release.sh --dir-only
+
+      # Composite action without a checkout of its own: it scans build-dir in
+      # wp-env (Docker). Not strict: errors fail the job, warnings show as
+      # annotations.
+      - name: Plugin Check
+        uses: WordPress/plugin-check-action@v1
+        with:
+          build-dir: dist/hej-location
+          slug: hej-location

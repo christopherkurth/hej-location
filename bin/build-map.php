@@ -6,7 +6,7 @@
  *
  * Downloads Natural Earth "Admin 0 – Countries" 1:50m (public domain) into
  * .cache/naturalearth/ (once; --refresh downloads again) and writes:
- * - data/map-countries.bin.gz  country raster: one byte per cell of an equal
+ * - data/map-countries.raster  country raster: one byte per cell of an equal
  *                              lat/lng grid, rows from north to south,
  *                              columns from west to east; 0 = sea, else
  *                              the country index from map-info.json
@@ -15,7 +15,7 @@
  *                              names (de/en) and main area bounding box
  *
  * Continents come from the GeoNames countryInfo.txt (.cache/geonames/, see
- * bin/build-data.php), names from data/places-base.tsv.gz, so the map uses
+ * bin/build-data.php), names from data/places-base.tsv, so the map uses
  * the same codes and names as the place database.
  *
  * This file is not part of the release ZIP (.distignore, .gitattributes).
@@ -245,10 +245,12 @@ final class Map_Builder {
 		$this->log( sprintf( 'rasterized %d countries in %.1f s', count( $paint ), microtime( true ) - $start ) );
 
 		$data_dir = $this->root . '/data';
-		$file     = $data_dir . '/map-countries.bin.gz';
-		$gz       = gzencode( $grid, 9 );
+		// Unpacked: WordPress.org allows no compressed files in a plugin. Not
+		// ".bin", which Plugin Check reads as an application: it is plain
+		// bytes, one country index per cell, described in map-info.json.
+		$file = $data_dir . '/map-countries.raster';
 
-		if ( false === $gz || false === file_put_contents( $file, $gz ) ) {
+		if ( false === file_put_contents( $file, $grid ) ) {
 			throw new RuntimeException( "Cannot write $file" );
 		}
 
@@ -260,7 +262,7 @@ final class Map_Builder {
 			'resolution' => $resolution,
 			'width'      => $width,
 			'height'     => $height,
-			'file'       => 'map-countries.bin.gz',
+			'file'       => 'map-countries.raster',
 			'sha256'     => hash( 'sha256', $grid ),
 			'countries'  => $countries,
 		);
@@ -271,7 +273,7 @@ final class Map_Builder {
 		if ( array() !== $missing ) {
 			$this->log( 'not in the GeoNames base data (Natural Earth names used): ' . implode( ', ', $missing ) );
 		}
-		$this->log( sprintf( 'raster %d x %d at %s°: %s bytes raw, %s bytes packed', $width, $height, $resolution, number_format( strlen( $grid ) ), number_format( strlen( $gz ) ) ) );
+		$this->log( sprintf( 'raster %d x %d at %s°: %s bytes', $width, $height, $resolution, number_format( strlen( $grid ) ) ) );
 		$this->log( sprintf( 'map-info.json %s bytes', number_format( (int) filesize( $data_dir . '/map-info.json' ) ) ) );
 	}
 
@@ -462,16 +464,16 @@ final class Map_Builder {
 	 * @throws RuntimeException If the file is missing.
 	 */
 	private function read_names(): array {
-		$path = $this->root . '/data/places-base.tsv.gz';
-		$gz   = is_readable( $path ) ? gzopen( $path, 'rb' ) : false;
+		$path = $this->root . '/data/places-base.tsv';
+		$file = is_readable( $path ) ? fopen( $path, 'rb' ) : false;
 
-		if ( false === $gz ) {
+		if ( false === $file ) {
 			throw new RuntimeException( "Missing $path: run composer build-data once" );
 		}
 
 		$names = array();
 		while ( true ) {
-			$line = gzgets( $gz );
+			$line = fgets( $file );
 			if ( false === $line ) {
 				break;
 			}
@@ -485,7 +487,7 @@ final class Map_Builder {
 				'name_en' => '' !== ( $f[10] ?? '' ) ? $f[10] : $f[8],
 			);
 		}
-		gzclose( $gz );
+		fclose( $file );
 
 		return $names;
 	}

@@ -9,16 +9,19 @@ declare(strict_types=1);
 
 namespace HejChris\Location\Settings;
 
+use HejChris\Location\Admin\Cleanup_Section;
 use HejChris\Location\Admin\Current_Section;
 use HejChris\Location\Admin\Database_Section;
+use HejChris\Location\Admin\Stats_Section;
 use HejChris\Location\Database\Temp_Dir;
 use HejChris\Location\Location\Precision;
+use HejChris\Location\Map\Renderer as Map_Renderer;
 
 defined( 'ABSPATH' ) || exit;
 
 /**
- * Settings → HEJ Location, in tabs: General, Current location, Place
- * database (no form), Advanced.
+ * Settings → Places & Location (heading HEJ Location), in tabs: General, Current location, Statistics
+ * (no form), Place database (no form), Advanced (with the cleanup tools).
  *
  * Built on the Settings API, which handles the nonce (settings_fields()),
  * the capability check on options.php (option_page_capability_*) and calls
@@ -52,7 +55,7 @@ final class Settings_Page {
 	 *
 	 * @var string[]
 	 */
-	public const array TABS = array( 'general', 'current', 'database', 'advanced' );
+	public const array TABS = array( 'general', 'current', 'stats', 'database', 'advanced' );
 
 	/**
 	 * Handle of the page's own script and style.
@@ -128,6 +131,16 @@ final class Settings_Page {
 		if ( 'current' === self::current_tab() ) {
 			wp_enqueue_script( self::ASSET, HEJ_LOCATION_URL . 'assets/js/settings.js', array(), HEJ_LOCATION_VERSION, array( 'in_footer' => true ) );
 		}
+
+		// In the head, not late from inside the tab.
+		if ( 'stats' === self::current_tab() ) {
+			wp_enqueue_style( Map_Renderer::HANDLE );
+			wp_enqueue_script( Map_Renderer::HANDLE );
+		}
+
+		if ( 'advanced' === self::current_tab() ) {
+			Cleanup_Section::enqueue();
+		}
 	}
 
 	/**
@@ -170,11 +183,11 @@ final class Settings_Page {
 	 * @return void
 	 */
 	public function add_page(): void {
-		// The product name, not translated: "Location" alone would share its
-		// translation with the editor panel.
+		// The menu says what the page is about, like the author's other plugins;
+		// the heading and the browser title keep the product name, untranslated.
 		add_options_page(
 			'HEJ Location',
-			'HEJ Location',
+			__( 'Places & Location', 'hej-location' ),
 			self::CAPABILITY,
 			self::SLUG,
 			array( $this, 'render' )
@@ -253,6 +266,7 @@ final class Settings_Page {
 		add_settings_section( 'hej_location_output', __( 'Output', 'hej-location' ), '__return_false', self::page( 'general' ) );
 		add_settings_field( 'hej_location_name_format', __( 'Place name format', 'hej-location' ), array( $this, 'render_name_format' ), self::page( 'general' ), 'hej_location_output' );
 		add_settings_field( 'hej_location_schema', __( 'Schema.org', 'hej-location' ), array( $this, 'render_schema' ), self::page( 'general' ), 'hej_location_output' );
+		add_settings_field( 'hej_location_glance', __( 'Dashboard', 'hej-location' ), array( $this, 'render_glance' ), self::page( 'general' ), 'hej_location_output' );
 
 		$current   = new Current_Section( $this->settings );
 		$page      = self::page( 'current' );
@@ -319,6 +333,7 @@ final class Settings_Page {
 		$labels = array(
 			'general'  => __( 'General', 'hej-location' ),
 			'current'  => __( 'Current location', 'hej-location' ),
+			'stats'    => __( 'Statistics', 'hej-location' ),
 			'database' => __( 'Place database', 'hej-location' ),
 			'advanced' => __( 'Advanced', 'hej-location' ),
 		);
@@ -334,11 +349,15 @@ final class Settings_Page {
 			if ( 'database' === $active ) {
 				// Nothing to save: the database is changed through REST.
 				$this->database->render();
+			} elseif ( 'stats' === $active ) {
+				// Display only; the one way to the admin mode of the map.
+				( new Stats_Section( $this->settings ) )->render();
 			} else {
 				$this->render_form( $active );
 			}
 
 			if ( 'advanced' === $active ) {
+				( new Cleanup_Section() )->render();
 				echo '<h2>' . esc_html__( 'System status', 'hej-location' ) . '</h2>';
 				$this->render_status();
 			}
@@ -492,6 +511,24 @@ final class Settings_Page {
 				<?php esc_html_e( 'Add Schema.org data for public locations', 'hej-location' ); ?>
 			</label>
 			<p class="description" id="hej-location-schema-description"><?php esc_html_e( 'Helps search engines understand where a post was written. Private locations are never included.', 'hej-location' ); ?></p>
+		</fieldset>
+		<?php
+	}
+
+	/**
+	 * "At a Glance" checkbox.
+	 *
+	 * @return void
+	 */
+	public function render_glance(): void {
+		?>
+		<fieldset>
+			<legend class="screen-reader-text"><?php esc_html_e( 'Dashboard', 'hej-location' ); ?></legend>
+			<label for="hej-location-glance">
+				<input type="checkbox" id="hej-location-glance" name="<?php echo esc_attr( Settings::OPTION ); ?>[glance]" value="1" aria-describedby="hej-location-glance-description" <?php checked( (bool) $this->settings->get( 'glance' ) ); ?>>
+				<?php esc_html_e( 'Show in “At a Glance”', 'hej-location' ); ?>
+			</label>
+			<p class="description" id="hej-location-glance-description"><?php esc_html_e( 'Adds the number of posts with a location and of countries to the dashboard widget, for everyone who can edit posts. No place names.', 'hej-location' ); ?></p>
 		</fieldset>
 		<?php
 	}

@@ -1,0 +1,154 @@
+name: Release
+
+# Runs when a version tag is pushed (annotated, e.g. git tag -a 0.8.0 -m "…").
+on:
+  push:
+    tags:
+      - '[0-9]*.[0-9]*.[0-9]*'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  release:
+    name: Build ZIP and GitHub release
+    runs-on: ubuntu-latest
+
+    steps:
+      # This repository uses the SHA-256 object format. actions/checkout
+      # cannot fetch from such repositories, so the checkout is plain git
+      # (as in lint.yml). An annotated tag is peeled to its commit.
+      - name: Checkout (SHA-256)
+        run: |
+          git init --object-format=sha256 "$GITHUB_WORKSPACE"
+          cd "$GITHUB_WORKSPACE"
+          git remote add origin "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git"
+          git fetch --depth=1 origin "${{ github.ref }}"
+          git checkout --detach FETCH_HEAD
+
+      - name: Version
+        id: version
+        run: |
+          tag="${GITHUB_REF#refs/tags/}"
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+          echo "major=${tag%%.*}" >> "$GITHUB_OUTPUT"
+
+      # setup-node only installs Node; it does not check out the repository.
+      - name: Set up Node
+        uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      # Header, constant, readme.txt Stable tag, package.json and the lock
+      # file must all name the tag; otherwise nothing is released.
+      - name: Check version numbers
+        run: bin/check-version.sh "${{ steps.version.outputs.tag }}"
+
+      - name: Build (wp-scripts)
+        run: |
+          npm ci
+          npm run build
+
+      # The ZIP holds the folder hej-location/ with the files .distignore
+      # allows; the script stops at 10 MB.
+      - name: Build release ZIP
+        run: bin/build-release.sh
+
+      - name: Release notes from CHANGELOG.md
+        run: |
+          tag="${{ steps.version.outputs.tag }}"
+          awk -v tag="$tag" '
+            index($0, "## [" tag "]") == 1 { found = 1; next }
+            found && /^## \[/ { exit }
+            found { print }
+          ' CHANGELOG.md > notes.md
+          if ! grep -q '[^[:space:]]' notes.md; then
+            echo "CHANGELOG.md has no section for $tag." >&2
+            exit 1
+          fi
+          cat notes.md
+
+      # Versions below 1.0.0 are pre-releases.
+      - name: Create GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          TAG: ${{ steps.version.outputs.tag }}
+          MAJOR: ${{ steps.version.outputs.major }}
+        run: |
+          tag="$TAG"
+          prerelease=""
+          if [ "$MAJOR" -lt 1 ]; then
+            prerelease="--prerelease"
+          fi
+          gh release create "$tag" "dist/hej-location-$tag.zip" \
+            --title "$tag" \
+            --notes-file notes.md \
+            --verify-tag \
+            $prerelease
+
+  # Prepared, inactive: runs only from 1.0.0 on and only when the secrets
+  # SVN_USERNAME and SVN_PASSWORD exist. Secrets cannot be read in a job's
+  # "if", so the first step decides and every other step follows it.
+  wporg-deploy:
+    name: Deploy to WordPress.org
+    needs: release
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    env:
+      SVN_USERNAME: ${{ secrets.SVN_USERNAME }}
+      SVN_PASSWORD: ${{ secrets.SVN_PASSWORD }}
+
+    steps:
+      - name: Gate
+        id: gate
+        run: |
+          tag="${GITHUB_REF#refs/tags/}"
+          major="${tag%%.*}"
+          if [ "$major" -ge 1 ] && [ -n "$SVN_USERNAME" ] && [ -n "$SVN_PASSWORD" ]; then
+            echo "go=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "go=false" >> "$GITHUB_OUTPUT"
+            echo "Skipped: deploys start at 1.0.0 and need SVN_USERNAME and SVN_PASSWORD."
+          fi
+
+      - name: Checkout (SHA-256)
+        if: steps.gate.outputs.go == 'true'
+        run: |
+          git init --object-format=sha256 "$GITHUB_WORKSPACE"
+          cd "$GITHUB_WORKSPACE"
+          git remote add origin "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git"
+          git fetch --depth=1 origin "${{ github.ref }}"
+          git checkout --detach FETCH_HEAD
+
+      - name: Set up Node
+        if: steps.gate.outputs.go == 'true'
+        uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - name: Build release folder
+        if: steps.gate.outputs.go == 'true'
+        run: |
+          npm ci
+          npm run build
+          bin/build-release.sh --dir-only
+          # The hint on image sizes is for the repository, not for the plugin page.
+          rm -f .wordpress-org/README.md
+
+      # With BUILD_DIR set, deploy.sh copies that folder to SVN with rsync and
+      # does not use git (checked for 2.3.0); assets come from .wordpress-org/.
+      - name: Deploy
+        if: steps.gate.outputs.go == 'true'
+        uses: 10up/action-wordpress-plugin-deploy@2.3.0
+        env:
+          SLUG: hej-location
+          BUILD_DIR: dist/hej-location
+          ASSETS_DIR: .wordpress-org
