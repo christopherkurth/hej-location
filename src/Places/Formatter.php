@@ -42,11 +42,12 @@ final class Formatter {
 	/**
 	 * Formats a place.
 	 *
-	 * @param Place $place Place.
+	 * @param Place       $place  Place.
+	 * @param string|null $format A name format (Settings::NAME_FORMATS) instead of the setting.
 	 * @return string
 	 */
-	public function format( Place $place ): string {
-		$format = (string) $this->settings->get( 'name_format' );
+	public function format( Place $place, ?string $format = null ): string {
+		$format = null !== $format && in_array( $format, Settings::NAME_FORMATS, true ) ? $format : (string) $this->settings->get( 'name_format' );
 		$parts  = array( $place->name );
 
 		if ( Place_Type::LOCALITY === $place->type && 'locality_region_country' === $format ) {

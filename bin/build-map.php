@@ -552,9 +552,11 @@ final class Map_Builder {
 	 * Bounding box of the main area: the largest part and every part close
 	 * to it (again and again, so island chains stay together).
 	 *
-	 * Far-away parts (French Guiana for France, Hawaii for the USA) and
-	 * parts beyond the date line would stretch a country view to half the
-	 * world, so they are left out of the frame.
+	 * Far-away parts (French Guiana for France, Hawaii for the USA) would
+	 * stretch a country view to half the world, so they are left out of the
+	 * frame. Distances are measured around the date line: the eastern
+	 * islands of Fiji at 179° W are next to Viti Levu at 178° E. Such a box
+	 * keeps west in [-180, 180) and has an east beyond 180 (Fiji: 182.x).
 	 *
 	 * @param array<int, array<int, array{0: float, 1: float}>> $rings Rings of [lng, lat].
 	 * @return array{0: float, 1: float, 2: float, 3: float} South, west, north, east.
@@ -591,8 +593,17 @@ final class Map_Builder {
 				if ( isset( $used[ $i ] ) ) {
 					continue;
 				}
+				// The part as it is, or one turn east or west, whichever is nearest.
 				$p   = $part['box'];
-				$gap = max( $p[0] - $box[2], $box[0] - $p[2], $p[1] - $box[3], $box[1] - $p[3], 0.0 );
+				$gap = INF;
+				foreach ( array( 0.0, 360.0, -360.0 ) as $turn ) {
+					$q = array( $part['box'][0], $part['box'][1] + $turn, $part['box'][2], $part['box'][3] + $turn );
+					$d = max( $q[0] - $box[2], $box[0] - $q[2], $q[1] - $box[3], $box[1] - $q[3], 0.0 );
+					if ( $d < $gap ) {
+						$gap = $d;
+						$p   = $q;
+					}
+				}
 				if ( $gap <= self::MAIN_AREA_GAP ) {
 					$box        = array( min( $box[0], $p[0] ), min( $box[1], $p[1] ), max( $box[2], $p[2] ), max( $box[3], $p[3] ) );
 					$used[ $i ] = true;
@@ -600,6 +611,11 @@ final class Map_Builder {
 				}
 			}
 		} while ( $grown );
+
+		if ( $box[1] < -180.0 ) {
+			$box[1] += 360.0;
+			$box[3] += 360.0;
+		}
 
 		return array_map( static fn( float $v ): float => round( $v, 2 ), $box );
 	}

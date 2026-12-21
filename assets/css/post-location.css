@@ -1,0 +1,31 @@
+/**
+ * HEJ Location: location of a post (block, Bricks element).
+ *
+ * The icon takes the text colour and scales with the font size.
+ */
+
+.hej-location-post {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.25em;
+}
+
+.hej-location-post__icon {
+	flex: none;
+	width: 1.25em;
+	height: 1.25em;
+	margin-inline-start: -0.15em;
+}
+
+/* Same rule as in map.css: either stylesheet may be loaded alone. */
+.hej-location-visually-hidden {
+	position: absolute !important;
+	width: 1px !important;
+	height: 1px !important;
+	margin: -1px !important;
+	padding: 0 !important;
+	overflow: hidden !important;
+	clip-path: inset(50%) !important;
+	white-space: nowrap !important;
+	border: 0 !important;
+}

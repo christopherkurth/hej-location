@@ -12,6 +12,7 @@ namespace HejChris\Location\Names;
 use HejChris\Location\Database\Status;
 use HejChris\Location\Jobs\Job;
 use HejChris\Location\Jobs\Step_Result;
+use HejChris\Location\Location\Place_Parts;
 use HejChris\Location\Location\Repository;
 use HejChris\Location\Meta\Meta_Registry;
 use HejChris\Location\Places\Formatter;
@@ -98,6 +99,7 @@ final class Recalculate_Job implements Job {
 		$repository = new Repository( $settings );
 		$formatter  = new Formatter( $settings );
 		$provider   = Providers::active();
+		$parts      = new Place_Parts( $settings, $repository );
 		$lang       = Language::current();
 		$offset     = (int) $data['offset'];
 		$total      = (int) $data['total'];
@@ -117,11 +119,19 @@ final class Recalculate_Job implements Job {
 				++$offset;
 
 				if ( ! $repository->can_overwrite_name( $post_id ) ) {
+					// A typed name stays, but its parts follow the new data.
+					$parts->refresh( $post_id );
 					continue;
 				}
 
 				$location = $repository->get( $post_id );
 				$place    = null === $location ? null : $provider->reverse( $location->latitude, $location->longitude, $lang, $location->precision );
+
+				// The parts come from the same answer as the name, so they
+				// always match it, also when the name stays the same.
+				if ( null !== $place && null !== $location ) {
+					$parts->store( $post_id, $location, $place );
+				}
 
 				// The precision follows a region or country answer, but not
 				// while only the base data is loaded: that would coarsen every

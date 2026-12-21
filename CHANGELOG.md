@@ -7,6 +7,79 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.6.0] - 2026-12-21
+
+### Added
+
+- Blocks `hej-location/map`, `hej-location/current` and `hej-location/post-location` (apiVersion 3,
+  dynamic, category Widgets, `blocks/*/block.json`, editor script `build/blocks.js`). The render
+  callbacks only map attributes to the existing renderers (`Blocks\Blocks`); the editor preview
+  uses `ServerSideRender` through the same callbacks, so it never shows a private location. The map
+  block offers the section (world, continent, countries with a searchable multiple selection in the
+  site language, automatic), density, content types, legend, current location, label and colours
+  from the theme palette (stored as `var(--wp--preset--color--…)`). `post-location` uses the block
+  context `postId`, so it works in a query loop and in templates.
+- Post location (`Location\Post_Renderer`): map marker (optional) and place name at the output
+  precision, formats "as in the settings", "Place, Country" and "Place, Region, Country" (a typed
+  name always stays as typed). Nothing at all, not even an empty container, without a location, for
+  a private one or while the post needs its password. Filter `hej_location/post_location_html`.
+- Place parts (`Location\Place_Parts`): place, region and country of a post, looked up exactly
+  like the automatic name (reverse search on `_hej_location_exact` at the output precision, limited
+  by `Place::limit()`), so they always match `geo_address`; never finer than the output precision.
+  Cached in the post meta `_hej_location_parts` (one entry, overwritten when coordinates, precision,
+  language or data change); filled when a location is saved or adopted and by "Recalculate place
+  names", which now also updates the parts of typed names.
+- Bricks (only with Bricks as theme): elements "Dot map", "Current location" and "Post location" in
+  the category "HEJ Location" (colour controls, typography for the text elements, re-initialised in
+  the builder through `$scripts`), and the dynamic tags `{hej_location}` (optionally
+  `{hej_location:locality_region_country}`), `{hej_location_place}`, `{hej_location_region}`,
+  `{hej_location_country}`, `{hej_location_country_code}` and `{hej_location_current}`. Only public
+  locations, otherwise an empty string; the loop post inside a query loop.
+- Classic widgets "HEJ Location: Dot map" and "HEJ Location: Current location" for themes with
+  classic widget areas (same options without colours); hidden from the Legacy Widget block, the
+  block widget editor offers the blocks.
+- Map colours: arguments `land`, `accent`, `current_color` (shortcode, `hej_location_map()`,
+  blocks, Bricks; whitelisted by `Map\Colors`) as CSS variables on the map. The four dot levels are
+  derived from the accent with `color-mix()` towards the land colour (class `has-accent`);
+  `--hej-location-map-dot-1` … `-4` still win.
+- Legend (argument `legend`, off by default): "1 · 2–3 · 4+ posts" from the real limits of the map
+  (`Map\Renderer::legend_ranges()`), plus "current location" while it is drawn; text, not only
+  colour.
+- Live current location on maps: `GET hej-location/v1/map/current?map=<key>` (public, `max-age=60`)
+  answers with the grid position in viewBox units and the name, never coordinates. Only maps a page
+  has rendered are known (the key is the md5 of the map transient, which now also stores its
+  arguments); `map.js` moves, adds or removes the dot, also on a cached page.
+- `window.hejLocationMapInit()` and `window.hejLocationCurrentInit()` set up maps and current
+  location elements added later (page builders); both are idempotent.
+- WP-CLI `map render`: `--legend`, `--land`, `--accent`, `--current_color`.
+
+### Changed
+
+- Dashboard widget "Update location": "Settings" sits in the widget header like core's "Configure"
+  (`postbox-title-action`, `edit-box`; only with `manage_options`; screen readers hear "Settings for
+  “Update location”"); the link at the bottom right is gone. It is added to the meta box title after
+  registering, so Screen Options keeps the plain widget name.
+- Dashboard widget "Update location" sized and styled like core's widgets: an action bar on top
+  (core's divider) with two compact buttons "My location" and "Search for a place" that open their
+  way directly, and the trash apart at the end (tooltip, confirmation); while a suggestion is open
+  the bar holds "Save" and "Cancel". Below it the place info in a subtle box (name 14 px with map
+  marker, smaller chips for status, precision and source, muted origin line), then "Also applies
+  to: …". The empty state shows the same bar and "No current location is set." instead of two large
+  buttons. Touch devices (`pointer: coarse`) get 44 px targets, devices without hover always see the
+  "Settings" link. Muted text uses core's `#646970` for 4.5:1 on the box.
+
+### Fixed
+
+- Relative times in the dashboard widget use the plugin's own strings instead of
+  `humanTimeDiff()`, which gave "vor eine Stunde" in German; the German translation now says "vor
+  einer Minute / Stunde", "vor einem Tag". The front end script gets the same one-unit texts
+  (`data-time-one`), so a live update does not switch to Intl's "vor 1 Stunde".
+- Date line: maps other than the world are centred on their own middle (`Projection` with a
+  western meridian, `Region::west()`, `Region::arc()` for the shortest arc of longitude), so
+  Oceania (now up to 165° W), Fiji and Tonga and `auto` maps across 180° stay in one piece. The
+  main area of a country is measured around the date line (`bin/build-map.php`): Fiji, New Zealand
+  (Chatham Islands) and Russia (Chukotka) have their full bounding box in `data/map-info.json`.
+
 ## [0.5.0] - 2026-12-21
 
 ### Added
@@ -289,7 +362,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - German translation (de_DE).
 - Development tools: PHPCS (WPCS 3), PHPStan level 6, GitHub Actions workflow.
 
-[Unreleased]: https://github.com/christopherkurth/hej-location/compare/0.5.0...HEAD
+[Unreleased]: https://github.com/christopherkurth/hej-location/compare/0.6.0...HEAD
+[0.6.0]: https://github.com/christopherkurth/hej-location/compare/0.5.0...0.6.0
 [0.5.0]: https://github.com/christopherkurth/hej-location/compare/0.4.0...0.5.0
 [0.4.0]: https://github.com/christopherkurth/hej-location/compare/0.3.1...0.4.0
 [0.3.1]: https://github.com/christopherkurth/hej-location/compare/0.3.0...0.3.1

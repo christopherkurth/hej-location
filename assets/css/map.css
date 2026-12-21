@@ -6,6 +6,10 @@
  *   --hej-location-map-current, --hej-location-map-tooltip-bg/-fg
  * The private --hej-location-map--* variables hold the light and dark
  * defaults, so a theme value wins in both colour schemes.
+ *
+ * --hej-location-map-accent (with the class has-accent, set by blocks and
+ * elements) derives the four levels by mixing the accent into the land
+ * colour; a --hej-location-map-dot-N set by the theme still wins.
  */
 
 .hej-location-map {
@@ -34,6 +38,16 @@
 		--hej-location-map--current: var(--hej-location-map-current, #6aa8ff);
 		--hej-location-map--tooltip-bg: var(--hej-location-map-tooltip-bg, #f0f0f0);
 		--hej-location-map--tooltip-fg: var(--hej-location-map-tooltip-fg, #1e1e1e);
+	}
+}
+
+@supports (color: color-mix(in oklab, red, blue)) {
+
+	.hej-location-map.has-accent {
+		--hej-location-map--dot-1: var(--hej-location-map-dot-1, color-mix(in oklab, var(--hej-location-map-accent) 35%, var(--hej-location-map--land)));
+		--hej-location-map--dot-2: var(--hej-location-map-dot-2, color-mix(in oklab, var(--hej-location-map-accent) 60%, var(--hej-location-map--land)));
+		--hej-location-map--dot-3: var(--hej-location-map-dot-3, color-mix(in oklab, var(--hej-location-map-accent) 85%, var(--hej-location-map--land)));
+		--hej-location-map--dot-4: var(--hej-location-map-dot-4, var(--hej-location-map-accent));
 	}
 }
 
@@ -130,6 +144,55 @@
 }
 
 .hej-location-map__tooltip[hidden] {
+	display: none;
+}
+
+.hej-location-map__legend {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 0 0.25em;
+	margin-top: 0.5em;
+	font-size: 0.8125rem;
+	line-height: 1.4;
+}
+
+.hej-location-map__legend-item {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.3em;
+}
+
+.hej-location-map__swatch {
+	display: inline-block;
+	flex: none;
+	width: 0.7em;
+	height: 0.7em;
+	border-radius: 50%;
+	background: var(--hej-location-map--land);
+}
+
+.hej-location-map__swatch.is-level-1 {
+	background: var(--hej-location-map--dot-1);
+}
+
+.hej-location-map__swatch.is-level-2 {
+	background: var(--hej-location-map--dot-2);
+}
+
+.hej-location-map__swatch.is-level-3 {
+	background: var(--hej-location-map--dot-3);
+}
+
+.hej-location-map__swatch.is-level-4 {
+	background: var(--hej-location-map--dot-4);
+}
+
+.hej-location-map__swatch.is-current {
+	background: var(--hej-location-map--current);
+}
+
+.hej-location-map__legend-item[hidden] {
 	display: none;
 }
 

@@ -8,8 +8,9 @@ Privacy comes first: precise coordinates are never shown, and a location is priv
 > and reverse search. 0.3.0 adds entering locations in the block editor and the classic
 > editor; 0.3.1 makes its summary compact. 0.4.0 adds the current location with a
 > dashboard widget, a follow model for multisite and the shortcode `[hej_location_current]`.
-> 0.5.0 adds the dot map (`[hej_location_map]`, `hej_location_map()`).
-> Blocks, Bricks elements and widgets for the output follow later.
+> 0.5.0 adds the dot map (`[hej_location_map]`, `hej_location_map()`). 0.6.0 adds blocks,
+> Bricks elements and dynamic tags, classic widgets, the post location, map colours, a legend
+> and the live current location on maps.
 
 ## Requirements
 
@@ -122,6 +123,7 @@ Post meta (only for post types enabled in the settings):
 | `_hej_location_captured_at` | When the location was taken, ISO 8601 UTC (photo capture time, else time of entry) |
 | `_hej_location_rev` | Change counter for the block editor (no location data, REST `edit` context only) |
 | `_hej_location_use_current` | "Use as current location": missing = automatic (fresh → yes), `1` yes, `0` no (since 0.4.0) |
+| `_hej_location_parts` | Cache: place, region and country at the output precision, see [Post location](#post-location) (since 0.6.0) |
 
 Attachment meta: `_hej_location_gps` caches the GPS data read from the original image file
 (`{ lat, lng, captured_at }` or `{ none: true }`).
@@ -218,10 +220,12 @@ is no dashboard widget, no checkbox in the editor, nothing is taken from posts, 
 renders nothing and the REST answer is `{ "current": null }`.
 
 **Setting it.** The dashboard widget "Update location" (users with `publish_posts`, filter
-`hej_location/current_capability`) offers "Use my location" and the place search, the same
-components as the editor panel, with the level, "Save" and "Remove". The state shows the place,
-where it comes from ("from post '…'", "set by hand", "from your device"), the relative time and
-"expired" after the period. `wp hej-location current set` does the same.
+`hej_location/current_capability`) has an action bar on top: "My location" and "Search for a
+place" (the same components as the editor panel) and the trash with a confirmation; with a
+suggestion open, "Save" and "Cancel". Below it a box shows the place, the chips (current or
+expired, precision, source), where it comes from ("from post '…'", "set by hand", "from your
+device") and the relative time. Admins (`manage_options`)
+find "Settings" in the widget header, as core's "Configure". `wp hej-location current set` does the same.
 
 **From posts.** Below the location in the panel and the meta box: "Use as current location".
 It is preselected when the public location is fresh:
@@ -287,6 +291,8 @@ projection; each place lights up its nearest dot, in four levels by the number o
 | `density` | `coarse` (about 1,500 land dots), `normal` (3,000), `fine` (6,000) |
 | `show_current` | `1` marks the current location (at its public level, only while in use and within its period) |
 | `label` | Title of the map (default "Map of post locations") |
+| `legend` | `1` shows the legend below the map (default off) |
+| `land`, `accent`, `current_color` | Colours (hex, `rgb()`/`hsl()`, `var(--name)`, keywords), see Colours |
 
 Themes: `echo hej_location_map( array( 'region' => 'continent:EU' ) );` (same arguments,
 same checks; `post_types` may be an array).
@@ -319,12 +325,35 @@ last (roving tabindex). It removes the current location once its period is over,
 a page served from a cache. The pulse of the current location only runs with
 `prefers-reduced-motion: no-preference`.
 
-**Colours.** CSS variables on the map or any parent, with light and dark defaults
-(`prefers-color-scheme`):
+**Date line.** The world map runs from 180° W to 180° E. Every other map is centred on its own
+middle, so Oceania (110° E to 165° W, with Fiji, Tonga and Samoa), `country:FJ` or an `auto` map
+with places on both sides of 180° stay in one piece (`Projection` with a western meridian,
+`Region::west()`, `Region::arc()`).
+
+**Legend.** With `legend="1"` a small line below the map (`<figcaption>`) names the levels by
+their real limits on this map, e.g. "1 · 2–3 · 4+ posts", and "current location" while that dot is
+drawn. Text, not only colour; the swatches are `aria-hidden`.
+
+**Live current location.** A map with `show_current` carries `data-map` (the md5 of its cache key)
+and asks `GET hej-location/v1/map/current?map=…` where the current location is now: grid position
+in viewBox units and name, never coordinates. `map.js` moves, adds or removes the dot (and its list
+and legend entry), also on a page from a cache; when the frame differs (an `auto` map after a
+change), the rendered state stays. The endpoint only knows maps a page has rendered, so it cannot
+be used to build maps for arbitrary parameters.
+
+**Colours.** Blocks, Bricks and the shortcode take three colours: `land`, `accent` and
+`current_color`. They become CSS variables on the map (`--hej-location-map-land`, `-accent`,
+`-current`). The four dot levels are derived from the accent with `color-mix(in oklab, …)` towards
+the land colour (35 / 60 / 85 / 100 %, class `has-accent`): four separate pickers easily give a
+scale that is not ordered, and then "stronger means more posts" would no longer hold. The mix keeps
+the order and the distance to the land and follows the dark scheme. Browsers without `color-mix()`
+keep the default scale. Themes can still set every variable on the map or any parent, with light
+and dark defaults (`prefers-color-scheme`); a `--hej-location-map-dot-N` wins over the accent:
 
 | Variable | Light default |
 |---|---|
 | `--hej-location-map-land` | `#d5d9de` |
+| `--hej-location-map-accent` | – (derives the levels, only with the class `has-accent`) |
 | `--hej-location-map-dot-1` … `-4` | `#f4bfa3`, `#eb8f60`, `#d9602b`, `#a93b10` |
 | `--hej-location-map-current` | `#1f6fd1` |
 | `--hej-location-map-tooltip-bg` / `-fg` | `#1e1e1e` / `#fff` |
@@ -347,6 +376,70 @@ old entries behind. The grid of a region is kept in the object cache (group
 computed and is never put into the object cache (too big for Memcached).
 
 Map data: [Natural Earth](https://www.naturalearthdata.com/), public domain.
+
+## Post location
+
+Map marker and place name of a post, at its output precision and only for a public location
+(`Location\Post_Renderer`). Without a location, for a private one or while the post needs its
+password there is no output at all, not even an empty container.
+
+```html
+<span class="hej-location-post"><svg class="hej-location-post__icon" aria-hidden="true">…</svg>
+<span class="hej-location-visually-hidden">Location: </span><span class="hej-location-post__name">Jena, Germany</span></span>
+```
+
+Formats: as in the settings (`geo_address`), "Place, Country" or "Place, Region, Country". A typed
+name is always shown as typed. The other formats and the single parts (Bricks tags) come from
+`Location\Place_Parts`, looked up exactly like the automatic name: reverse search on the stored
+coordinates (`_hej_location_exact`) at the output precision, limited by `Place::limit()`. So the
+parts always match the name, also near small places where the rounded `geo_*` would land in the
+next village, and they never name anything finer than the output precision (a place only at
+locality, a region from region on). The result is cached in `_hej_location_parts` (one entry,
+overwritten when coordinates, precision, language or place data change), filled when a location is
+saved or adopted and by "Recalculate place names". `assets/css/post-location.css` is only loaded
+with it.
+
+## Blocks
+
+Three dynamic blocks in the category Widgets. They only turn their attributes into the arguments of
+the renderers (`Blocks\Blocks`); the editor shows a preview through the same render callback
+(`ServerSideRender`), so private locations are not shown there either. Styles and scripts are the
+renderers' handles in `block.json` and load only where a block is rendered.
+
+| Block | Attributes | Supports |
+|---|---|---|
+| `hej-location/map` "Dot map" | `regionType` (`world`, `continent`, `countries`, `auto`), `continent`, `countries` (searchable, names in the site language), `density`, `postTypes`, `showCurrent`, `legend`, `label`, `landColor`, `accentColor`, `currentColor` (theme palette entries are stored as `var(--wp--preset--color--…)`) | align wide/full, spacing |
+| `hej-location/current` "Current location" | `prefix`, `stalePrefix`, `showTime` | align, spacing, typography, text colour |
+| `hej-location/post-location` "Post location" | `showIcon`, `format` (`setting`, `locality_country`, `locality_region_country`); context `postId`, so it works in a query loop and in templates | align, spacing, typography, text colour |
+
+## Bricks
+
+Only while Bricks is the theme (or parent theme). Category "HEJ Location":
+
+| Element | Controls |
+|---|---|
+| `hej-location-map` "Dot map" | as the map block; colours with the Bricks colour picker (also Bricks variables) |
+| `hej-location-current` "Current location" | prefix, prefix after the period, time, typography |
+| `hej-location-post-location` "Post location" | map marker, format, typography; the loop post inside a query loop |
+
+In the builder the elements are rendered by the same renderers; `$scripts` re-runs
+`hejLocationMapInit()` / `hejLocationCurrentInit()` after every render, so tooltips, keyboard
+access and the live state work in the canvas as on the front end.
+
+Dynamic tags (group "HEJ Location"): `{hej_location}` (place name as in the settings, or
+`{hej_location:locality_country}` / `{hej_location:locality_region_country}`),
+`{hej_location_place}`, `{hej_location_region}`, `{hej_location_country}`,
+`{hej_location_country_code}`, `{hej_location_current}`. Only public locations; otherwise an empty
+string, so the Bricks condition "is empty" works. Inside a query loop they use the loop post.
+`{hej_location_current}` is rendered with the page and not updated behind a page cache; use the
+element "Current location" where that matters.
+
+## Classic widgets
+
+"HEJ Location: Dot map" and "HEJ Location: Current location" (`WP_Widget`) for themes with classic
+widget areas: the same options as the blocks, without colours (set the CSS variables in the theme).
+No output means no widget at all. The block widget editor offers the blocks instead, so the widgets
+are hidden from its "Legacy Widget" block.
 
 ## Place database
 
@@ -395,6 +488,7 @@ or Application Passwords.
 | `/posts/<id>/location` | GET, PUT, DELETE | `edit_post` for this post, enabled post type | PUT: `lat`, `lng`, `precision`, `address`, `country_code`, `name_origin`, `source`, `public`, `captured_at`, `use_current` (`''`, `0`, `1`) |
 | `/attachments/gps` | GET | `upload_files`, and `edit_post` per image | `ids` (1–50, comma-separated), `refresh` |
 | `/current` | GET | public; `context=edit` needs the capability below | `context` (`view`, `edit`) |
+| `/map/current` | GET | public | `map` (32 hex characters, from `data-map`) |
 | `/current` | PUT, DELETE | `hej_location/current_capability` (default `publish_posts`), on the source site | PUT: `lat`, `lng`, `precision`, `address`, `name_origin`, `source` (`manual`, `device`) |
 
 Search and reverse results contain `address` (the name as it would be stored, in the
@@ -432,7 +526,8 @@ wp hej-location current set <query> [--precision=region] [--name=<typed name>]
 wp hej-location current set --lat=50.927 --lng=11.589
 wp hej-location current clear [--yes]
 wp hej-location map render [--region=world|auto|continent:EU|country:DE,AT,CH] [--density=coarse|normal|fine]
-    [--post_types=post,hej_micro] [--show_current] [--label=<title>] [--output=<file.svg|file.html>] [--no-cache]
+    [--post_types=post,hej_micro] [--show_current] [--label=<title>] [--legend] [--land=<color>] [--accent=<color>]
+    [--current_color=<color>] [--output=<file.svg|file.html>] [--no-cache]
 wp hej-location map stats                                # per site: locations, revision, cache state, map data
 wp hej-location map flush                                # raise the map revision
 ```
@@ -489,6 +584,7 @@ time budget per step).
 | `hej_location/map_level` | filter | `int $level`, `int $count`, `int $max` – level 1–4 of a dot |
 | `hej_location/map_points` | filter | `array $rows` – grouped public locations (`type`, `lat`, `lng`, `address`, `precision`, `country`, `count`) before they are cached; never add exact coordinates |
 | `hej_location/map_svg` | filter | `string $markup`, `array $args` – markup of a map |
+| `hej_location/post_location_html` | filter | `string $markup`, `int $post_id`, `array $args` – markup of a post location (since 0.6.0) |
 | `hej_location/attachment_gps` | filter | `null\|array{lat, lng, captured_at}`, `int $attachment_id` – **integration hook**, runs before the image file is read; return the GPS data of images whose files no longer contain it (e.g. HEJ Microblog), or null. `captured_at`: Unix time or ISO 8601. Not cached. |
 
 PHP API:

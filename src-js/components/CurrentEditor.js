@@ -5,8 +5,10 @@
  * suggestion). Saving goes to hej-location/v1/current right away; on a
  * following site the server writes into the source site.
  *
- * Views: summary (the state, or the two ways in when there is none),
- * choose (the two ways in, after "Set again"), edit (the suggestion).
+ * Layout as core's widgets: an action bar on top (the two ways in and the
+ * trash, or "Save" and "Cancel" while a suggestion is open), below it the
+ * place info in a subtle box, then a muted footer. Views: summary, search
+ * (the search field in the box) and edit (the suggestion in the box).
  * Status messages go to a visually hidden live region.
  */
 import {
@@ -16,7 +18,7 @@ import {
 	Notice,
 	VisuallyHidden,
 } from '@wordpress/components';
-import { dateI18n, getSettings, humanTimeDiff } from '@wordpress/date';
+import { dateI18n, getSettings } from '@wordpress/date';
 import {
 	createInterpolateElement,
 	useEffect,
@@ -26,10 +28,19 @@ import {
 import { __, _n, sprintf } from '@wordpress/i18n';
 
 import { deleteCurrent, getCurrent, saveCurrent } from '../lib/api';
-import config from '../lib/config';
-import { clock, globe, mapMarker, mobile, pencil, post } from '../lib/icons';
+import {
+	clock,
+	globe,
+	locate,
+	mapMarker,
+	mobile,
+	pencil,
+	post,
+	search,
+} from '../lib/icons';
 import { withPlaceName } from '../lib/location';
 import { allowed, label } from '../lib/precision';
+import { ago } from '../lib/time';
 import Chip from './Chip';
 import DeviceLocation from './DeviceLocation';
 import PlaceSearch from './PlaceSearch';
@@ -117,7 +128,7 @@ function FreshnessChip( { state, now } ) {
 				text={ sprintf(
 					/* translators: %s: relative time, e.g. "2 days ago" */
 					__( 'expired · %s', 'hej-location' ),
-					humanTimeDiff( current.expires_at, now )
+					ago( current.expires_at, now )
 				) }
 				hint={
 					'hide' === state.mode
@@ -174,28 +185,25 @@ function FreshnessChip( { state, now } ) {
 }
 
 /**
- * The state: marker and name, chips, origin and actions.
+ * The place info: marker and name, chips and origin.
  *
- * @param {Object}     props          Props.
- * @param {Object}     props.state    Editor state.
- * @param {number}     props.now      Time in milliseconds.
- * @param {boolean}    props.busy     Whether a request runs.
- * @param {() => void} props.onAgain  Opens the two ways in.
- * @param {() => void} props.onRemove Removes the current location.
- * @param {Object}     props.focusRef Ref for the element that gets the focus.
+ * @param {Object} props          Props.
+ * @param {Object} props.state    Editor state.
+ * @param {number} props.now      Time in milliseconds.
+ * @param {Object} props.focusRef Ref for the element that gets the focus.
  * @return {Element} Element.
  */
-function Status( { state, now, busy, onAgain, onRemove, focusRef } ) {
+function Status( { state, now, focusRef } ) {
 	const current = state.current;
 
 	return (
-		<div className="hej-location-summary">
+		<div className="hej-location-summary hej-location-current-widget__status">
 			<p
 				ref={ focusRef }
 				tabIndex="-1"
 				className="hej-location-summary__place"
 			>
-				<Icon icon={ mapMarker } size={ 24 } />
+				<Icon icon={ mapMarker } size={ 20 } />
 				<strong className="hej-location-summary__name">
 					{ current.name }
 				</strong>
@@ -228,84 +236,9 @@ function Status( { state, now, busy, onAgain, onRemove, focusRef } ) {
 						current.event_at
 					) }
 				>
-					{ humanTimeDiff( current.event_at, now ) }
+					{ ago( current.event_at, now ) }
 				</time>
 			</p>
-			<div className="hej-location-summary__actions">
-				<Button
-					variant="secondary"
-					onClick={ onAgain }
-					disabled={ busy }
-					accessibleWhenDisabled
-					__next40pxDefaultSize
-				>
-					{ __( 'Set again', 'hej-location' ) }
-				</Button>
-				<RemoveAction
-					onRemove={ onRemove }
-					label={ __( 'Remove current location', 'hej-location' ) }
-					question={ __(
-						'Remove the current location?',
-						'hej-location'
-					) }
-					disabled={ busy }
-				/>
-			</div>
-		</div>
-	);
-}
-
-/**
- * The two ways in: the device location and the place search.
- *
- * @param {Object}                                    props          Props.
- * @param {boolean}                                   props.busy     Whether a request runs.
- * @param {(location: Object) => void}                props.onDevice Receives the device location.
- * @param {(location: Object, place: Object) => void} props.onPlace  Receives a found place.
- * @param {(message: string) => void}                 props.onStatus Receives status messages.
- * @return {Element} Element.
- */
-function Ways( { busy, onDevice, onPlace, onStatus } ) {
-	const [ searching, setSearching ] = useState( false );
-	const box = useRef( null );
-
-	useEffect( () => {
-		const input =
-			searching && box.current && box.current.querySelector( 'input' );
-
-		if ( input ) {
-			input.focus();
-		}
-	}, [ searching ] );
-
-	return (
-		<div ref={ box } className="hej-location-current-widget__ways">
-			<div className="hej-location-current-widget__buttons">
-				<DeviceLocation
-					variant="primary"
-					onPick={ onDevice }
-					onStatus={ onStatus }
-					disabled={ busy }
-				/>
-				{ ! searching && (
-					<Button
-						variant="secondary"
-						onClick={ () => setSearching( true ) }
-						disabled={ busy }
-						accessibleWhenDisabled
-						__next40pxDefaultSize
-					>
-						{ __( 'Search for a place', 'hej-location' ) }
-					</Button>
-				) }
-			</div>
-			{ searching && (
-				<PlaceSearch
-					onPick={ onPlace }
-					onStatus={ onStatus }
-					disabled={ busy }
-				/>
-			) }
 		</div>
 	);
 }
@@ -325,10 +258,12 @@ export default function CurrentEditor( { initial } ) {
 	const [ status, setStatus ] = useState( '' );
 	const [ error, setError ] = useState( '' );
 	const [ success, setSuccess ] = useState( '' );
+	const [ hint, setHint ] = useState( '' );
 	const [ now, setNow ] = useState( Date.now() );
 	// Raised after each step; the live refresh on load must not move the focus.
 	const [ step, setStep ] = useState( 0 );
 	const focus = useRef( null );
+	const box = useRef( null );
 	const mounted = useRef( false );
 
 	// The page may have been open for a while: fetch the live state once.
@@ -355,10 +290,19 @@ export default function CurrentEditor( { initial } ) {
 		return () => clearTimeout( timer );
 	}, [ success ] );
 
-	// Focus the new view after each step, not on the first render.
+	// Focus the new view after each step, not on the first render: the
+	// search field when searching, otherwise the first line of the box.
 	useEffect( () => {
-		if ( mounted.current && focus.current ) {
-			focus.current.focus();
+		if ( mounted.current ) {
+			const input =
+				'search' === view &&
+				box.current &&
+				box.current.querySelector( 'input' );
+			const target = input || focus.current;
+
+			if ( target ) {
+				target.focus();
+			}
 		}
 
 		mounted.current = true;
@@ -366,6 +310,7 @@ export default function CurrentEditor( { initial } ) {
 
 	async function apply( location, lookup = true ) {
 		setBusy( true );
+		setHint( '' );
 		setStatus( __( 'Looking up the place …', 'hej-location' ) );
 
 		const next = lookup
@@ -389,6 +334,13 @@ export default function CurrentEditor( { initial } ) {
 		apply( location, location.precision !== place.precision );
 	}
 
+	function showSummary() {
+		setDraft( null );
+		setHint( '' );
+		setView( 'summary' );
+		setStep( ( value ) => value + 1 );
+	}
+
 	async function run( request, done ) {
 		setBusy( true );
 		setError( '' );
@@ -398,10 +350,8 @@ export default function CurrentEditor( { initial } ) {
 			setState( await request() );
 			setStatus( done );
 			setSuccess( done );
-			setDraft( null );
-			setView( 'summary' );
-			setStep( ( value ) => value + 1 );
 			setNow( Date.now() );
+			showSummary();
 		} catch ( response ) {
 			setError(
 				( response && response.message ) ||
@@ -413,20 +363,97 @@ export default function CurrentEditor( { initial } ) {
 	}
 
 	const shared = state.shared_with || [];
-	const ways = (
-		<Ways
-			busy={ busy }
-			onDevice={ apply }
-			onPlace={ pickPlace }
-			onStatus={ setStatus }
-		/>
-	);
+	const searching = 'search' === view;
+	const editing = 'edit' === view && draft;
 
 	return (
 		<div className="hej-location-editor hej-location-current-widget__app">
 			<VisuallyHidden as="p" role="status" aria-live="polite">
 				{ status }
 			</VisuallyHidden>
+
+			<div className="hej-location-current-widget__bar">
+				{ editing ? (
+					<>
+						<Button
+							variant="primary"
+							size="compact"
+							isBusy={ busy }
+							onClick={ () =>
+								run(
+									() => saveCurrent( draft ),
+									__(
+										'The current location was saved.',
+										'hej-location'
+									)
+								)
+							}
+							disabled={ busy }
+							accessibleWhenDisabled
+						>
+							{ __( 'Save', 'hej-location' ) }
+						</Button>
+						<Button
+							variant="tertiary"
+							size="compact"
+							onClick={ showSummary }
+							disabled={ busy }
+							accessibleWhenDisabled
+						>
+							{ __( 'Cancel', 'hej-location' ) }
+						</Button>
+					</>
+				) : (
+					<>
+						<DeviceLocation
+							compact
+							icon={ locate }
+							text={ __( 'My location', 'hej-location' ) }
+							onPick={ apply }
+							onStatus={ setStatus }
+							onMessage={ setHint }
+							disabled={ busy }
+						/>
+						<Button
+							variant="secondary"
+							size="compact"
+							icon={ search }
+							aria-expanded={ searching }
+							onClick={ () =>
+								searching ? showSummary() : setView( 'search' )
+							}
+							disabled={ busy }
+							accessibleWhenDisabled
+						>
+							{ __( 'Search for a place', 'hej-location' ) }
+						</Button>
+						{ state.current && (
+							<div className="hej-location-current-widget__remove">
+								<RemoveAction
+									onRemove={ () =>
+										run(
+											deleteCurrent,
+											__(
+												'The current location was removed.',
+												'hej-location'
+											)
+										)
+									}
+									label={ __(
+										'Remove current location',
+										'hej-location'
+									) }
+									question={ __(
+										'Remove the current location?',
+										'hej-location'
+									) }
+									disabled={ busy }
+								/>
+							</div>
+						) }
+					</>
+				) }
+			</div>
 
 			{ error && (
 				<Notice status="error" onRemove={ () => setError( '' ) }>
@@ -440,27 +467,59 @@ export default function CurrentEditor( { initial } ) {
 				</Notice>
 			) }
 
-			{ 'summary' === view && state.current && (
-				<Status
-					state={ state }
-					now={ now }
-					busy={ busy }
-					onAgain={ () => setView( 'choose' ) }
-					onRemove={ () =>
-						run(
-							deleteCurrent,
-							__(
-								'The current location was removed.',
-								'hej-location'
-							)
-						)
-					}
-					focusRef={ focus }
-				/>
-			) }
+			<div ref={ box } className="hej-location-current-widget__info">
+				{ hint && (
+					<Notice status="info" onRemove={ () => setHint( '' ) }>
+						{ hint }
+					</Notice>
+				) }
 
-			{ 'summary' === view && ! state.current && (
-				<>
+				{ searching && (
+					<PlaceSearch
+						onPick={ pickPlace }
+						onStatus={ setStatus }
+						disabled={ busy }
+					/>
+				) }
+
+				{ editing && (
+					<>
+						<p
+							ref={ focus }
+							tabIndex="-1"
+							className="hej-location-current-widget__label"
+						>
+							{ __( 'Suggestion', 'hej-location' ) }
+						</p>
+						<Suggestion
+							location={ draft }
+							onChange={ setDraft }
+							onPrecision={ ( precision ) =>
+								apply( {
+									...draft,
+									precision: allowed( precision ),
+								} )
+							}
+							onRestoreName={ () =>
+								apply( { ...draft, name_origin: 'auto' } )
+							}
+							disabled={ busy }
+							showPublic={ false }
+						/>
+						<p className="hej-location-help">
+							{ __(
+								'The current location is public. Its exact coordinates are never shown.',
+								'hej-location'
+							) }
+						</p>
+					</>
+				) }
+
+				{ ! searching && ! editing && state.current && (
+					<Status state={ state } now={ now } focusRef={ focus } />
+				) }
+
+				{ ! searching && ! editing && ! state.current && (
 					<p
 						ref={ focus }
 						tabIndex="-1"
@@ -468,120 +527,24 @@ export default function CurrentEditor( { initial } ) {
 					>
 						{ __( 'No current location is set.', 'hej-location' ) }
 					</p>
-					{ ways }
-				</>
-			) }
+				) }
+			</div>
 
-			{ 'choose' === view && (
-				<>
-					<p
-						ref={ focus }
-						tabIndex="-1"
-						className="hej-location-current-widget__empty"
-					>
-						{ __( 'Where are you?', 'hej-location' ) }
-					</p>
-					{ ways }
-					<div className="hej-location-actions">
-						<Button
-							variant="tertiary"
-							onClick={ () => setView( 'summary' ) }
-							__next40pxDefaultSize
-						>
-							{ __( 'Cancel', 'hej-location' ) }
-						</Button>
-					</div>
-				</>
-			) }
-
-			{ 'edit' === view && draft && (
-				<>
-					<p
-						ref={ focus }
-						tabIndex="-1"
-						className="hej-location-current-widget__empty"
-					>
-						{ __( 'Suggestion', 'hej-location' ) }
-					</p>
-					<Suggestion
-						location={ draft }
-						onChange={ setDraft }
-						onPrecision={ ( precision ) =>
-							apply( {
-								...draft,
-								precision: allowed( precision ),
-							} )
-						}
-						onRestoreName={ () =>
-							apply( { ...draft, name_origin: 'auto' } )
-						}
-						disabled={ busy }
-						showPublic={ false }
-					/>
-					<div className="hej-location-current-widget__buttons">
-						<Button
-							variant="primary"
-							isBusy={ busy }
-							onClick={ () =>
-								run(
-									() => saveCurrent( draft ),
-									__(
-										'The current location was saved.',
-										'hej-location'
-									)
-								)
-							}
-							disabled={ busy }
-							accessibleWhenDisabled
-							__next40pxDefaultSize
-						>
-							{ __( 'Save', 'hej-location' ) }
-						</Button>
-						<Button
-							variant="tertiary"
-							onClick={ () =>
-								setView( state.current ? 'choose' : 'summary' )
-							}
-							disabled={ busy }
-							accessibleWhenDisabled
-							__next40pxDefaultSize
-						>
-							{ __( 'Choose another place', 'hej-location' ) }
-						</Button>
-					</div>
-					<p className="hej-location-help">
-						{ __(
-							'The current location is public. Its exact coordinates are never shown.',
-							'hej-location'
-						) }
-					</p>
-				</>
-			) }
-
-			{ shared.length > 0 && (
-				<p className="hej-location-help">
-					{ sprintf(
-						/* translators: %s: comma-separated site names */
-						__( 'Also applies to: %s', 'hej-location' ),
-						shared.join( ', ' )
-					) }
-				</p>
-			) }
-
-			{ ( 'edit' === view || config.currentSettingsUrl ) && (
+			{ ( shared.length > 0 || editing ) && (
 				<p className="hej-location-help hej-location-current-widget__footer">
-					{ 'edit' === view && (
+					{ shared.length > 0 && (
+						<span>
+							{ sprintf(
+								/* translators: %s: comma-separated site names */
+								__( 'Also applies to: %s', 'hej-location' ),
+								shared.join( ', ' )
+							) }
+						</span>
+					) }
+					{ editing && (
 						<ExternalLink href="https://www.geonames.org/">
 							{ __( 'Place data: GeoNames', 'hej-location' ) }
 						</ExternalLink>
-					) }
-					{ config.currentSettingsUrl && (
-						<a
-							className="hej-location-current-widget__settings"
-							href={ config.currentSettingsUrl }
-						>
-							{ __( 'Settings', 'hej-location' ) }
-						</a>
 					) }
 				</p>
 			) }

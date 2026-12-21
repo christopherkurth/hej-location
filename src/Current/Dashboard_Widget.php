@@ -93,8 +93,50 @@ final class Dashboard_Widget {
 	 * @return void
 	 */
 	public function add(): void {
-		if ( $this->is_available() ) {
-			wp_add_dashboard_widget( self::ID, __( 'Update location', 'hej-location' ), array( $this, 'render' ) );
+		if ( ! $this->is_available() ) {
+			return;
+		}
+
+		$title = __( 'Update location', 'hej-location' );
+
+		wp_add_dashboard_widget( self::ID, $title, array( $this, 'render' ) );
+		$this->add_settings_link( $title );
+	}
+
+	/**
+	 * Adds "Settings" to the widget header, as core does with "Configure".
+	 *
+	 * Appended to the meta box title after registering, not passed in the
+	 * title: wp_add_dashboard_widget() keeps the title it gets as the name
+	 * in Screen Options, which must stay plain text. Core stops clicks on
+	 * links in the header (postbox.js), so the link does not fold the box.
+	 *
+	 * @param string $title Widget title, for the accessible name of the link.
+	 * @return void
+	 */
+	private function add_settings_link( string $title ): void {
+		global $wp_meta_boxes;
+
+		$url = $this->settings_url();
+
+		if ( '' === $url || ! is_array( $wp_meta_boxes ) || ! is_array( $wp_meta_boxes['dashboard'] ?? null ) ) {
+			return;
+		}
+
+		$link = sprintf(
+			' <span class="postbox-title-action"><a href="%1$s" class="edit-box">%2$s<span class="screen-reader-text"> %3$s</span></a></span>',
+			esc_url( $url ),
+			esc_html__( 'Settings', 'hej-location' ),
+			/* translators: %s: widget title. Read by screen readers after "Settings". */
+			esc_html( sprintf( __( 'for “%s”', 'hej-location' ), $title ) )
+		);
+
+		foreach ( $wp_meta_boxes['dashboard'] as $context => $priorities ) {
+			foreach ( (array) $priorities as $priority => $boxes ) {
+				if ( isset( $boxes[ self::ID ]['title'] ) && is_string( $boxes[ self::ID ]['title'] ) ) {
+					$wp_meta_boxes['dashboard'][ $context ][ $priority ][ self::ID ]['title'] .= $link; // phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited -- Same as core's "Configure" link: the header has no other hook.
+				}
+			}
 		}
 	}
 
@@ -117,11 +159,10 @@ final class Dashboard_Widget {
 			'dashboard',
 			array(
 				// Levels as the source site stores them: it keeps the location.
-				'storagePrecision'   => $source->storage_precision()->value,
-				'defaultPrecision'   => $source->current_precision()->value,
-				'lang'               => Language::current(),
-				'initialCurrent'     => ( new Editor_State() )->build(),
-				'currentSettingsUrl' => $this->settings_url(),
+				'storagePrecision' => $source->storage_precision()->value,
+				'defaultPrecision' => $source->current_precision()->value,
+				'lang'             => Language::current(),
+				'initialCurrent'   => ( new Editor_State() )->build(),
 			)
 		);
 	}
@@ -164,7 +205,6 @@ final class Dashboard_Widget {
 	 * @return void
 	 */
 	private function render_source_off(): void {
-		$url  = $this->settings_url();
 		$name = ( new Network() )->site_label( $this->store->source_site_id() );
 		?>
 		<div class="hej-location-current-widget">
@@ -179,11 +219,6 @@ final class Dashboard_Widget {
 				);
 				?>
 			</p>
-			<?php if ( '' !== $url ) : ?>
-				<p class="textright">
-					<a class="hej-location-current-widget__settings" href="<?php echo esc_url( $url ); ?>"><?php esc_html_e( 'Settings', 'hej-location' ); ?></a>
-				</p>
-			<?php endif; ?>
 		</div>
 		<?php
 	}

@@ -98,6 +98,14 @@ final class Meta_Registry {
 	public const string REV = '_hej_location_rev';
 
 	/**
+	 * Cached parts of the place name (place, region, country) at the output
+	 * precision, see Location\Place_Parts. A cache, never registered for REST.
+	 *
+	 * @var string
+	 */
+	public const string PARTS = '_hej_location_parts';
+
+	/**
 	 * Attachment meta: cached GPS data of the original image file,
 	 * array( 'lat', 'lng', 'captured_at' ) or array( 'none' => true ).
 	 *
@@ -162,7 +170,7 @@ final class Meta_Registry {
 	 * @return string[]
 	 */
 	public static function own_keys(): array {
-		return array( self::EXACT, self::COUNTRY, self::PRECISION, self::NAME_ORIGIN, self::SOURCE, self::CAPTURED_AT, self::USE_CURRENT );
+		return array( self::EXACT, self::COUNTRY, self::PRECISION, self::NAME_ORIGIN, self::SOURCE, self::CAPTURED_AT, self::USE_CURRENT, self::PARTS );
 	}
 
 	/**
