@@ -75,6 +75,13 @@ on WordPress.org. Works per site; may be network-activated on multisite.
 - Live current location on maps: `Rest\Map_Controller` accepts only the md5 of a rendered map's cache
   key (the transient stores its args), never free parameters, and answers grid positions, never
   coordinates.
+- Outside: `Location\Public_Location::for_post()` is the one source for everything structured that leaves
+  the site (REST field `hej_location` in `wp/v2`, microformats `p-location h-adr` in `Post_Renderer`,
+  Schema.org Place via `Schema\Schema_Place` → SEOPress / `hej_location_schema_place()`, ActivityPub
+  `location`). Only public, published, no password (`post_password`, not the visitor cookie), enabled
+  type; coordinates only `geo_*`, none at precision country. Filter `hej_location/public_location` may
+  only reduce (enforced). No own JSON-LD. ActivityPub: foreign `geo_*` (no marker) on enabled types kept
+  only with `geo_public` 1, published, no password, not 0/0; data never changed.
 - Bricks is a theme: `Bricks\Integration` hooks in on `after_setup_theme` only if `\Bricks\Elements`
   exists; PHPStan knows Bricks through `tests/phpstan/bricks-stubs.php`. `map.js`/`current.js` expose
   idempotent `window.hejLocationMapInit()` / `hejLocationCurrentInit()` for the builder (`$scripts`).
@@ -109,6 +116,8 @@ PHP: Homebrew CLI PHP works for Composer. WP-CLI needs MAMP's PHP:
   then `wp i18n update-po languages/hej-location.pot languages/`, translate, and run
   `wp i18n make-mo languages` and `wp i18n make-json languages` (WP-CLI 3 has no `--no-purge`)
 - `wp eval-file tests/search-ranking.php --use-include` — search order cases (full database)
+- `wp eval-file tests/microformats.php [<post-id>…] --use-include` — parses the block's microformats with
+  php-mf2 (dev dependency `mf2/mf2`)
 - `wp hej-location current get|set|clear` — current location per site (`--url`)
 - Test posts on Site 2 only as `post` (ActivityPub federates `hej_micro` there); Site 7 has SEOPress
   instant indexing automation enabled, so do not publish test posts there.

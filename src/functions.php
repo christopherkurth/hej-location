@@ -27,3 +27,22 @@ if ( ! function_exists( 'hej_location_map' ) ) {
 		return ( new \HejChris\Location\Map\Renderer() )->render( $args );
 	}
 }
+
+if ( ! function_exists( 'hej_location_schema_place' ) ) {
+	/**
+	 * Schema.org Place of a post's public location, for contentLocation.
+	 *
+	 * For SEO plugins and themes other than SEOPress, which HEJ Location
+	 * serves itself: HEJ Location prints no JSON-LD of its own. Name, address
+	 * (PostalAddress) and geo (GeoCoordinates, at the output precision, none at
+	 * precision country) where known; filtered by hej_location/schema_place.
+	 *
+	 * @since 0.7.0
+	 *
+	 * @param int $post_id Post ID.
+	 * @return array<string, mixed>|null Null if the location is not public or the setting Schema.org is off.
+	 */
+	function hej_location_schema_place( int $post_id ): ?array {
+		return ( new \HejChris\Location\Schema\Schema_Place() )->for_post( $post_id );
+	}
+}
