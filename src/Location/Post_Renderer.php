@@ -25,7 +25,16 @@ defined( 'ABSPATH' ) || exit;
  *
  * Markup: <span class="hej-location-post"> with the icon (aria-hidden), a
  * visually hidden "Location:" and the name in .hej-location-post__name.
- * Classes and the wrapper are meant to carry microformats later.
+ *
+ * Microformats: if Public_Location has a package (published, no password),
+ * the name span is a "p-location h-adr" with the visible p-name and hidden
+ * <data> elements for p-locality, p-region, p-country-name, p-latitude and
+ * p-longitude, each only if the package has it. h-adr rather than h-geo:
+ * IndieWeb readers (XRay) and Micropub take an h-adr location with names and
+ * coordinates, so a place at region or country level still has a name where
+ * an h-geo would be empty. The visually hidden "Location:" stays outside, so
+ * it is not part of the name. Without a package (a draft preview) the name
+ * is shown without microformats.
  *
  * @phpstan-type Args array{post_id: int, icon: bool, format: string, class: string}
  */
@@ -67,15 +76,24 @@ final class Post_Renderer {
 	private Place_Parts $parts;
 
 	/**
+	 * Public location (for the microformats).
+	 *
+	 * @var Public_Location
+	 */
+	private Public_Location $public_location;
+
+	/**
 	 * Creates the renderer.
 	 *
-	 * @param Settings|null    $settings Settings; a new instance if omitted.
-	 * @param Place_Parts|null $parts    Place parts; a new instance if omitted.
+	 * @param Settings|null        $settings        Settings; a new instance if omitted.
+	 * @param Place_Parts|null     $parts           Place parts; a new instance if omitted.
+	 * @param Public_Location|null $public_location Public location; a new instance if omitted.
 	 */
-	public function __construct( ?Settings $settings = null, ?Place_Parts $parts = null ) {
-		$this->settings   = $settings ?? new Settings();
-		$this->repository = new Repository( $this->settings );
-		$this->parts      = $parts ?? new Place_Parts( $this->settings, $this->repository );
+	public function __construct( ?Settings $settings = null, ?Place_Parts $parts = null, ?Public_Location $public_location = null ) {
+		$this->settings        = $settings ?? new Settings();
+		$this->repository      = new Repository( $this->settings );
+		$this->parts           = $parts ?? new Place_Parts( $this->settings, $this->repository );
+		$this->public_location = $public_location ?? new Public_Location( $this->settings, $this->parts );
 	}
 
 	/**
@@ -197,12 +215,12 @@ final class Post_Renderer {
 			: '';
 
 		$markup = sprintf(
-			'<span class="%1$s">%2$s<span class="hej-location-visually-hidden">%3$s </span><span class="hej-location-post__name">%4$s</span></span>',
+			'<span class="%1$s">%2$s<span class="hej-location-visually-hidden">%3$s </span>%4$s</span>',
 			esc_attr( trim( 'hej-location-post ' . $args['class'] ) ),
 			$icon,
 			/* translators: Read by screen readers before the place name of a post. */
 			esc_html__( 'Location:', 'hej-location' ),
-			esc_html( $name )
+			self::name_markup( $name, $this->public_location->for_post( $post_id ) )
 		);
 
 		/**
@@ -217,5 +235,52 @@ final class Post_Renderer {
 		$filtered = apply_filters( 'hej_location/post_location_html', $markup, $post_id, $args );
 
 		return is_string( $filtered ) ? $filtered : $markup;
+	}
+
+	/**
+	 * The name span, as an h-adr if there is a public package.
+	 *
+	 * @param string                    $name    Visible name.
+	 * @param array<string, mixed>|null $package Public_Location package.
+	 * @return string
+	 */
+	private static function name_markup( string $name, ?array $package ): string {
+		if ( null === $package ) {
+			return '<span class="hej-location-post__name">' . esc_html( $name ) . '</span>';
+		}
+
+		$data = '';
+
+		foreach ( array(
+			'place'     => 'p-locality',
+			'region'    => 'p-region',
+			'country'   => 'p-country-name',
+			'latitude'  => 'p-latitude',
+			'longitude' => 'p-longitude',
+		) as $field => $class ) {
+			$value = $package[ $field ] ?? null;
+
+			if ( is_float( $value ) ) {
+				$value = self::number( $value );
+			}
+
+			if ( is_string( $value ) && '' !== $value ) {
+				$data .= sprintf( '<data class="%1$s" value="%2$s"></data>', $class, esc_attr( $value ) );
+			}
+		}
+
+		return '<span class="hej-location-post__name p-location h-adr"><span class="p-name">' . esc_html( $name ) . '</span>' . $data . '</span>';
+	}
+
+	/**
+	 * A coordinate as plain decimal text (never 1.0E-5).
+	 *
+	 * @param float $value Coordinate.
+	 * @return string
+	 */
+	private static function number( float $value ): string {
+		$text = rtrim( rtrim( number_format( $value, 6, '.', '' ), '0' ), '.' );
+
+		return '-0' === $text ? '0' : $text;
 	}
 }

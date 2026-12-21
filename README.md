@@ -10,7 +10,9 @@ Privacy comes first: precise coordinates are never shown, and a location is priv
 > dashboard widget, a follow model for multisite and the shortcode `[hej_location_current]`.
 > 0.5.0 adds the dot map (`[hej_location_map]`, `hej_location_map()`). 0.6.0 adds blocks,
 > Bricks elements and dynamic tags, classic widgets, the post location, map colours, a legend
-> and the live current location on maps; 0.6.1 copes with a checkout without JS build.
+> and the live current location on maps; 0.6.1 copes with a checkout without JS build. 0.7.0 gives
+> public locations to the outside: REST field, microformats, Schema.org through SEOPress and
+> ActivityPub, all from one source (`Location\Public_Location`).
 
 ## Requirements
 
@@ -49,6 +51,13 @@ Search order check (needs the full place database):
 
 ```sh
 wp eval-file tests/search-ranking.php --use-include
+```
+
+Microformats check of the block "Post location" (needs `composer install` for the dev dependency
+`mf2/mf2`; post IDs optional, default 27063 of the development site):
+
+```sh
+wp eval-file tests/microformats.php [<post-id>…] --use-include
 ```
 
 Bundled place data (development only, `bin/` is not in the release ZIP):
@@ -385,8 +394,16 @@ password there is no output at all, not even an empty container.
 
 ```html
 <span class="hej-location-post"><svg class="hej-location-post__icon" aria-hidden="true">…</svg>
-<span class="hej-location-visually-hidden">Location: </span><span class="hej-location-post__name">Jena, Germany</span></span>
+<span class="hej-location-visually-hidden">Location: </span><span class="hej-location-post__name p-location h-adr"><span class="p-name">Jena, Thuringia, Germany</span>
+<data class="p-locality" value="Jena"></data><data class="p-region" value="Thuringia"></data>
+<data class="p-country-name" value="Germany"></data><data class="p-latitude" value="50.93"></data>
+<data class="p-longitude" value="11.59"></data></span></span>
 ```
+
+The microformats (`p-location h-adr`) come from `Public_Location` (see [What goes out](#what-goes-out)).
+Only the name is visible; the parts and coordinates are hidden `<data>` elements, each only where
+the rules allow it. While the post is not published (a draft preview) the name is shown without
+microformats.
 
 Formats: as in the settings (`geo_address`), "Place, Country" or "Place, Region, Country". A typed
 name is always shown as typed. The other formats and the single parts (Bricks tags) come from
@@ -398,6 +415,73 @@ locality, a region from region on). The result is cached in `_hej_location_parts
 overwritten when coordinates, precision, language or place data change), filled when a location is
 saved or adopted and by "Recalculate place names". `assets/css/post-location.css` is only loaded
 with it.
+
+## What goes out
+
+Everything that leaves the site in a structured form reads one package: `Location\Public_Location::for_post()`.
+It is `null` unless the post has a HEJ Location location (`_hej_location_exact`) on an enabled content
+type, `geo_public` is `1`, the post is published and has no password. Then:
+
+| Field | Value |
+|---|---|
+| `name` | `geo_address`, as stored or typed (the format "as in the settings") |
+| `place`, `region`, `country`, `country_code` | from `Place_Parts`, never finer than the output precision; `null` where unknown |
+| `precision` | `exact`, `locality`, `region` or `country` |
+| `latitude`, `longitude` | `geo_*` at the output precision, never exact; `null` at precision country |
+
+| Output | Fields | Rules |
+|---|---|---|
+| REST `wp/v2/<type>` field `hej_location` | the package | enabled types in REST, contexts `view`/`embed`/`edit`, `null` if not public; also with `_fields=hej_location`; read-only. Exact coordinates only through `hej-location/v1` for editors. |
+| Microformats in the block "Post location" (block, Bricks element) | `p-location h-adr`: `p-name`, `p-locality`, `p-region`, `p-country-name`, `p-latitude`, `p-longitude` | only with a package; the Bricks tag `{hej_location}` stays plain text, nothing is added to `the_content` |
+| Schema.org through SEOPress PRO | `contentLocation`: `Place` with `name`, `address` (`PostalAddress`: `addressLocality`, `addressRegion`, `addressCountry` as ISO code), `geo` (`GeoCoordinates`) | setting "Schema.org" on, single view of the queried post, only into an existing Article schema; no JSON-LD of its own |
+| ActivityPub | `location`: `{ type: Place, name, latitude, longitude }` | coordinates only where the package has them (country: name only), `null` if not public; foreign `geo_*` see below |
+| Dot map | grid nodes | see [Dot map](#dot-map); country precision is listed, never drawn |
+
+Region precision therefore means region and country (plus coordinates at region precision), country
+precision only the country, no coordinates.
+
+**Microformats need an `h-entry`.** The block marks the location as a property (`p-location`) of
+the post; readers only find it inside the theme's `h-entry`. Without one, the classes are harmless
+but nobody reads them. h-adr rather than h-geo: IndieWeb readers (XRay, used by Monocle, Aperture
+and Together) and Micropub take an h-adr location with names and coordinates, so a location at
+region or country precision still has a name where an h-geo would be empty.
+
+**SEOPress.** SEOPress Free prints no Article schema. With SEOPress PRO, HEJ Location adds
+`contentLocation` to the automatic Article schemas (`seopress_schemas_auto_article_json`) and to
+manual Article schemas of a post (`seopress_pro_get_json_data_article`), once, and only if none is
+set yet. Without an Article schema in SEOPress nothing is added.
+
+**Other SEO plugins and themes** take the Place from `hej_location_schema_place()` (`null` if the
+setting "Schema.org" is off or the location is not public):
+
+```php
+// Example: Yoast SEO.
+add_filter(
+	'wpseo_schema_article',
+	static function ( array $data ): array {
+		$place = is_singular() ? hej_location_schema_place( get_queried_object_id() ) : null;
+
+		if ( null !== $place ) {
+			$data['contentLocation'] = $place;
+		}
+
+		return $data;
+	}
+);
+```
+
+**ActivityPub** (Automattic's plugin, checked with 9.6.0) builds a Place from `geo_*` by itself, but
+counts a missing `geo_public` as public and sends coordinates at precision country. HEJ Location
+hooks into `activitypub_post_location` (priority 20, after HEJ Microblog) for its enabled content
+types: with a HEJ Location location the Place is replaced by the package; with foreign `geo_*` only
+(no `_hej_location_exact`), ActivityPub's Place is kept only if `geo_public` is exactly `1`, the
+post is published without a password and the coordinates are valid and not 0/0, otherwise it is
+removed. The data itself is never changed, the content of the post neither. Other content types
+stay untouched.
+
+**Filters.** `hej_location/public_location` may only reduce: return `null` to publish nothing, or
+set fields to `null`. Any other change is discarded, so a filter can never publish a finer
+coordinate or another place. `hej_location/schema_place` filters the finished Schema.org Place.
 
 ## Blocks
 
@@ -584,6 +668,8 @@ time budget per step).
 | `hej_location/map_level` | filter | `int $level`, `int $count`, `int $max` – level 1–4 of a dot |
 | `hej_location/map_points` | filter | `array $rows` – grouped public locations (`type`, `lat`, `lng`, `address`, `precision`, `country`, `count`) before they are cached; never add exact coordinates |
 | `hej_location/map_svg` | filter | `string $markup`, `array $args` – markup of a map |
+| `hej_location/public_location` | filter | `array $package`, `int $post_id` – the public package of a post; may only reduce (return `null`, or set fields to `null`; other changes are discarded) (since 0.7.0) |
+| `hej_location/schema_place` | filter | `array $place`, `int $post_id` – Schema.org Place for `contentLocation`; `null` for none (since 0.7.0) |
 | `hej_location/post_location_html` | filter | `string $markup`, `int $post_id`, `array $args` – markup of a post location (since 0.6.0) |
 | `hej_location/attachment_gps` | filter | `null\|array{lat, lng, captured_at}`, `int $attachment_id` – **integration hook**, runs before the image file is read; return the GPS data of images whose files no longer contain it (e.g. HEJ Microblog), or null. `captured_at`: Unix time or ISO 8601. Not cached. |
 
@@ -598,6 +684,13 @@ $location = $repository->get( $post_id ); // ?Location
 ```
 
 `Location` has an optional last parameter `captured_at` (Unix time, UTC).
+
+```php
+use HejChris\Location\Location\Public_Location;
+
+$package = ( new Public_Location() )->for_post( $post_id ); // ?array, see "What goes out"
+$place   = hej_location_schema_place( $post_id );           // ?array, Schema.org Place
+```
 
 ```php
 use HejChris\Location\Current\{ Store, Public_State };

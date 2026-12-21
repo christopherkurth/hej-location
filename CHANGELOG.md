@@ -7,6 +7,31 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.7.0] - 2026-12-21
+
+### Added
+
+- One source for everything that leaves the site: `Location\Public_Location::for_post()` returns
+  `name`, `place`, `region`, `country`, `country_code`, `precision`, `latitude`, `longitude`, or
+  `null`. Only a HEJ Location location on an enabled content type, `geo_public` = 1, published, no
+  password. Coordinates only at the output precision (`geo_*`), none at precision country. Cached
+  per request. Filter `hej_location/public_location`, which may only reduce (enforced).
+- REST: field `hej_location` on `wp/v2` for the enabled content types (contexts `view`, `embed`,
+  `edit`, with schema, read-only; also with `_fields=hej_location`). Still no exact coordinates in
+  `wp/v2`.
+- Microformats: the block "Post location" (block and Bricks element) marks the name as
+  `p-location h-adr` with hidden `p-locality`, `p-region`, `p-country-name`, `p-latitude`,
+  `p-longitude` where allowed. The Bricks tag `{hej_location}` stays plain text. Test script
+  `tests/microformats.php` with the new dev dependency `mf2/mf2`.
+- Schema.org: `contentLocation` (`Place` with `PostalAddress` and `GeoCoordinates`) in the Article
+  schemas of SEOPress PRO (automatic and manual), on single views, only with the setting
+  "Schema.org". No JSON-LD of its own; other SEO plugins and themes use
+  `hej_location_schema_place()` and the filter `hej_location/schema_place`.
+- ActivityPub: `location` of federated posts from the package (`{ type: Place, name, latitude,
+  longitude }`, country precision without coordinates, private → none). Foreign `geo_*` on enabled
+  content types only go out with `geo_public` = 1, published, no password and coordinates other
+  than 0/0. The content of posts is not changed.
+
 ## [0.6.1] - 2026-12-21
 
 ### Fixed
@@ -374,7 +399,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - German translation (de_DE).
 - Development tools: PHPCS (WPCS 3), PHPStan level 6, GitHub Actions workflow.
 
-[Unreleased]: https://github.com/christopherkurth/hej-location/compare/0.6.1...HEAD
+[Unreleased]: https://github.com/christopherkurth/hej-location/compare/0.7.0...HEAD
+[0.7.0]: https://github.com/christopherkurth/hej-location/compare/0.6.1...0.7.0
 [0.6.1]: https://github.com/christopherkurth/hej-location/compare/0.6.0...0.6.1
 [0.6.0]: https://github.com/christopherkurth/hej-location/compare/0.5.0...0.6.0
 [0.5.0]: https://github.com/christopherkurth/hej-location/compare/0.4.0...0.5.0
