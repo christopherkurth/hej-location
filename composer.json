@@ -32,12 +32,14 @@
         "lint": "phpcs",
         "lint:fix": "phpcbf",
         "analyse": "phpstan analyse --memory-limit=1G",
-        "build-data": "@php -d memory_limit=1G bin/build-data.php"
+        "build-data": "@php -d memory_limit=1G bin/build-data.php",
+        "build-map": "@php -d memory_limit=1G bin/build-map.php"
     },
     "scripts-descriptions": {
         "lint": "Check the code with PHPCS (WordPress Coding Standards, PHPCompatibility).",
         "lint:fix": "Fix what PHPCS can fix automatically.",
         "analyse": "Run PHPStan.",
-        "build-data": "Build data/ from the GeoNames dumps (downloads into .cache/geonames/)."
+        "build-data": "Build data/ from the GeoNames dumps (downloads into .cache/geonames/).",
+        "build-map": "Build the map raster in data/ from Natural Earth (downloads into .cache/naturalearth/)."
     }
 }

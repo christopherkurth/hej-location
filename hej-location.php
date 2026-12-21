@@ -3,7 +3,7 @@
  * Plugin Name:       HEJ Location
  * Plugin URI:        https://github.com/christopherkurth/hej-location
  * Description:       Attaches locations to posts of any post type, with privacy-first precision settings.
- * Version:           0.4.0
+ * Version:           0.5.0
  * Requires at least: 6.7
  * Requires PHP:      8.3
  * Author:            Christopher Kurth
@@ -21,7 +21,7 @@ declare(strict_types=1);
 // Refuse direct requests to this file; it only makes sense inside WordPress.
 defined( 'ABSPATH' ) || exit;
 
-define( 'HEJ_LOCATION_VERSION', '0.4.0' );
+define( 'HEJ_LOCATION_VERSION', '0.5.0' );
 define( 'HEJ_LOCATION_FILE', __FILE__ );
 define( 'HEJ_LOCATION_PATH', plugin_dir_path( __FILE__ ) );
 define( 'HEJ_LOCATION_URL', plugin_dir_url( __FILE__ ) );
@@ -29,6 +29,9 @@ define( 'HEJ_LOCATION_URL', plugin_dir_url( __FILE__ ) );
 require_once __DIR__ . '/src/Autoloader.php';
 
 \HejChris\Location\Autoloader::register();
+
+// Template functions (hej_location_map()); the autoloader only loads classes.
+require_once __DIR__ . '/src/functions.php';
 
 // Boot on plugins_loaded instead of at include time: every plugin is loaded
 // by then, so other plugins can still remove or wrap our hooks.

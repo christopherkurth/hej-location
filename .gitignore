@@ -6,3 +6,4 @@
 .phpcs-cache
 /.cache/
 /build/
+/tests/output/

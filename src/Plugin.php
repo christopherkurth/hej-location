@@ -17,6 +17,7 @@ use HejChris\Location\Admin\List_State;
 use HejChris\Location\Cli\Adopt_Command;
 use HejChris\Location\Cli\Current_Command;
 use HejChris\Location\Cli\Db_Command;
+use HejChris\Location\Cli\Map_Command;
 use HejChris\Location\Cli\Names_Command;
 use HejChris\Location\Cli\Places_Command;
 use HejChris\Location\Current\Dashboard_Widget;
@@ -29,6 +30,9 @@ use HejChris\Location\Editor\Assets;
 use HejChris\Location\Editor\Meta_Box;
 use HejChris\Location\Integration\Microblog;
 use HejChris\Location\Location\Repository;
+use HejChris\Location\Map\Invalidator;
+use HejChris\Location\Map\Renderer as Map_Renderer;
+use HejChris\Location\Map\Shortcode as Map_Shortcode;
 use HejChris\Location\Media\Attachment_Gps;
 use HejChris\Location\Media\Gps_Notice;
 use HejChris\Location\Meta\Meta_Registry;
@@ -82,6 +86,11 @@ final class Plugin {
 		$renderer->register();
 		( new Shortcode( $renderer ) )->register();
 
+		( new Invalidator() )->register();
+		$map_renderer = new Map_Renderer( $settings );
+		$map_renderer->register();
+		( new Map_Shortcode( $map_renderer ) )->register();
+
 		$gps = new Attachment_Gps();
 		$gps->register();
 		( new Attachments_Controller( $gps ) )->register();
@@ -107,6 +116,7 @@ final class Plugin {
 			\WP_CLI::add_command( 'hej-location names', Names_Command::class );
 			\WP_CLI::add_command( 'hej-location adopt', Adopt_Command::class );
 			\WP_CLI::add_command( 'hej-location current', Current_Command::class );
+			\WP_CLI::add_command( 'hej-location map', Map_Command::class );
 		}
 	}
 
