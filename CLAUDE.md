@@ -60,6 +60,24 @@ on WordPress.org. Works per site; may be network-activated on multisite.
   and site). Transients hold `{ rev, … }` under a key without the revision and are overwritten when
   it differs, never one entry per revision. The unpacked raster (6.5 MB) never goes into the object
   cache; grids do. Map data in `data/` comes from `composer build-map` (Natural Earth, public domain).
+- Date line: only the world uses 180° W as `Projection`'s western meridian; every other region is
+  centred on its own middle (`Region::west()`, `Region::arc()`), and `Grid` carries that meridian.
+  Country bboxes in `map-info.json` may have an east beyond 180.
+- Output building blocks (blocks in `blocks/` + `Blocks\Blocks`, `Bricks\*`, `Widgets\*`) only map
+  their settings to the renderers: `Map\Renderer`, `Current\Renderer`, `Location\Post_Renderer`.
+  Never a second render logic. Empty renderer output means no output at all (no wrapper, no widget).
+- Post location: `Location\Post_Renderer` shows only public locations (not with a required password).
+  Other formats and single parts come from `Location\Place_Parts`, looked up like the automatic name
+  (reverse on `_hej_location_exact` at the output precision, `Place::limit()`), never from the rounded
+  `geo_*`; cached in `_hej_location_parts` (one entry). The name job and `location_saved` keep it current.
+- Map colours: `land`, `accent`, `current_color` through `Map\Colors` as CSS variables; the four levels
+  are derived from the accent in `map.css` (`color-mix`), no separate level pickers.
+- Live current location on maps: `Rest\Map_Controller` accepts only the md5 of a rendered map's cache
+  key (the transient stores its args), never free parameters, and answers grid positions, never
+  coordinates.
+- Bricks is a theme: `Bricks\Integration` hooks in on `after_setup_theme` only if `\Bricks\Elements`
+  exists; PHPStan knows Bricks through `tests/phpstan/bricks-stubs.php`. `map.js`/`current.js` expose
+  idempotent `window.hejLocationMapInit()` / `hejLocationCurrentInit()` for the builder (`$scripts`).
 
 ## Tech constraints
 
@@ -81,7 +99,7 @@ PHP: Homebrew CLI PHP works for Composer. WP-CLI needs MAMP's PHP:
 
 - `composer lint` / `composer lint:fix` — PHPCS (WPCS 3 + PHPCompatibility)
 - `composer analyse` — PHPStan level 6
-- `npm ci`, `npm run build` (src-js/ → build/, wp-scripts; entry points editor, metabox, dashboard), `npm run start`,
+- `npm ci`, `npm run build` (src-js/ → build/, wp-scripts; entry points editor, metabox, dashboard, blocks), `npm run start`,
   `npm run lint:js` (src-js, assets/js/map.js, assets/js/current.js), `npm run lint:css`. Node version in `.nvmrc`. `build/` is gitignored
   but goes into the release ZIP. `@wordpress/*` imports are WordPress externals, not
   npm dependencies (see `eslint.config.cjs`).

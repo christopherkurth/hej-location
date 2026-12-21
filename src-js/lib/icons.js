@@ -103,3 +103,18 @@ export const clock = (
 		<Path d="M12 8V12L14.5 14" />
 	</SVG>
 );
+
+export const search = (
+	<SVG { ...STROKE }>
+		<Circle cx="10.75" cy="10.75" r="5.5" />
+		<Path d="M14.75 14.75L19 19" />
+	</SVG>
+);
+
+export const locate = (
+	<SVG { ...STROKE }>
+		<Circle cx="12" cy="12" r="6.25" />
+		<Circle cx="12" cy="12" r="2" />
+		<Path d="M12 3.75V5.75M12 18.25V20.25M3.75 12H5.75M18.25 12H20.25" />
+	</SVG>
+);

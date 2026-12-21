@@ -6,7 +6,7 @@ msgstr ""
 "Language-Team: German\n"
 "Last-Translator: Christopher Kurth\n"
 "MIME-Version: 1.0\n"
-"PO-Revision-Date: 2026-12-21T19:45:48+00:00\n"
+"PO-Revision-Date: 2026-12-21T21:04:05+00:00\n"
 "POT-Creation-Date: 2026-12-21T17:32:25+00:00\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 "Project-Id-Version: HEJ Location 0.4.0\n"
@@ -141,7 +141,7 @@ msgid "GeoNames data date"
 msgstr "GeoNames-Datenstand"
 
 #: src/Admin/Database_Section.php:84
-#: build/dashboard.js:2
+#: build/dashboard.js:5
 #: build/editor.js:2
 #: build/metabox.js:2
 msgid "Places"
@@ -192,8 +192,8 @@ msgstr "Fortsetzen"
 
 #: src/Admin/Database_Section.php:143
 #: src/Admin/Database_Section.php:191
-#: build/dashboard.js:9
-#: build/dashboard.js:14
+#: build/dashboard.js:12
+#: build/dashboard.js:17
 #: build/editor.js:11
 #: build/metabox.js:11
 msgid "Cancel"
@@ -322,7 +322,7 @@ msgid "With location"
 msgstr "Mit Ort"
 
 #: src/Admin/List_Filter.php:68
-#: build/dashboard.js:7
+#: build/dashboard.js:10
 #: build/editor.js:7
 #: build/metabox.js:7
 msgid "Public"
@@ -372,6 +372,270 @@ msgstr "Ort (privat): %s"
 msgid "%s (private)"
 msgstr "%s (privat)"
 
+#: src/Bricks/Current_Element.php:56
+#: src/Bricks/Dynamic_Tags.php:80
+#: src/Bricks/Map_Element.php:182
+#: src/Settings/Settings_Page.php:321
+#: build/blocks.js:2
+msgid "Current location"
+msgstr "Aktueller Standort"
+
+#: src/Bricks/Current_Element.php:67
+#: build/blocks.js:2
+msgid "Prefix"
+msgstr "Präfix"
+
+#: src/Bricks/Current_Element.php:69
+msgid "Currently in"
+msgstr "Aktuell in"
+
+#: src/Bricks/Current_Element.php:74
+#: build/blocks.js:2
+msgid "Prefix after the period"
+msgstr "Präfix nach Ablauf"
+
+#: src/Bricks/Current_Element.php:76
+msgid "Last in"
+msgstr "Zuletzt in"
+
+#: src/Bricks/Current_Element.php:81
+#: build/blocks.js:2
+msgid "Show time"
+msgstr "Zeit anzeigen"
+
+#: src/Bricks/Current_Element.php:84
+#: src/Widgets/Current_Widget.php:93
+#: build/blocks.js:2
+msgid "Only after the period"
+msgstr "Nur nach Ablauf"
+
+#: src/Bricks/Current_Element.php:85
+#: src/Widgets/Current_Widget.php:94
+#: build/blocks.js:2
+msgid "Always"
+msgstr "Immer"
+
+#: src/Bricks/Current_Element.php:86
+#: src/Widgets/Current_Widget.php:95
+#: build/blocks.js:2
+msgid "Never"
+msgstr "Nie"
+
+#: src/Bricks/Current_Element.php:93
+#: src/Bricks/Post_Location_Element.php:81
+msgid "Typography"
+msgstr "Typografie"
+
+#: src/Bricks/Current_Element.php:129
+#: build/blocks.js:2
+msgid "The current location is switched off on this site."
+msgstr "Der aktuelle Standort ist auf dieser Website ausgeschaltet."
+
+#: src/Bricks/Dynamic_Tags.php:75
+msgid "Location (place name)"
+msgstr "Ort (Ortsname)"
+
+#: src/Bricks/Dynamic_Tags.php:76
+msgid "Location: place"
+msgstr "Ort: Ortschaft"
+
+#: src/Bricks/Dynamic_Tags.php:77
+msgid "Location: region"
+msgstr "Ort: Region"
+
+#: src/Bricks/Dynamic_Tags.php:78
+msgid "Location: country"
+msgstr "Ort: Land"
+
+#: src/Bricks/Dynamic_Tags.php:79
+msgid "Location: country code"
+msgstr "Ort: Ländercode"
+
+#: src/Bricks/Map_Element.php:63
+#: build/blocks.js:2
+msgid "Dot map"
+msgstr "Punktkarte"
+
+#: src/Bricks/Map_Element.php:74
+#: build/blocks.js:1
+msgid "Section"
+msgstr "Ausschnitt"
+
+#: src/Bricks/Map_Element.php:77
+#: src/Bricks/Map_Element.php:85
+#: src/Widgets/Map_Widget.php:129
+#: build/blocks.js:1
+msgid "World"
+msgstr "Welt"
+
+#: src/Bricks/Map_Element.php:78
+#: src/Bricks/Map_Element.php:103
+#: src/Widgets/Map_Widget.php:130
+#: build/blocks.js:1
+msgid "Continent"
+msgstr "Kontinent"
+
+#: src/Bricks/Map_Element.php:79
+#: src/Bricks/Map_Element.php:112
+#: src/Widgets/Map_Widget.php:131
+#: build/blocks.js:1
+msgid "Countries"
+msgstr "Länder"
+
+#: src/Bricks/Map_Element.php:80
+#: src/Widgets/Map_Widget.php:132
+#: build/blocks.js:1
+msgid "Automatic (around all places)"
+msgstr "Automatisch (um alle Orte)"
+
+#: src/Bricks/Map_Element.php:91
+#: src/Widgets/Map_Widget.php:201
+#: build/blocks.js:1
+msgid "Europe"
+msgstr "Europa"
+
+#: src/Bricks/Map_Element.php:92
+#: src/Widgets/Map_Widget.php:202
+#: build/blocks.js:1
+msgid "Asia"
+msgstr "Asien"
+
+#: src/Bricks/Map_Element.php:93
+#: src/Widgets/Map_Widget.php:203
+#: build/blocks.js:1
+msgid "Africa"
+msgstr "Afrika"
+
+#: src/Bricks/Map_Element.php:94
+#: src/Widgets/Map_Widget.php:204
+#: build/blocks.js:1
+msgid "North America"
+msgstr "Nordamerika"
+
+#: src/Bricks/Map_Element.php:95
+#: src/Widgets/Map_Widget.php:205
+#: build/blocks.js:1
+msgid "South America"
+msgstr "Südamerika"
+
+#: src/Bricks/Map_Element.php:96
+#: src/Widgets/Map_Widget.php:206
+#: build/blocks.js:1
+msgid "Oceania"
+msgstr "Ozeanien"
+
+#: src/Bricks/Map_Element.php:117
+msgid "Search by name"
+msgstr "Nach Namen suchen"
+
+#: src/Bricks/Map_Element.php:123
+#: build/blocks.js:2
+msgid "Density"
+msgstr "Dichte"
+
+#: src/Bricks/Map_Element.php:126
+#: src/Widgets/Map_Widget.php:155
+#: build/blocks.js:2
+msgid "Coarse"
+msgstr "Grob"
+
+#: src/Bricks/Map_Element.php:127
+#: src/Widgets/Map_Widget.php:156
+#: build/blocks.js:2
+msgid "Normal"
+msgstr "Normal"
+
+#: src/Bricks/Map_Element.php:128
+#: src/Widgets/Map_Widget.php:157
+#: build/blocks.js:2
+msgid "Fine"
+msgstr "Fein"
+
+#: src/Bricks/Map_Element.php:142
+#: build/blocks.js:2
+msgid "Content types"
+msgstr "Inhaltstypen"
+
+#: src/Bricks/Map_Element.php:146
+msgid "All enabled content types"
+msgstr "Alle aktivierten Inhaltstypen"
+
+#: src/Bricks/Map_Element.php:151
+#: build/blocks.js:2
+msgid "Label"
+msgstr "Bezeichnung"
+
+#: src/Bricks/Map_Element.php:153
+#: src/Map/Renderer.php:690
+msgid "Map of post locations"
+msgstr "Karte der Beitragsorte"
+
+#: src/Bricks/Map_Element.php:158
+#: src/Widgets/Map_Widget.php:163
+#: build/blocks.js:2
+msgid "Show legend"
+msgstr "Legende anzeigen"
+
+#: src/Bricks/Map_Element.php:164
+#: src/Widgets/Map_Widget.php:164
+#: build/blocks.js:2
+msgid "Show current location"
+msgstr "Aktuellen Standort anzeigen"
+
+#: src/Bricks/Map_Element.php:170
+#: build/blocks.js:2
+msgid "Land"
+msgstr "Landfläche"
+
+#: src/Bricks/Map_Element.php:176
+#: build/blocks.js:2
+msgid "Accent (places)"
+msgstr "Akzent (Orte)"
+
+#: src/Bricks/Map_Element.php:223
+#: build/blocks.js:2
+msgid "The map data is missing."
+msgstr "Die Kartendaten fehlen."
+
+#: src/Bricks/Post_Location_Element.php:50
+#: build/blocks.js:2
+msgid "Post location"
+msgstr "Ort des Beitrags"
+
+#: src/Bricks/Post_Location_Element.php:61
+#: build/blocks.js:2
+msgid "Show map marker"
+msgstr "Ortsmarker anzeigen"
+
+#: src/Bricks/Post_Location_Element.php:68
+#: build/blocks.js:2
+msgid "Format"
+msgstr "Format"
+
+#: src/Bricks/Post_Location_Element.php:71
+#: build/blocks.js:2
+msgid "As in the settings"
+msgstr "Wie in den Einstellungen"
+
+#: src/Bricks/Post_Location_Element.php:72
+#: build/blocks.js:2
+msgid "Place, Country"
+msgstr "Ort, Land"
+
+#: src/Bricks/Post_Location_Element.php:73
+#: build/blocks.js:2
+msgid "Place, Region, Country"
+msgstr "Ort, Region, Land"
+
+#: src/Bricks/Post_Location_Element.php:76
+#: build/blocks.js:2
+msgid "A typed place name is always shown as typed."
+msgstr "Ein von dir eingegebener Ortsname wird immer so angezeigt, wie du ihn eingegeben hast."
+
+#: src/Bricks/Post_Location_Element.php:117
+msgid "No public location."
+msgstr "Kein öffentlicher Ort."
+
 #: src/Cli/Adopt_Command.php:66
 msgid "The post type is not enabled for locations."
 msgstr "Der Inhaltstyp ist für Orte nicht aktiviert."
@@ -412,38 +676,45 @@ msgstr "%1$d Beiträge übernommen, %2$d übersprungen."
 msgid "Skipped (0/0): %s"
 msgstr "Übersprungen (0/0): %s"
 
-#: src/Current/Dashboard_Widget.php:97
+#: src/Current/Dashboard_Widget.php:100
 msgid "Update location"
 msgstr "Standort aktualisieren"
 
-#: src/Current/Dashboard_Widget.php:147
-#: build/dashboard.js:14
+#: src/Current/Dashboard_Widget.php:129
+#: src/Settings/Settings_Page.php:201
+msgid "Settings"
+msgstr "Einstellungen"
+
+#. translators: %s: widget title. Read by screen readers after "Settings".
+#: src/Current/Dashboard_Widget.php:131
+#, php-format
+msgid "for “%s”"
+msgstr "für „%s“"
+
+#: src/Current/Dashboard_Widget.php:188
+#: build/dashboard.js:17
 msgid "No current location is set."
-msgstr "Es ist kein aktueller Standort gesetzt."
+msgstr "Kein aktueller Standort gesetzt."
 
 #. translators: %s: place name, e.g. "Jena, Germany"
 #. translators: %s: place name
-#: src/Current/Dashboard_Widget.php:150
-#: src/Map/Renderer.php:576
+#. translators: %s: place name. Same text as the label of the current location on the map.
+#: src/Current/Dashboard_Widget.php:191
+#: src/Map/Renderer.php:729
+#: src/Map/Renderer.php:807
 #, php-format
 msgid "Current location: %s"
 msgstr "Aktueller Standort: %s"
 
-#: src/Current/Dashboard_Widget.php:156
+#: src/Current/Dashboard_Widget.php:197
 msgid "The current location can only be updated with JavaScript enabled."
 msgstr "Den aktuellen Standort kannst du nur mit aktiviertem JavaScript aktualisieren."
 
 #. translators: %s: site name
-#: src/Current/Dashboard_Widget.php:176
+#: src/Current/Dashboard_Widget.php:216
 #, php-format
 msgid "This site follows the current location of %s, which has switched it off. Nothing is shown until it is switched on there again."
 msgstr "Diese Website folgt dem aktuellen Standort von %s, dort ist er jedoch ausgeschaltet. Es wird nichts angezeigt, bis er dort wieder eingeschaltet wird."
-
-#: src/Current/Dashboard_Widget.php:184
-#: src/Settings/Settings_Page.php:201
-#: build/dashboard.js:15
-msgid "Settings"
-msgstr "Einstellungen"
 
 #. translators: 1: site name, 2: site address
 #. translators: 1: precision level, e.g. "Locality", 2: approximate accuracy, e.g. "about 1 km"
@@ -454,27 +725,33 @@ msgid "%1$s (%2$s)"
 msgstr "%1$s (%2$s)"
 
 #. translators: %s: number of minutes
-#: src/Current/Relative_Time.php:35
-#, php-format
+#: src/Current/Relative_Time.php:36
+#: src/Current/Relative_Time.php:63
+#: build/dashboard.js:2
+#, js-format,php-format
 msgid "%s minute ago"
 msgid_plural "%s minutes ago"
-msgstr[0] "vor %s Minute"
+msgstr[0] "vor einer Minute"
 msgstr[1] "vor %s Minuten"
 
 #. translators: %s: number of hours
-#: src/Current/Relative_Time.php:42
-#, php-format
+#: src/Current/Relative_Time.php:43
+#: src/Current/Relative_Time.php:65
+#: build/dashboard.js:3
+#, js-format,php-format
 msgid "%s hour ago"
 msgid_plural "%s hours ago"
-msgstr[0] "vor %s Stunde"
+msgstr[0] "vor einer Stunde"
 msgstr[1] "vor %s Stunden"
 
 #. translators: %s: number of days
-#: src/Current/Relative_Time.php:48
-#, php-format
+#: src/Current/Relative_Time.php:49
+#: src/Current/Relative_Time.php:67
+#: build/dashboard.js:4
+#, js-format,php-format
 msgid "%s day ago"
 msgid_plural "%s days ago"
-msgstr[0] "vor %s Tag"
+msgstr[0] "vor einem Tag"
 msgstr[1] "vor %s Tagen"
 
 #: src/Current/Renderer.php:116
@@ -611,6 +888,11 @@ msgstr "Diese Aufgabe läuft nicht."
 msgid "Another step of this task is still running. Please wait a moment."
 msgstr "Ein anderer Schritt dieser Aufgabe läuft noch. Bitte warte einen Moment."
 
+#. translators: Read by screen readers before the place name of a post.
+#: src/Location/Post_Renderer.php:204
+msgid "Location:"
+msgstr "Ort:"
+
 #: src/Location/Precision.php:77
 msgid "Exact"
 msgstr "Exakt"
@@ -643,20 +925,20 @@ msgstr "ca. 10 km"
 msgid "about 100 km"
 msgstr "ca. 100 km"
 
-#: src/Map/Renderer.php:481
+#: src/Map/Renderer.php:523
 #: build/editor.js:11
 #: build/metabox.js:11
 msgid "Unnamed place"
 msgstr "Ort ohne Namen"
 
 #. translators: 1, 2: place names
-#: src/Map/Renderer.php:497
+#: src/Map/Renderer.php:539
 #, php-format
 msgid "%1$s and %2$s"
 msgstr "%1$s und %2$s"
 
 #. translators: 1, 2: place names, 3: number of further places
-#: src/Map/Renderer.php:503
+#: src/Map/Renderer.php:545
 #, php-format
 msgid "%1$s, %2$s and %3$s more"
 msgid_plural "%1$s, %2$s and %3$s more"
@@ -664,25 +946,47 @@ msgstr[0] "%1$s, %2$s und %3$s weiterer"
 msgstr[1] "%1$s, %2$s und %3$s weitere"
 
 #. translators: 1: place name, 2: number of posts
-#: src/Map/Renderer.php:515
+#: src/Map/Renderer.php:557
 #, php-format
 msgid "%1$s · %2$s post"
 msgid_plural "%1$s · %2$s posts"
 msgstr[0] "%1$s · %2$s Beitrag"
 msgstr[1] "%1$s · %2$s Beiträge"
 
-#: src/Map/Renderer.php:537
-msgid "Map of post locations"
-msgstr "Karte der Beitragsorte"
+#. translators: %s: smallest number of posts of the strongest level, e.g. "4+"
+#: src/Map/Renderer.php:634
+#, php-format
+msgid "%s+"
+msgstr "%s+"
+
+#. translators: 1: first, 2: last number of posts of a level, e.g. "2–3"
+#: src/Map/Renderer.php:637
+#, php-format
+msgid "%1$s–%2$s"
+msgstr "%1$s–%2$s"
+
+#: src/Map/Renderer.php:651
+msgid "post"
+msgid_plural "posts"
+msgstr[0] "Beitrag"
+msgstr[1] "Beiträge"
+
+#: src/Map/Renderer.php:659
+msgid "current location"
+msgstr "aktueller Standort"
+
+#: src/Map/Renderer.php:667
+msgid "Legend:"
+msgstr "Legende:"
 
 #. translators: 1: number of posts with its noun, 2: number of places with its noun
-#: src/Map/Renderer.php:597
+#: src/Map/Renderer.php:750
 #, php-format
 msgid "%1$s at %2$s."
 msgstr "%1$s an %2$s."
 
 #. translators: %s: number of posts
-#: src/Map/Renderer.php:599
+#: src/Map/Renderer.php:752
 #, php-format
 msgid "%s post"
 msgid_plural "%s posts"
@@ -690,7 +994,7 @@ msgstr[0] "%s Beitrag"
 msgstr[1] "%s Beiträge"
 
 #. translators: %s: number of places on the map. German needs the dative here ("an 5 Orten").
-#: src/Map/Renderer.php:601
+#: src/Map/Renderer.php:754
 #, php-format
 msgctxt "map summary: at … places"
 msgid "%s place"
@@ -699,18 +1003,18 @@ msgstr[0] "%s Ort"
 msgstr[1] "%s Orten"
 
 #. translators: 1: number of posts, 2: list of countries
-#: src/Map/Renderer.php:609
+#: src/Map/Renderer.php:762
 #, php-format
 msgid "%1$s post only with a country: %2$s"
 msgid_plural "%1$s posts only with a country: %2$s"
 msgstr[0] "%1$s Beitrag nur mit Landesangabe: %2$s"
 msgstr[1] "%1$s Beiträge nur mit Landesangabe: %2$s"
 
-#: src/Map/Renderer.php:617
+#: src/Map/Renderer.php:770
 msgid "No public post locations yet."
 msgstr "Noch keine öffentlichen Beitragsorte."
 
-#: src/Map/Renderer.php:644
+#: src/Map/Renderer.php:826
 msgid "Arrow keys move between places, Escape closes the label."
 msgstr "Mit den Pfeiltasten wechselst du zwischen den Orten, Escape schließt die Beschriftung."
 
@@ -723,13 +1027,13 @@ msgid "This image contains GPS data."
 msgstr "Dieses Bild enthält GPS-Daten."
 
 #. translators: 1: number of updated names, 2: number of posts checked
-#: src/Names/Recalculate_Job.php:149
+#: src/Names/Recalculate_Job.php:159
 #, php-format
 msgid "Done. %1$s of %2$s place names were recalculated."
 msgstr "Fertig. %1$s von %2$s Ortsnamen wurden neu berechnet."
 
 #. translators: 1: posts checked, 2: total posts
-#: src/Names/Recalculate_Job.php:162
+#: src/Names/Recalculate_Job.php:172
 #, php-format
 msgid "Recalculating place names … %1$s of %2$s posts"
 msgstr "Ortsnamen werden neu berechnet … %1$s von %2$s Beiträgen"
@@ -794,6 +1098,10 @@ msgstr "Ungültige Beitrags-ID."
 msgid "Sorry, you are not allowed to edit the location of this post."
 msgstr "Du darfst den Ort dieses Beitrags nicht bearbeiten."
 
+#: src/Rest/Map_Controller.php:101
+msgid "Unknown map."
+msgstr "Unbekannte Karte."
+
 #: src/Rest/Places_Controller.php:48
 msgid "Language of the place names; empty for the GeoNames standard names. Default: language of the site."
 msgstr "Sprache der Ortsnamen; leer für die GeoNames-Standardnamen. Standard: Sprache der Site."
@@ -812,7 +1120,7 @@ msgid "Enabled post types"
 msgstr "Aktivierte Inhaltstypen"
 
 #: src/Settings/Settings_Page.php:227
-#: build/dashboard.js:7
+#: build/dashboard.js:10
 #: build/editor.js:7
 #: build/metabox.js:7
 msgid "Precision"
@@ -876,10 +1184,6 @@ msgstr "Ortsdaten"
 #: src/Settings/Settings_Page.php:320
 msgid "General"
 msgstr "Allgemein"
-
-#: src/Settings/Settings_Page.php:321
-msgid "Current location"
-msgstr "Aktueller Standort"
 
 #: src/Settings/Settings_Page.php:322
 msgid "Place database"
@@ -1017,6 +1321,69 @@ msgstr[1] "%d Sekunden"
 msgid "Information only: the import works in steps of about 10 seconds."
 msgstr "Nur zur Info: Der Import arbeitet in Schritten von etwa 10 Sekunden."
 
+#: src/Widgets/Current_Widget.php:46
+msgid "HEJ Location: Current location"
+msgstr "HEJ Location: Aktueller Standort"
+
+#: src/Widgets/Current_Widget.php:48
+msgid "Where you are right now."
+msgstr "Wo du gerade bist."
+
+#: src/Widgets/Current_Widget.php:84
+#: src/Widgets/Map_Widget.php:122
+msgid "Title:"
+msgstr "Titel:"
+
+#: src/Widgets/Current_Widget.php:85
+msgid "Prefix (empty: \"Currently in\"):"
+msgstr "Präfix (leer: „Aktuell in“):"
+
+#: src/Widgets/Current_Widget.php:86
+msgid "Prefix after the period (empty: \"Last in\"):"
+msgstr "Präfix nach Ablauf (leer: „Zuletzt in“):"
+
+#: src/Widgets/Current_Widget.php:90
+msgid "Show time:"
+msgstr "Zeit anzeigen:"
+
+#: src/Widgets/Map_Widget.php:71
+msgid "HEJ Location: Dot map"
+msgstr "HEJ Location: Punktkarte"
+
+#: src/Widgets/Map_Widget.php:73
+msgid "Map of the public post locations as dots."
+msgstr "Karte der öffentlichen Beitragsorte als Punkte."
+
+#: src/Widgets/Map_Widget.php:126
+msgid "Section:"
+msgstr "Ausschnitt:"
+
+#: src/Widgets/Map_Widget.php:140
+msgid "Continent (for \"Continent\"):"
+msgstr "Kontinent (für „Kontinent“):"
+
+#: src/Widgets/Map_Widget.php:144
+msgid "Countries (for \"Countries\"):"
+msgstr "Länder (für „Länder“):"
+
+#. translators: %d: most countries of one map
+#: src/Widgets/Map_Widget.php:147
+#, php-format
+msgid "ISO codes separated by commas, e.g. DE,AT,CH; up to %d."
+msgstr "ISO-Codes, durch Kommas getrennt, z. B. DE,AT,CH; bis zu %d."
+
+#: src/Widgets/Map_Widget.php:152
+msgid "Density:"
+msgstr "Dichte:"
+
+#: src/Widgets/Map_Widget.php:160
+msgid "Label for screen readers (empty: \"Map of post locations\"):"
+msgstr "Bezeichnung für Screenreader (leer: „Karte der Beitragsorte“):"
+
+#: src/Widgets/Map_Widget.php:169
+msgid "Content types (none: all enabled):"
+msgstr "Inhaltstypen (keiner: alle aktivierten):"
+
 #. translators: %s: last status message
 #: assets/js/database.js:110
 #, js-format
@@ -1060,44 +1427,86 @@ msgstr "Basisdaten werden geladen …"
 msgid "Cancelled."
 msgstr "Abgebrochen."
 
-#: build/dashboard.js:1
+#: build/blocks.js:1
+msgid "Map"
+msgstr "Karte"
+
+#. translators: %d: most countries of one map
+#: build/blocks.js:2
+#, js-format
+msgid "Search by name. Only these countries are drawn, up to %d."
+msgstr "Suche nach Namen. Nur diese Länder werden gezeichnet, bis zu %d."
+
+#: build/blocks.js:2
+msgid "Name of the map for screen readers. Empty: \"Map of post locations\"."
+msgstr "Name der Karte für Screenreader. Leer: „Karte der Beitragsorte“."
+
+#: build/blocks.js:2
+msgid "At its public level, while it is within its period."
+msgstr "In seiner öffentlichen Genauigkeit, solange er innerhalb seines Zeitraums liegt."
+
+#: build/blocks.js:2
+msgid "None selected: all enabled content types."
+msgstr "Keiner ausgewählt: alle aktivierten Inhaltstypen."
+
+#: build/blocks.js:2
+msgid "Map colours"
+msgstr "Kartenfarben"
+
+#: build/blocks.js:2
+msgid "Text before the place. Empty: \"Currently in\"."
+msgstr "Text vor dem Ort. Leer: „Aktuell in“."
+
+#: build/blocks.js:2
+msgid "Text before the place once the period is over. Empty: \"Last in\"."
+msgstr "Text vor dem Ort nach Ablauf des Zeitraums. Leer: „Zuletzt in“."
+
+#: build/blocks.js:2
+msgid "No current location is set. Visitors see nothing until one is set."
+msgstr "Es ist kein aktueller Standort gesetzt. Besucher sehen nichts, bis du einen setzt."
+
+#: build/blocks.js:2
+msgid "No public location. A private or missing location shows nothing; a new one appears after saving."
+msgstr "Kein öffentlicher Ort. Ein privater oder fehlender Ort zeigt nichts an; ein neuer erscheint nach dem Speichern."
+
+#: build/dashboard.js:4
 #: build/editor.js:1
 #: build/metabox.js:1
 msgid "Your browser did not allow access to your location. You can allow it in the site settings of your browser, or search for the place instead."
 msgstr "Dein Browser hat den Zugriff auf deinen Standort nicht erlaubt. Du kannst ihn in den Website-Einstellungen deines Browsers freigeben oder den Ort stattdessen suchen."
 
-#: build/dashboard.js:1
+#: build/dashboard.js:4
 #: build/editor.js:1
 #: build/metabox.js:1
 msgid "Your location could not be determined in time. Try again outdoors or search for the place instead."
 msgstr "Dein Standort konnte nicht rechtzeitig ermittelt werden. Versuch es im Freien noch einmal oder such den Ort stattdessen."
 
-#: build/dashboard.js:1
+#: build/dashboard.js:4
 #: build/editor.js:1
 #: build/metabox.js:1
 msgid "Your location is not available right now. Search for the place instead."
 msgstr "Dein Standort ist gerade nicht verfügbar. Such den Ort stattdessen."
 
-#: build/dashboard.js:1
-#: build/editor.js:1
-#: build/metabox.js:1
-msgid "Determining your location …"
-msgstr "Standort wird ermittelt …"
-
-#: build/dashboard.js:1
-#: build/editor.js:1
-#: build/metabox.js:1
-msgid "Your location can only be used on a secure connection (HTTPS) in a browser that supports it. Search for the place instead."
-msgstr "Deinen Standort kannst du nur über eine sichere Verbindung (HTTPS) in einem Browser verwenden, der das unterstützt. Such den Ort stattdessen."
-
-#: build/dashboard.js:1
+#: build/dashboard.js:4
 #: build/editor.js:1
 #: build/metabox.js:1
 msgid "Use my location"
 msgstr "Meinen Standort verwenden"
 
+#: build/dashboard.js:4
+#: build/editor.js:1
+#: build/metabox.js:1
+msgid "Determining your location …"
+msgstr "Standort wird ermittelt …"
+
+#: build/dashboard.js:4
+#: build/editor.js:1
+#: build/metabox.js:1
+msgid "Your location can only be used on a secure connection (HTTPS) in a browser that supports it. Search for the place instead."
+msgstr "Deinen Standort kannst du nur über eine sichere Verbindung (HTTPS) in einem Browser verwenden, der das unterstützt. Such den Ort stattdessen."
+
 #. translators: %d: number of places found
-#: build/dashboard.js:2
+#: build/dashboard.js:5
 #: build/editor.js:2
 #: build/metabox.js:2
 #, js-format
@@ -1106,81 +1515,81 @@ msgid_plural "%d places found. Use the arrow keys to choose."
 msgstr[0] "%d Ort gefunden. Wähl mit den Pfeiltasten aus."
 msgstr[1] "%d Orte gefunden. Wähl mit den Pfeiltasten aus."
 
-#: build/dashboard.js:2
+#: build/dashboard.js:5
 #: build/editor.js:2
 #: build/metabox.js:2
 msgid "No place found."
 msgstr "Kein Ort gefunden."
 
-#: build/dashboard.js:2
-#: build/dashboard.js:14
+#: build/dashboard.js:5
+#: build/dashboard.js:17
 #: build/editor.js:2
 #: build/metabox.js:2
 msgid "Search for a place"
 msgstr "Ort suchen"
 
-#: build/dashboard.js:2
+#: build/dashboard.js:5
 #: build/editor.js:2
 #: build/metabox.js:2
 msgid "At least 2 letters, e.g. \"Jena\"."
 msgstr "Mindestens 2 Buchstaben, z. B. „Jena“."
 
 #. translators: %s: name the search matched, e.g. "The Netherlands"
-#: build/dashboard.js:3
+#: build/dashboard.js:6
 #: build/editor.js:3
 #: build/metabox.js:3
 #, js-format
 msgid "found via “%s”"
 msgstr "gefunden über „%s“"
 
-#: build/dashboard.js:3
+#: build/dashboard.js:6
 #: build/editor.js:3
 #: build/metabox.js:3
 msgid "The search failed. Please try again."
 msgstr "Die Suche ist fehlgeschlagen. Bitte versuch es noch einmal."
 
 #. translators: %s: accuracy radius in metres, e.g. "35"
-#: build/dashboard.js:4
+#: build/dashboard.js:7
 #: build/editor.js:4
 #: build/metabox.js:4
 #, js-format
 msgid "Your location (± %s m)"
 msgstr "Dein Standort (± %s m)"
 
-#: build/dashboard.js:4
+#: build/dashboard.js:7
 #: build/editor.js:4
 #: build/metabox.js:4
 msgid "Your location"
 msgstr "Dein Standort"
 
 #. translators: %s: file name of the photo
-#: build/dashboard.js:5
+#: build/dashboard.js:8
 #: build/editor.js:5
 #: build/metabox.js:5
 #, js-format
 msgid "Photo: %s"
 msgstr "Foto: %s"
 
-#: build/dashboard.js:5
+#: build/dashboard.js:8
 #: build/editor.js:5
 #: build/metabox.js:5
 msgid "Photo"
 msgstr "Foto"
 
-#: build/dashboard.js:5
+#: build/dashboard.js:8
 #: build/editor.js:5
 #: build/metabox.js:5
 msgid "Adopted from existing location data"
 msgstr "Aus vorhandenen Ortsdaten übernommen"
 
-#: build/dashboard.js:5
+#: build/dashboard.js:8
 #: build/editor.js:5
 #: build/metabox.js:5
 msgid "Entered by hand"
 msgstr "Von Hand eingegeben"
 
 #. translators: %s: source of the location, e.g. "Your location (± 35 m)"
-#: build/dashboard.js:6
+#: build/dashboard.js:9
 #: build/editor.js:6
 #: build/editor.js:11
 #: build/metabox.js:6
@@ -1190,57 +1599,57 @@ msgid "Source: %s"
 msgstr "Quelle: %s"
 
 #. translators: %s: date and time
-#: build/dashboard.js:7
+#: build/dashboard.js:10
 #: build/editor.js:7
 #: build/metabox.js:7
 #, js-format
 msgid "Taken: %s"
 msgstr "Aufgenommen: %s"
 
-#: build/dashboard.js:7
+#: build/dashboard.js:10
 #: build/editor.js:7
 #: build/metabox.js:7
 msgid "Place name"
 msgstr "Ortsname"
 
-#: build/dashboard.js:7
+#: build/dashboard.js:10
 #: build/editor.js:7
 #: build/metabox.js:7
 msgid "Set automatically from the place database."
 msgstr "Automatisch aus der Ortsdatenbank gesetzt."
 
-#: build/dashboard.js:7
+#: build/dashboard.js:10
 #: build/editor.js:7
 #: build/metabox.js:7
 msgid "Typed by you."
 msgstr "Von dir eingegeben."
 
-#: build/dashboard.js:7
+#: build/dashboard.js:10
 #: build/editor.js:7
 #: build/metabox.js:7
 msgid "Restore automatic name"
 msgstr "Automatischen Namen wiederherstellen"
 
-#: build/dashboard.js:7
+#: build/dashboard.js:10
 #: build/editor.js:7
 #: build/metabox.js:7
 msgid "How precisely the location may be shown. The exact coordinates are never shown."
 msgstr "Wie genau der Ort gezeigt werden darf. Die exakten Koordinaten werden nie gezeigt."
 
-#: build/dashboard.js:7
+#: build/dashboard.js:10
 #: build/editor.js:7
 #: build/metabox.js:7
 msgid "The location may be shown."
 msgstr "Der Ort darf gezeigt werden."
 
-#: build/dashboard.js:7
+#: build/dashboard.js:10
 #: build/editor.js:7
 #: build/metabox.js:7
 msgid "The location stays private."
 msgstr "Der Ort bleibt privat."
 
 #. translators: 1: precision level, e.g. "Region", 2: approximate accuracy, e.g. "about 10 km"
-#: build/dashboard.js:8
+#: build/dashboard.js:11
 #: build/editor.js:8
 #: build/metabox.js:8
 #, js-format
@@ -1248,76 +1657,76 @@ msgid "Precision: %1$s, %2$s"
 msgstr "Genauigkeit: %1$s, %2$s"
 
 #. translators: %s: precision level, e.g. "Region"
-#: build/dashboard.js:9
+#: build/dashboard.js:12
 #: build/editor.js:9
 #: build/metabox.js:9
 #, js-format
 msgid "Precision: %s"
 msgstr "Genauigkeit: %s"
 
-#: build/dashboard.js:9
+#: build/dashboard.js:12
 #: build/editor.js:11
 #: build/metabox.js:11
 msgid "Remove location"
 msgstr "Ort entfernen"
 
-#: build/dashboard.js:9
+#: build/dashboard.js:12
 #: build/editor.js:11
 #: build/metabox.js:11
 msgid "Remove location?"
 msgstr "Ort entfernen?"
 
-#: build/dashboard.js:9
+#: build/dashboard.js:12
 #: build/editor.js:11
 #: build/metabox.js:11
 msgid "Remove"
 msgstr "Entfernen"
 
 #. translators: <post /> is the linked post title
-#: build/dashboard.js:10
+#: build/dashboard.js:13
 msgid "from post “<post />”"
 msgstr "aus Beitrag „<post />“"
 
-#: build/dashboard.js:10
+#: build/dashboard.js:13
 msgid "from a post"
 msgstr "aus einem Beitrag"
 
-#: build/dashboard.js:10
+#: build/dashboard.js:13
 msgid "from your device"
 msgstr "von deinem Gerät"
 
-#: build/dashboard.js:10
+#: build/dashboard.js:13
 msgid "set by hand"
 msgstr "von Hand gesetzt"
 
-#: build/dashboard.js:10
+#: build/dashboard.js:13
 msgid "Source: a post"
 msgstr "Quelle: ein Beitrag"
 
-#: build/dashboard.js:10
+#: build/dashboard.js:13
 msgid "Source: your device"
 msgstr "Quelle: dein Gerät"
 
-#: build/dashboard.js:10
+#: build/dashboard.js:13
 msgid "Source: set by hand"
 msgstr "Quelle: von Hand gesetzt"
 
 #. translators: %s: relative time, e.g. "2 days ago"
-#: build/dashboard.js:11
+#: build/dashboard.js:14
 #, js-format
 msgid "expired · %s"
 msgstr "abgelaufen · %s"
 
-#: build/dashboard.js:11
+#: build/dashboard.js:14
 msgid "The period is over: the location is hidden on the site."
 msgstr "Die Frist ist abgelaufen: Auf der Website wird der Standort ausgeblendet."
 
-#: build/dashboard.js:11
+#: build/dashboard.js:14
 msgid "The period is over: the site shows \"Last in …\"."
 msgstr "Die Frist ist abgelaufen: Die Website zeigt „Zuletzt in …“."
 
 #. translators: %d: number of hours
-#: build/dashboard.js:12
+#: build/dashboard.js:15
 #, js-format
 msgid "current · %d hour left"
 msgid_plural "current · %d hours left"
@@ -1325,7 +1734,7 @@ msgstr[0] "aktuell · noch %d Std."
 msgstr[1] "aktuell · noch %d Std."
 
 #. translators: %d: number of minutes
-#: build/dashboard.js:13
+#: build/dashboard.js:16
 #, js-format
 msgid "current · %d minute left"
 msgid_plural "current · %d minutes left"
@@ -1333,85 +1742,75 @@ msgstr[0] "aktuell · noch %d Min."
 msgstr[1] "aktuell · noch %d Min."
 
 #. translators: %s: date and time
-#: build/dashboard.js:14
+#: build/dashboard.js:17
 #, js-format
 msgid "Current until %s."
 msgstr "Aktuell bis %s."
 
-#: build/dashboard.js:14
-msgid "Set again"
-msgstr "Neu setzen"
-
-#: build/dashboard.js:14
-msgid "Remove current location"
-msgstr "Aktuellen Standort entfernen"
-
-#: build/dashboard.js:14
-msgid "Remove the current location?"
-msgstr "Aktuellen Standort entfernen?"
-
-#: build/dashboard.js:14
+#: build/dashboard.js:17
 #: build/editor.js:11
 #: build/metabox.js:11
 msgid "Looking up the place …"
 msgstr "Ort wird ermittelt …"
 
-#: build/dashboard.js:14
+#: build/dashboard.js:17
 #: build/editor.js:11
 #: build/metabox.js:11
 msgid "Suggestion ready. Check it before saving."
 msgstr "Vorschlag fertig. Prüf ihn vor dem Speichern."
 
-#: build/dashboard.js:14
+#: build/dashboard.js:17
 #: build/editor.js:11
 #: build/metabox.js:11
 msgid "No place name found. You can type one."
 msgstr "Kein Ortsname gefunden. Du kannst einen eingeben."
 
-#: build/dashboard.js:14
+#: build/dashboard.js:17
 #: build/editor.js:12
 msgid "Unknown error."
 msgstr "Unbekannter Fehler."
 
-#: build/dashboard.js:14
+#: build/dashboard.js:17
+msgid "The current location was saved."
+msgstr "Der aktuelle Standort wurde gespeichert."
+
+#: build/dashboard.js:17
+msgid "Save"
+msgstr "Speichern"
+
+#: build/dashboard.js:17
+msgid "My location"
+msgstr "Meinen Standort"
+
+#: build/dashboard.js:17
 msgid "The current location was removed."
 msgstr "Der aktuelle Standort wurde entfernt."
 
-#: build/dashboard.js:14
-msgid "Where are you?"
-msgstr "Wo bist du?"
+#: build/dashboard.js:17
+msgid "Remove current location"
+msgstr "Aktuellen Standort entfernen"
 
-#: build/dashboard.js:14
+#: build/dashboard.js:17
+msgid "Remove the current location?"
+msgstr "Aktuellen Standort entfernen?"
+
+#: build/dashboard.js:17
 #: build/editor.js:11
 #: build/metabox.js:11
 msgid "Suggestion"
 msgstr "Vorschlag"
 
-#: build/dashboard.js:14
-msgid "The current location was saved."
-msgstr "Der aktuelle Standort wurde gespeichert."
-
-#: build/dashboard.js:14
-msgid "Save"
-msgstr "Speichern"
-
-#: build/dashboard.js:14
-#: build/editor.js:11
-#: build/metabox.js:11
-msgid "Choose another place"
-msgstr "Anderen Ort wählen"
-
-#: build/dashboard.js:14
+#: build/dashboard.js:17
 msgid "The current location is public. Its exact coordinates are never shown."
 msgstr "Der aktuelle Standort ist öffentlich. Seine genauen Koordinaten werden nie angezeigt."
 
 #. translators: %s: comma-separated site names
-#: build/dashboard.js:15
+#: build/dashboard.js:18
 #, js-format
 msgid "Also applies to: %s"
 msgstr "Gilt auch für: %s"
 
-#: build/dashboard.js:15
+#: build/dashboard.js:18
 #: build/editor.js:11
 #: build/metabox.js:11
 msgid "Place data: GeoNames"
@@ -1536,6 +1935,11 @@ msgstr "Fertig"
 
 #: build/editor.js:11
 #: build/metabox.js:11
+msgid "Choose another place"
+msgstr "Anderen Ort wählen"
+
+#: build/editor.js:11
+#: build/metabox.js:11
 msgid "The location is saved together with the post."
 msgstr "Der Ort wird zusammen mit dem Beitrag gespeichert."
 
@@ -1598,3 +2002,71 @@ msgstr "Der Ort konnte nicht gespeichert werden: %s"
 #: build/editor.js:12
 msgid "The location could not be loaded."
 msgstr "Der Ort konnte nicht geladen werden."
+
+#: blocks/current/block.json
+msgctxt "block title"
+msgid "Current location"
+msgstr "Aktueller Standort"
+
+#: blocks/current/block.json
+msgctxt "block description"
+msgid "Where you are right now, kept up to date also behind a page cache."
+msgstr "Wo du gerade bist – aktuell gehalten, auch hinter einem Seiten-Cache."
+
+#: blocks/current/block.json
+#: blocks/map/block.json
+#: blocks/post-location/block.json
+msgctxt "block keyword"
+msgid "location"
+msgstr "Standort"
+
+#: blocks/current/block.json
+msgctxt "block keyword"
+msgid "now"
+msgstr "jetzt"
+
+#: blocks/current/block.json
+#: blocks/post-location/block.json
+msgctxt "block keyword"
+msgid "place"
+msgstr "Ort"
+
+#: blocks/map/block.json
+msgctxt "block title"
+msgid "Dot map"
+msgstr "Punktkarte"
+
+#: blocks/map/block.json
+msgctxt "block description"
+msgid "Map of the public post locations as dots."
+msgstr "Karte der öffentlichen Beitragsorte als Punkte."
+
+#: blocks/map/block.json
+msgctxt "block keyword"
+msgid "map"
+msgstr "Karte"
+
+#: blocks/map/block.json
+msgctxt "block keyword"
+msgid "places"
+msgstr "Orte"
+
+#: blocks/map/block.json
+msgctxt "block keyword"
+msgid "world"
+msgstr "Welt"
+
+#: blocks/post-location/block.json
+msgctxt "block title"
+msgid "Post location"
+msgstr "Ort des Beitrags"
+
+#: blocks/post-location/block.json
+msgctxt "block description"
+msgid "Place of the post with a map marker. Shows nothing for a private or missing location."
+msgstr "Ort des Beitrags mit Ortsmarker. Zeigt nichts bei einem privaten oder fehlenden Ort."
+
+#: blocks/post-location/block.json
+msgctxt "block keyword"
+msgid "geo"
+msgstr "Geo"

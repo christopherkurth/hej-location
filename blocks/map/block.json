@@ -1,0 +1,71 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "hej-location/map",
+	"title": "Dot map",
+	"category": "widgets",
+	"description": "Map of the public post locations as dots.",
+	"keywords": [ "map", "location", "places", "world" ],
+	"textdomain": "hej-location",
+	"attributes": {
+		"regionType": {
+			"type": "string",
+			"enum": [ "world", "continent", "countries", "auto" ],
+			"default": "world"
+		},
+		"continent": {
+			"type": "string",
+			"default": "EU"
+		},
+		"countries": {
+			"type": "array",
+			"items": { "type": "string" },
+			"default": []
+		},
+		"density": {
+			"type": "string",
+			"enum": [ "coarse", "normal", "fine" ],
+			"default": "normal"
+		},
+		"postTypes": {
+			"type": "array",
+			"items": { "type": "string" },
+			"default": []
+		},
+		"showCurrent": {
+			"type": "boolean",
+			"default": false
+		},
+		"legend": {
+			"type": "boolean",
+			"default": false
+		},
+		"label": {
+			"type": "string",
+			"default": ""
+		},
+		"landColor": {
+			"type": "string",
+			"default": ""
+		},
+		"accentColor": {
+			"type": "string",
+			"default": ""
+		},
+		"currentColor": {
+			"type": "string",
+			"default": ""
+		}
+	},
+	"supports": {
+		"html": false,
+		"align": [ "wide", "full" ],
+		"spacing": {
+			"margin": true,
+			"padding": true
+		}
+	},
+	"editorScript": "hej-location-blocks",
+	"style": "hej-location-map",
+	"viewScript": "hej-location-map"
+}

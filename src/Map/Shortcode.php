@@ -74,11 +74,15 @@ final class Shortcode {
 	public function render( $atts ): string {
 		$atts = shortcode_atts(
 			array(
-				'region'       => 'world',
-				'post_types'   => '',
-				'density'      => 'normal',
-				'show_current' => '0',
-				'label'        => '',
+				'region'        => 'world',
+				'post_types'    => '',
+				'density'       => 'normal',
+				'show_current'  => '0',
+				'label'         => '',
+				'legend'        => '0',
+				'land'          => '',
+				'accent'        => '',
+				'current_color' => '',
 			),
 			is_array( $atts ) ? $atts : array(),
 			self::TAG

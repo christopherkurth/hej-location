@@ -42,16 +42,27 @@ final class Projection {
 	/**
 	 * Projects a coordinate.
 	 *
-	 * @param float $lat Latitude.
-	 * @param float $lng Longitude.
+	 * @param float $lat  Latitude.
+	 * @param float $lng  Longitude.
+	 * @param float $west Longitude at x = 0. A map across the date line
+	 *                    (Oceania, Fiji) moves it, so 179° W lies east of
+	 *                    178° E; the default keeps the classic world.
 	 * @return array{0: float, 1: float} x, y.
 	 */
-	public static function forward( float $lat, float $lng ): array {
+	public static function forward( float $lat, float $lng, float $west = -180.0 ): array {
 		$lat = max( -self::MAX_LATITUDE, min( self::MAX_LATITUDE, $lat ) );
 		$phi = deg2rad( $lat );
 
+		// Into [west, west + 360]: with the default, 180° stays at x = 1.
+		while ( $lng < $west ) {
+			$lng += 360.0;
+		}
+		while ( $lng > $west + 360.0 ) {
+			$lng -= 360.0;
+		}
+
 		return array(
-			( $lng + 180.0 ) / 360.0,
+			( $lng - $west ) / 360.0,
 			( M_PI - log( tan( M_PI / 4 + $phi / 2 ) ) ) / ( 2 * M_PI ),
 		);
 	}
@@ -59,14 +70,24 @@ final class Projection {
 	/**
 	 * Projects back.
 	 *
-	 * @param float $x x.
-	 * @param float $y y.
-	 * @return array{0: float, 1: float} Latitude, longitude.
+	 * @param float $x    x.
+	 * @param float $y    y.
+	 * @param float $west Longitude at x = 0, as for forward().
+	 * @return array{0: float, 1: float} Latitude, longitude in [-180, 180].
 	 */
-	public static function inverse( float $x, float $y ): array {
+	public static function inverse( float $x, float $y, float $west = -180.0 ): array {
+		$lng = $x * 360.0 + $west;
+
+		while ( $lng > 180.0 ) {
+			$lng -= 360.0;
+		}
+		while ( $lng < -180.0 ) {
+			$lng += 360.0;
+		}
+
 		return array(
 			rad2deg( atan( sinh( M_PI * ( 1 - 2 * $y ) ) ) ),
-			$x * 360.0 - 180.0,
+			$lng,
 		);
 	}
 }

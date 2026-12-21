@@ -11,10 +11,11 @@ parameters:
 		- bin
 	bootstrapFiles:
 		- tests/phpstan/bootstrap.php
-	# Symbols only, never executed: WP-CLI and HEJ Microblog are no dependencies of the plugin.
+	# Symbols only, never executed: WP-CLI, HEJ Microblog and Bricks are no dependencies of the plugin.
 	scanFiles:
 		- tests/phpstan/wp-cli-stubs.php
 		- tests/phpstan/hej-microblog-stubs.php
+		- tests/phpstan/bricks-stubs.php
 	ignoreErrors:
 		# PclZip::extract() reads its options with func_get_args().
 		-

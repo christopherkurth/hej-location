@@ -14,6 +14,8 @@ use HejChris\Location\Admin\Database_Section;
 use HejChris\Location\Admin\List_Filter;
 use HejChris\Location\Admin\List_Screen;
 use HejChris\Location\Admin\List_State;
+use HejChris\Location\Blocks\Blocks;
+use HejChris\Location\Bricks\Integration as Bricks_Integration;
 use HejChris\Location\Cli\Adopt_Command;
 use HejChris\Location\Cli\Current_Command;
 use HejChris\Location\Cli\Db_Command;
@@ -29,6 +31,8 @@ use HejChris\Location\Database\Upgrader;
 use HejChris\Location\Editor\Assets;
 use HejChris\Location\Editor\Meta_Box;
 use HejChris\Location\Integration\Microblog;
+use HejChris\Location\Location\Place_Parts;
+use HejChris\Location\Location\Post_Renderer;
 use HejChris\Location\Location\Repository;
 use HejChris\Location\Map\Invalidator;
 use HejChris\Location\Map\Renderer as Map_Renderer;
@@ -40,9 +44,11 @@ use HejChris\Location\Rest\Attachments_Controller;
 use HejChris\Location\Rest\Current_Controller;
 use HejChris\Location\Rest\Database_Controller;
 use HejChris\Location\Rest\Location_Controller;
+use HejChris\Location\Rest\Map_Controller;
 use HejChris\Location\Rest\Places_Controller;
 use HejChris\Location\Settings\Settings;
 use HejChris\Location\Settings\Settings_Page;
+use HejChris\Location\Widgets\Widgets;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -90,6 +96,17 @@ final class Plugin {
 		$map_renderer = new Map_Renderer( $settings );
 		$map_renderer->register();
 		( new Map_Shortcode( $map_renderer ) )->register();
+		( new Map_Controller( $map_renderer ) )->register();
+
+		// Output building blocks: they only call the renderers above.
+		$repository = new Repository( $settings );
+		$parts      = new Place_Parts( $settings, $repository );
+		$parts->register();
+		$post_renderer = new Post_Renderer( $settings, $parts );
+		$post_renderer->register();
+		( new Blocks( $settings, $map_renderer, $renderer, $post_renderer ) )->register();
+		( new Widgets( $settings, $map_renderer, $renderer ) )->register();
+		( new Bricks_Integration() )->register();
 
 		$gps = new Attachment_Gps();
 		$gps->register();
@@ -106,7 +123,7 @@ final class Plugin {
 			( new Database_Notice() )->register();
 
 			$list_screen = new List_Screen( $settings );
-			( new List_State( $list_screen, new Repository( $settings ) ) )->register();
+			( new List_State( $list_screen, $repository ) )->register();
 			( new List_Filter( $list_screen ) )->register();
 		}
 

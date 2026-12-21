@@ -5,13 +5,14 @@
  * script asks hej-location/v1/current once per endpoint and updates text,
  * title and state. Without JavaScript, or when the request fails, the
  * rendered state stays. No dependencies.
+ *
+ * window.hejLocationCurrentInit() handles elements that are not set up
+ * yet; page builders (Bricks) call it after rendering an element again.
  */
 ( function () {
 	'use strict';
 
-	const nodes = document.querySelectorAll( '[data-hej-location-current]' );
-
-	if ( ! nodes.length || 'function' !== typeof window.fetch ) {
+	if ( 'function' !== typeof window.fetch ) {
 		return;
 	}
 
@@ -20,9 +21,10 @@
 	 *
 	 * @param {number} time   Unix time in milliseconds.
 	 * @param {string} locale BCP 47 locale.
+	 * @param {Object} one    Translated texts for exactly one unit.
 	 * @return {string} Text, empty if Intl cannot help.
 	 */
-	function relative( time, locale ) {
+	function relative( time, locale, one ) {
 		const minutes = Math.max(
 			1,
 			Math.round( Math.max( 0, Date.now() - time ) / 60000 )
@@ -38,6 +40,11 @@
 				value = Math.round( value / 24 );
 				unit = 'day';
 			}
+		}
+
+		// "vor einer Stunde" from the translation, not Intl's "vor 1 Stunde".
+		if ( 1 === value && one && 'string' === typeof one[ unit ] ) {
+			return one[ unit ];
 		}
 
 		try {
@@ -113,12 +120,23 @@
 						stale ? 'data-format-stale' : 'data-format-current'
 					) || '{place}';
 				const locale = node.getAttribute( 'data-locale' );
+				let one = null;
+
+				try {
+					one = JSON.parse(
+						node.getAttribute( 'data-time-one' ) || 'null'
+					);
+				} catch {
+					one = null;
+				}
 
 				text.textContent = template
 					.split( '{place}' )
 					.join( current.name )
 					.split( '{time}' )
-					.join( isNaN( event ) ? '' : relative( event, locale ) );
+					.join(
+						isNaN( event ) ? '' : relative( event, locale, one )
+					);
 
 				if ( ! isNaN( event ) ) {
 					text.title = absolute(
@@ -140,37 +158,56 @@
 		node.classList.add( 'is-' + state );
 	}
 
-	const groups = {};
+	/**
+	 * Fetches the state once per endpoint for every element below a root
+	 * that is not set up yet.
+	 *
+	 * @param {Element|Document} [root] Where to look; the document if omitted.
+	 */
+	window.hejLocationCurrentInit = function ( root ) {
+		const groups = {};
 
-	Array.prototype.forEach.call( nodes, function ( node ) {
-		const endpoint = node.getAttribute( 'data-endpoint' );
+		Array.prototype.forEach.call(
+			( root || document ).querySelectorAll(
+				'[data-hej-location-current]:not([data-hej-ready])'
+			),
+			function ( node ) {
+				const endpoint = node.getAttribute( 'data-endpoint' );
 
-		if ( endpoint ) {
-			( groups[ endpoint ] = groups[ endpoint ] || [] ).push( node );
-		}
-	} );
+				node.setAttribute( 'data-hej-ready', '' );
 
-	Object.keys( groups ).forEach( function ( endpoint ) {
-		// No cookies: the answer is public and may come from a cache.
-		window
-			.fetch( endpoint, {
-				credentials: 'omit',
-				headers: { Accept: 'application/json' },
-			} )
-			.then( function ( response ) {
-				if ( ! response.ok ) {
-					throw new Error( String( response.status ) );
+				if ( endpoint ) {
+					( groups[ endpoint ] = groups[ endpoint ] || [] ).push(
+						node
+					);
 				}
+			}
+		);
 
-				return response.json();
-			} )
-			.then( function ( data ) {
-				groups[ endpoint ].forEach( function ( node ) {
-					update( node, data );
+		Object.keys( groups ).forEach( function ( endpoint ) {
+			// No cookies: the answer is public and may come from a cache.
+			window
+				.fetch( endpoint, {
+					credentials: 'omit',
+					headers: { Accept: 'application/json' },
+				} )
+				.then( function ( response ) {
+					if ( ! response.ok ) {
+						throw new Error( String( response.status ) );
+					}
+
+					return response.json();
+				} )
+				.then( function ( data ) {
+					groups[ endpoint ].forEach( function ( node ) {
+						update( node, data );
+					} );
+				} )
+				.catch( function () {
+					// Keep what the server rendered.
 				} );
-			} )
-			.catch( function () {
-				// Keep what the server rendered.
-			} );
-	} );
+		} );
+	};
+
+	window.hejLocationCurrentInit();
 } )();

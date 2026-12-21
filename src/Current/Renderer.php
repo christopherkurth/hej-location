@@ -190,7 +190,7 @@ final class Renderer {
 		wp_enqueue_script( self::SCRIPT );
 
 		return sprintf(
-			'<span class="hej-location-current is-%1$s" data-hej-location-current data-endpoint="%2$s" data-mode="%3$s" data-locale="%4$s" data-timezone="%5$s" data-format-current="%6$s" data-format-stale="%7$s"%8$s><span class="hej-location-current__text"%9$s>%10$s</span></span>',
+			'<span class="hej-location-current is-%1$s" data-hej-location-current data-endpoint="%2$s" data-mode="%3$s" data-locale="%4$s" data-timezone="%5$s" data-format-current="%6$s" data-format-stale="%7$s" data-time-one="%8$s"%9$s><span class="hej-location-current__text"%10$s>%11$s</span></span>',
 			esc_attr( $state ),
 			esc_url( rest_url( Database_Controller::REST_NAMESPACE . '/current' ) ),
 			esc_attr( $mode ),
@@ -198,6 +198,7 @@ final class Renderer {
 			esc_attr( wp_timezone_string() ),
 			esc_attr( $templates['current'] ),
 			esc_attr( $templates['stale'] ),
+			esc_attr( (string) wp_json_encode( Relative_Time::singles() ) ),
 			'empty' === $state ? ' hidden' : '',
 			'' !== $title ? ' title="' . esc_attr( (string) $title ) . '"' : '',
 			esc_html( $text )

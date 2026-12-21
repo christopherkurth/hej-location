@@ -1,0 +1,46 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "hej-location/post-location",
+	"title": "Post location",
+	"category": "widgets",
+	"description": "Place of the post with a map marker. Shows nothing for a private or missing location.",
+	"keywords": [ "location", "place", "geo" ],
+	"textdomain": "hej-location",
+	"usesContext": [ "postId", "postType" ],
+	"attributes": {
+		"showIcon": {
+			"type": "boolean",
+			"default": true
+		},
+		"format": {
+			"type": "string",
+			"enum": [ "setting", "locality_country", "locality_region_country" ],
+			"default": "setting"
+		}
+	},
+	"supports": {
+		"html": false,
+		"align": true,
+		"color": {
+			"text": true,
+			"background": false,
+			"link": false
+		},
+		"spacing": {
+			"margin": true,
+			"padding": true
+		},
+		"typography": {
+			"fontSize": true,
+			"lineHeight": true,
+			"__experimentalFontFamily": true,
+			"__experimentalFontWeight": true,
+			"__experimentalFontStyle": true,
+			"__experimentalTextTransform": true,
+			"__experimentalLetterSpacing": true
+		}
+	},
+	"editorScript": "hej-location-blocks",
+	"style": "hej-location-post"
+}

@@ -1,21 +1,26 @@
 /**
- * HEJ Location: tooltips and keyboard access for the dot map.
+ * HEJ Location: tooltips, keyboard access and the live current location
+ * for the dot map.
  *
  * Without this script the map still works: every dot has a <title> (shown
  * on hover by the browser) and a visually hidden list repeats all places.
  * With it: a tooltip on hover, focus and tap, Escape closes it, the arrow
- * keys move between dots (one tab stop per map, roving tabindex), and the
- * current location disappears once its period is over, also on a page
- * served from a cache. No dependencies.
+ * keys move between dots (one tab stop per map, roving tabindex). Maps
+ * with the current location ask hej-location/v1/map/current where it is
+ * now (grid position only, never coordinates) and move, add or remove its
+ * dot, also on a page served from a cache; once its period is over it
+ * disappears. No dependencies.
+ *
+ * window.hejLocationMapInit() sets up maps that are not set up yet; page
+ * builders (Bricks) call it after rendering an element again.
  */
 ( function () {
 	'use strict';
 
-	const maps = document.querySelectorAll( '[data-hej-location-map]' );
+	const SVG_NS = 'http://www.w3.org/2000/svg';
 
-	if ( ! maps.length ) {
-		return;
-	}
+	// Fallback fill, as the presentation attribute the server writes.
+	const CURRENT_FILL = '#1f6fd1';
 
 	let counter = 0;
 
@@ -82,7 +87,7 @@
 	}
 
 	/**
-	 * Sets up one map.
+	 * Sets up one map (once).
 	 *
 	 * @param {Element} figure Map container.
 	 */
@@ -90,15 +95,19 @@
 		const svg = figure.querySelector( 'svg' );
 		const doc = figure.ownerDocument;
 		let pinned = null;
+		let timer = 0;
+		let hinted = false;
 
-		if ( ! svg ) {
+		if ( ! svg || figure.hasAttribute( 'data-hej-ready' ) ) {
 			return;
 		}
+
+		figure.setAttribute( 'data-hej-ready', '' );
 
 		const tooltip = doc.createElement( 'div' );
 
 		/**
-		 * The dots, read again each time: the current location may go.
+		 * The dots, read again each time: the current location may change.
 		 *
 		 * @return {Element[]} Dots.
 		 */
@@ -117,6 +126,63 @@
 			dots().forEach( function ( other ) {
 				other.setAttribute( 'tabindex', other === dot ? '0' : '-1' );
 			} );
+		}
+
+		/**
+		 * Keeps exactly one tab stop while there are dots.
+		 */
+		function ensureStop() {
+			const list = dots();
+
+			if (
+				list.length &&
+				! list.some( function ( dot ) {
+					return '0' === dot.getAttribute( 'tabindex' );
+				} )
+			) {
+				activate( list[ 0 ] );
+			}
+		}
+
+		/**
+		 * Removes the browser tooltip of a dot: the script shows its own.
+		 *
+		 * @param {Element} dot Dot.
+		 */
+		function dropTitle( dot ) {
+			const title = dot.querySelector( 'title' );
+
+			if ( title ) {
+				dot.removeChild( title );
+			}
+		}
+
+		/**
+		 * Adds the keyboard hint once the map has dots.
+		 */
+		function ensureHint() {
+			if ( hinted || ! dots().length ) {
+				return;
+			}
+
+			hinted = true;
+
+			if ( figure.getAttribute( 'data-hint' ) ) {
+				const hint = doc.createElement( 'span' );
+
+				hint.id = 'hej-location-map-hint-' + ++counter;
+				hint.className = 'hej-location-visually-hidden';
+				hint.textContent = figure.getAttribute( 'data-hint' );
+				figure.appendChild( hint );
+				svg.setAttribute(
+					'aria-describedby',
+					(
+						( svg.getAttribute( 'aria-describedby' ) || '' ) +
+						' ' +
+						hint.id
+					).trim()
+				);
+			}
 		}
 
 		/**
@@ -158,6 +224,38 @@
 		}
 
 		/**
+		 * Removes the current location: dot, list entry, legend entry.
+		 */
+		function removeCurrent() {
+			const group = figure.querySelector( '.hej-location-map__current' );
+			const item = figure.querySelector( '[data-hej-current]' );
+			const legend = figure.querySelector( '[data-hej-current-legend]' );
+
+			window.clearTimeout( timer );
+
+			if ( group ) {
+				if (
+					group.contains( pinned ) ||
+					group.contains( doc.activeElement )
+				) {
+					hide();
+				}
+
+				group.parentNode.removeChild( group );
+			}
+
+			if ( item ) {
+				item.parentNode.removeChild( item );
+			}
+
+			if ( legend ) {
+				legend.hidden = true;
+			}
+
+			ensureStop();
+		}
+
+		/**
 		 * Removes the current location once its period is over.
 		 */
 		function expire() {
@@ -168,53 +266,158 @@
 				? Date.parse( group.getAttribute( 'data-expires-at' ) )
 				: NaN;
 
+			window.clearTimeout( timer );
+
 			if ( ! group || isNaN( time ) ) {
 				return;
 			}
 
-			const remove = function () {
-				const item = figure.querySelector( '[data-hej-current]' );
-				const wasStop = !! group.querySelector( '[tabindex="0"]' );
+			if ( time <= Date.now() ) {
+				removeCurrent();
+			} else if ( time - Date.now() < 2147483647 ) {
+				timer = window.setTimeout( removeCurrent, time - Date.now() );
+			}
+		}
+
+		/**
+		 * Draws the current location at a grid position.
+		 *
+		 * @param {{x: number, y: number, name: string, expires_at: string}} current State.
+		 */
+		function drawCurrent( current ) {
+			const template =
+				figure.getAttribute( 'data-current-label' ) || '%s';
+			const text = template.replace( '%s', current.name );
+			let group = figure.querySelector( '.hej-location-map__current' );
+			let places = svg.querySelector( '.hej-location-map__places' );
+
+			if ( group ) {
+				const dot = group.querySelector( '[data-hej-dot]' );
 
 				if (
-					group.contains( pinned ) ||
-					group.contains( doc.activeElement )
+					! dot ||
+					current.x !== centre( dot ).x ||
+					current.y !== centre( dot ).y
 				) {
-					hide();
+					removeCurrent();
+					group = null;
 				}
-
-				group.parentNode.removeChild( group );
-
-				if ( item ) {
-					item.parentNode.removeChild( item );
-				}
-
-				if ( wasStop && dots().length ) {
-					activate( dots()[ 0 ] );
-				}
-			};
-
-			if ( time <= Date.now() ) {
-				remove();
-			} else if ( time - Date.now() < 2147483647 ) {
-				window.setTimeout( remove, time - Date.now() );
 			}
+
+			if ( ! group ) {
+				const pulse = doc.createElementNS( SVG_NS, 'circle' );
+				const dot = doc.createElementNS( SVG_NS, 'circle' );
+
+				group = doc.createElementNS( SVG_NS, 'g' );
+				group.setAttribute( 'class', 'hej-location-map__current' );
+
+				[ pulse, dot ].forEach( function ( circle ) {
+					circle.setAttribute( 'cx', String( current.x ) );
+					circle.setAttribute( 'cy', String( current.y ) );
+				} );
+
+				pulse.setAttribute( 'class', 'hej-location-map__pulse' );
+				pulse.setAttribute( 'r', '6' );
+				pulse.setAttribute( 'fill', 'none' );
+				pulse.setAttribute( 'stroke', CURRENT_FILL );
+				pulse.setAttribute( 'aria-hidden', 'true' );
+
+				dot.setAttribute( 'class', 'hej-location-map__dot is-current' );
+				dot.setAttribute( 'r', '5' );
+				dot.setAttribute( 'fill', CURRENT_FILL );
+				dot.setAttribute( 'role', 'img' );
+				dot.setAttribute( 'tabindex', '-1' );
+				dot.setAttribute( 'data-hej-dot', '' );
+
+				group.appendChild( pulse );
+				group.appendChild( dot );
+
+				if ( ! places ) {
+					places = doc.createElementNS( SVG_NS, 'g' );
+					places.setAttribute( 'class', 'hej-location-map__places' );
+					svg.appendChild( places );
+				}
+
+				places.appendChild( group );
+			}
+
+			const dot = group.querySelector( '[data-hej-dot]' );
+
+			dot.setAttribute( 'aria-label', text );
+			dropTitle( dot );
+			group.setAttribute( 'data-expires-at', current.expires_at );
+
+			let item = figure.querySelector( '[data-hej-current]' );
+
+			if ( ! item ) {
+				let list = figure.querySelector(
+					'ul.hej-location-visually-hidden'
+				);
+
+				if ( ! list ) {
+					list = doc.createElement( 'ul' );
+					list.className = 'hej-location-visually-hidden';
+					svg.parentNode.insertBefore( list, svg.nextSibling );
+				}
+
+				item = doc.createElement( 'li' );
+				item.setAttribute( 'data-hej-current', '' );
+				list.appendChild( item );
+			}
+
+			item.textContent = text;
+
+			const legend = figure.querySelector( '[data-hej-current-legend]' );
+
+			if ( legend ) {
+				legend.hidden = false;
+			}
+
+			ensureStop();
+			ensureHint();
+			expire();
 		}
 
-		expire();
+		/**
+		 * Asks the server where the current location is now.
+		 */
+		function live() {
+			const key = figure.getAttribute( 'data-map' );
+			const endpoint = figure.getAttribute( 'data-current-endpoint' );
 
-		if ( ! dots().length ) {
-			return;
-		}
-
-		// The script shows its own tooltip; the browser's would double it.
-		dots().forEach( function ( dot ) {
-			const title = dot.querySelector( 'title' );
-
-			if ( title ) {
-				dot.removeChild( title );
+			if ( ! key || ! endpoint || 'function' !== typeof window.fetch ) {
+				return;
 			}
-		} );
+
+			const url =
+				endpoint +
+				( -1 === endpoint.indexOf( '?' ) ? '?' : '&' ) +
+				'map=' +
+				encodeURIComponent( key );
+
+			window
+				.fetch( url, { credentials: 'omit' } )
+				.then( function ( response ) {
+					return response.ok ? response.json() : null;
+				} )
+				.then( function ( data ) {
+					// Another frame (auto maps after a change): the rendered
+					// state stays rather than a dot in the wrong place.
+					if (
+						! data ||
+						data.view_box !== svg.getAttribute( 'viewBox' )
+					) {
+						return;
+					}
+
+					if ( data.current ) {
+						drawCurrent( data.current );
+					} else {
+						removeCurrent();
+					}
+				} )
+				.catch( function () {} );
+		}
 
 		tooltip.className = 'hej-location-map__tooltip';
 		tooltip.hidden = true;
@@ -222,22 +425,10 @@
 		tooltip.setAttribute( 'aria-hidden', 'true' );
 		figure.appendChild( tooltip );
 
-		if ( figure.getAttribute( 'data-hint' ) ) {
-			const hint = doc.createElement( 'span' );
-
-			hint.id = 'hej-location-map-hint-' + ++counter;
-			hint.className = 'hej-location-visually-hidden';
-			hint.textContent = figure.getAttribute( 'data-hint' );
-			figure.appendChild( hint );
-			svg.setAttribute(
-				'aria-describedby',
-				(
-					( svg.getAttribute( 'aria-describedby' ) || '' ) +
-					' ' +
-					hint.id
-				).trim()
-			);
-		}
+		dots().forEach( dropTitle );
+		ensureHint();
+		expire();
+		live();
 
 		figure.addEventListener( 'pointerover', function ( event ) {
 			const dot = event.target.closest( '[data-hej-dot]' );
@@ -349,5 +540,17 @@
 		} );
 	}
 
-	Array.prototype.forEach.call( maps, init );
+	/**
+	 * Sets up every map below a root that is not set up yet.
+	 *
+	 * @param {Element|Document} [root] Where to look; the document if omitted.
+	 */
+	window.hejLocationMapInit = function ( root ) {
+		Array.prototype.forEach.call(
+			( root || document ).querySelectorAll( '[data-hej-location-map]' ),
+			init
+		);
+	};
+
+	window.hejLocationMapInit();
 } )();

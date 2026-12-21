@@ -53,6 +53,18 @@ final class Map_Command {
 	 * [--label=<label>]
 	 * : Title of the map.
 	 *
+	 * [--legend]
+	 * : Show the legend below the map.
+	 *
+	 * [--land=<color>]
+	 * : Land colour (hex, rgb(), hsl(), var(--name)).
+	 *
+	 * [--accent=<color>]
+	 * : Accent colour; the four dot levels are derived from it.
+	 *
+	 * [--current_color=<color>]
+	 * : Colour of the current location.
+	 *
 	 * [--output=<file>]
 	 * : Also write the map into a file: *.svg gets the SVG element alone,
 	 * *.html a page with the plugin stylesheet and script to try it out.
@@ -83,11 +95,15 @@ final class Map_Command {
 		$renderer = new Renderer();
 		$params   = $renderer->args(
 			array(
-				'region'       => $region,
-				'density'      => $assoc_args['density'] ?? 'normal',
-				'post_types'   => $assoc_args['post_types'] ?? '',
-				'show_current' => ! empty( $assoc_args['show_current'] ),
-				'label'        => $assoc_args['label'] ?? '',
+				'region'        => $region,
+				'density'       => $assoc_args['density'] ?? 'normal',
+				'post_types'    => $assoc_args['post_types'] ?? '',
+				'show_current'  => ! empty( $assoc_args['show_current'] ),
+				'label'         => $assoc_args['label'] ?? '',
+				'legend'        => ! empty( $assoc_args['legend'] ),
+				'land'          => $assoc_args['land'] ?? '',
+				'accent'        => $assoc_args['accent'] ?? '',
+				'current_color' => $assoc_args['current_color'] ?? '',
 			)
 		);
 

@@ -47,11 +47,15 @@ function hint( code ) {
 /**
  * Button that turns the device position into a location.
  *
- * @param {Object}                                     props           Props.
- * @param {(location: Object, place?: Object) => void} props.onPick    Receives the new location.
- * @param {(message: string) => void}                  props.onStatus  Receives status messages for screen readers.
- * @param {boolean}                                    props.disabled  Whether another step is running.
- * @param {string}                                     [props.variant] Button variant.
+ * @param {Object}                                     props             Props.
+ * @param {(location: Object, place?: Object) => void} props.onPick      Receives the new location.
+ * @param {(message: string) => void}                  props.onStatus    Receives status messages for screen readers.
+ * @param {boolean}                                    props.disabled    Whether another step is running.
+ * @param {string}                                     [props.variant]   Button variant.
+ * @param {Element}                                    [props.icon]      Icon in front of the text.
+ * @param {string}                                     [props.text]      Button text.
+ * @param {boolean}                                    [props.compact]   Core's compact button height instead of 40 px.
+ * @param {(message: string) => void}                  [props.onMessage] Receives the hint instead of showing it here.
  * @return {Element} Element.
  */
 export default function DeviceLocation( {
@@ -59,9 +63,16 @@ export default function DeviceLocation( {
 	onStatus,
 	disabled,
 	variant = 'secondary',
+	icon,
+	text = __( 'Use my location', 'hej-location' ),
+	compact = false,
+	onMessage,
 } ) {
 	const [ busy, setBusy ] = useState( false );
-	const [ message, setMessage ] = useState( '' );
+	const [ ownMessage, setOwnMessage ] = useState( '' );
+	// A toolbar has no room for the hint: the caller shows it elsewhere.
+	const message = onMessage ? '' : ownMessage;
+	const setMessage = onMessage || setOwnMessage;
 
 	const available =
 		window.isSecureContext &&
@@ -124,13 +135,15 @@ export default function DeviceLocation( {
 		<div className="hej-location-method">
 			<Button
 				variant={ variant }
+				icon={ icon }
 				onClick={ locate }
 				isBusy={ busy }
 				disabled={ disabled || busy }
 				accessibleWhenDisabled
-				__next40pxDefaultSize
+				size={ compact ? 'compact' : undefined }
+				__next40pxDefaultSize={ ! compact }
 			>
-				{ __( 'Use my location', 'hej-location' ) }
+				{ text }
 			</Button>
 			{ message && (
 				<Notice status="info" isDismissible={ false }>

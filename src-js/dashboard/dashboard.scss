@@ -1,34 +1,117 @@
-// Dashboard widget: large touch targets, nothing that needs hover.
+// Dashboard widget: sized like core's widgets ("At a Glance", "Activity"),
+// compact with a mouse, 44 px targets with a finger.
+
+// Core shows the header's "Settings" link only on hover or focus; touch has
+// no hover, so it stays visible there.
+@media (hover: none) {
+
+	.postbox[id="hej_location_current"] .postbox-title-action .edit-box {
+		opacity: 1;
+	}
+}
 
 .hej-location-current-widget {
 
-	.components-button {
-		min-height: 44px;
+	// Action bar: core's divider between a widget's parts, full width.
+	&__bar {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 8px;
+		margin: 0 -12px 12px;
+		padding: 0 12px 12px;
+		border-bottom: 1px solid #f0f0f1;
+
+		.hej-location-method {
+			display: contents; // The button is a flex item of the bar.
+		}
 	}
 
-	// The trash icon button is a full touch target, too.
-	.hej-location-summary__actions .components-button.has-icon {
-		justify-content: center;
-		min-width: 44px;
+	// The trash apart from the two ways in, at the end of the bar.
+	&__remove {
+		display: flex;
+		margin-left: auto;
 	}
 
-	.hej-location-search__input,
-	.components-text-control__input,
-	.components-select-control__input {
-		min-height: 44px;
-		font-size: 16px; // No zoom on iOS when the field gets the focus.
+	// Place info: a subtle box like core's notices.
+	&__info {
+		display: flex;
+		flex-direction: column;
+		gap: 8px;
+		padding: 12px;
+		border-radius: 2px;
+		background: #f6f7f7;
+
+		.components-notice {
+			margin: 0;
+		}
 	}
 
-	.hej-location-search__option {
-		min-height: 44px;
-		justify-content: center;
+	.hej-location-summary {
+		gap: 4px;
+
+		&__place {
+			align-items: center;
+		}
+
+		&__name {
+			padding-top: 0;
+			font-size: 14px;
+			line-height: 20px;
+		}
 	}
 
-	.hej-location-summary__name {
-		font-size: 15px;
+	// Indented under the name: 20 px icon plus gap.
+	.hej-location-chips {
+		padding-left: 24px;
 	}
 
-	&__empty {
+	.hej-location-chip {
+		gap: 2px;
+		height: 22px;
+		padding: 0 6px 0 3px;
+		border-radius: 11px;
+		background: #fff;
+		box-shadow: inset 0 0 0 1px #dcdcde; // Edge on the grey box.
+		font-size: 12px;
+
+		&.is-icon-only {
+			padding: 0 3px;
+		}
+
+		&:hover {
+			background: #f0f0f1;
+		}
+
+		&.is-success {
+			background: #edfaef;
+			box-shadow: inset 0 0 0 1px #b8e6bf;
+			color: #005c12;
+		}
+
+		&.is-warning {
+			background: #fcf0f1;
+			box-shadow: inset 0 0 0 1px #f5c2c7;
+			color: #8a2424;
+		}
+
+		svg {
+			width: 14px;
+			height: 14px;
+		}
+	}
+
+	// Core's muted grey: 5.3:1 on the grey box, #757575 would fall below 4.5:1.
+	.hej-location-help {
+		color: #646970;
+	}
+
+	&__origin {
+		padding-left: 24px; // Under the name, as the chips.
+	}
+
+	&__empty,
+	&__label {
 		margin: 0;
 
 		&:focus {
@@ -41,45 +124,48 @@
 		}
 	}
 
-	&__ways {
-		display: flex;
-		flex-direction: column;
-		gap: 12px;
+	&__label {
+		font-weight: 600;
 	}
 
-	// Side by side when there is room, one below the other on a phone.
-	&__buttons {
-		display: flex;
-		flex-wrap: wrap;
-		gap: 8px;
-
-		> .components-button,
-		> .hej-location-method {
-			flex: 1 1 180px;
-		}
-
-		.components-button {
-			justify-content: center;
-			width: 100%;
-		}
-	}
-
-	&__origin {
-		padding-left: 28px; // Under the name, as the chips.
-	}
-
+	// "Also applies to" right under the box, muted like core's meta lines.
 	&__footer {
 		display: flex;
 		flex-wrap: wrap;
 		justify-content: space-between;
-		gap: 8px;
-	}
-
-	&__settings {
-		margin-left: auto;
+		gap: 4px 8px;
+		margin-top: 8px;
 	}
 
 	&__hint {
 		margin: 0;
+	}
+}
+
+// A finger needs 44 px targets; a mouse keeps core's compact size.
+@media (pointer: coarse) {
+
+	.hej-location-current-widget {
+
+		.components-button {
+			min-height: 44px;
+		}
+
+		.components-button.has-icon:not(.has-text) {
+			justify-content: center;
+			min-width: 44px;
+		}
+
+		.hej-location-search__input,
+		.components-text-control__input,
+		.components-select-control__input {
+			min-height: 44px;
+			font-size: 16px; // No zoom on iOS when the field gets the focus.
+		}
+
+		.hej-location-search__option {
+			min-height: 44px;
+			justify-content: center;
+		}
 	}
 }

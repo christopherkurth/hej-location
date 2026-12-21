@@ -2,7 +2,7 @@
     "source": "Natural Earth, Admin 0 – Countries, 1:50m (https://www.naturalearthdata.com/)",
     "license": "Public domain. Made with Natural Earth.",
     "version": "5.1.1",
-    "built_at": "2026-12-21T19:43:18Z",
+    "built_at": "2026-12-21T20:32:41Z",
     "resolution": 0.1,
     "width": 3600,
     "height": 1800,
@@ -944,7 +944,7 @@
                 -21.71,
                 174.59,
                 -12.48,
-                180
+                181.75
             ]
         },
         {
@@ -2288,7 +2288,7 @@
                 -52.57,
                 165.89,
                 -34.43,
-                178.54
+                183.88
             ]
         },
         {
@@ -2554,7 +2554,7 @@
                 41.2,
                 19.6,
                 81.85,
-                180
+                190.27
             ]
         },
         {

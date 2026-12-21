@@ -37,7 +37,8 @@ final class Region {
 	 *
 	 * Fixed frames instead of the GeoNames continent of each country: there
 	 * Russia belongs to Europe (the frame would reach the Pacific) and
-	 * Turkey to Asia (a hole in Europe).
+	 * Turkey to Asia (a hole in Europe). East may lie beyond 180: Oceania
+	 * reaches 165° W, so Fiji, Tonga and Samoa are on it.
 	 *
 	 * @var array<string, array{0: float, 1: float, 2: float, 3: float}>
 	 */
@@ -47,7 +48,7 @@ final class Region {
 		'AF' => array( -36.0, -26.0, 38.0, 60.0 ),
 		'NA' => array( 5.0, -170.0, 78.0, -50.0 ),
 		'SA' => array( -56.0, -92.0, 13.5, -32.0 ),
-		'OC' => array( -48.0, 110.0, 1.0, 180.0 ),
+		'OC' => array( -48.0, 110.0, 1.0, 195.0 ),
 	);
 
 	/**
@@ -217,7 +218,7 @@ final class Region {
 				continue;
 			}
 			$frame = array_map( 'floatval', array_values( $frame ) );
-			if ( $frame[0] < $frame[2] && $frame[1] < $frame[3] ) {
+			if ( $frame[0] < $frame[2] && $frame[1] < $frame[3] && $frame[3] - $frame[1] <= 360.0 ) {
 				$continents[ $code ] = array( $frame[0], $frame[1], $frame[2], $frame[3] );
 			}
 		}
@@ -308,56 +309,155 @@ final class Region {
 	}
 
 	/**
+	 * Longitude at projected x = 0 for this region.
+	 *
+	 * The world keeps 180° W. Every other region is centred on its own
+	 * middle, so a frame across the date line (Oceania, Fiji, places on
+	 * both sides) stays in one piece.
+	 *
+	 * @param array<int, array{0: float, 1: float}> $places Latitude/longitude of the places, as for frame().
+	 * @return float
+	 */
+	public function west( array $places = array() ): float {
+		$bounds = 'world' === $this->type ? null : $this->bounds( $places );
+
+		return null === $bounds ? -180.0 : ( $bounds[1] + $bounds[3] ) / 2 - 180.0;
+	}
+
+	/**
 	 * Frame in projected units.
 	 *
 	 * @param array<int, array{0: float, 1: float}> $places Latitude/longitude of the places (auto and country:
 	 *                                                      a country frame also takes in its places).
-	 * @return array{0: float, 1: float, 2: float, 3: float} x0, y0, x1, y1.
+	 * @return array{0: float, 1: float, 2: float, 3: float} x0, y0, x1, y1, for the projection with west().
 	 */
 	public function frame( array $places = array() ): array {
-		$world = array( Projection::WORLD_SOUTH, -180.0, Projection::WORLD_NORTH, 180.0 );
+		$world  = array( Projection::WORLD_SOUTH, -180.0, Projection::WORLD_NORTH, 180.0 );
+		$bounds = 'world' === $this->type ? null : $this->bounds( $places );
 
-		switch ( $this->type ) {
-			case 'continent':
-				return $this->fit( $this->project( self::continents()[ $this->continent ] ?? $world ), false );
-
-			case 'country':
-				$bounds = null;
-				foreach ( $places as [ $lat, $lng ] ) {
-					$bounds = self::union( $bounds, array( $lat, $lng, $lat, $lng ) );
-				}
-				foreach ( $this->countries as $iso ) {
-					$index   = Map_Data::index_of( $iso );
-					$country = null === $index ? null : Map_Data::country( $index );
-					if ( null !== $country ) {
-						$bounds = self::union( $bounds, $country['bbox'] );
-					}
-				}
-
-				return null === $bounds ? $this->project( $world ) : $this->fit( $this->project( self::min_span( $bounds, self::MIN_SPAN_COUNTRY ) ), true );
-
-			case 'auto':
-				$bounds = null;
-				foreach ( $places as [ $lat, $lng ] ) {
-					$bounds = self::union( $bounds, array( $lat, $lng, $lat, $lng ) );
-				}
-
-				return null === $bounds ? $this->project( $world ) : $this->fit( $this->project( self::min_span( $bounds, self::MIN_SPAN_AUTO ) ), true );
-
-			default:
-				return $this->project( $world );
+		if ( null === $bounds ) {
+			return $this->project( $world, -180.0 );
 		}
+
+		$west = ( $bounds[1] + $bounds[3] ) / 2 - 180.0;
+
+		return match ( $this->type ) {
+			'continent' => $this->fit( $this->project( $bounds, $west ), false ),
+			'country'   => $this->fit( $this->project( self::min_span( $bounds, self::MIN_SPAN_COUNTRY ), $west ), true ),
+			default     => $this->fit( $this->project( self::min_span( $bounds, self::MIN_SPAN_AUTO ), $west ), true ),
+		};
+	}
+
+	/**
+	 * Bounds in degrees before margin and aspect: south, west, north, east.
+	 *
+	 * Longitudes are joined around the globe: the bounds take the shortest
+	 * arc that covers everything, so east may lie beyond 180.
+	 *
+	 * @param array<int, array{0: float, 1: float}> $places Latitude/longitude of the places.
+	 * @return array{0: float, 1: float, 2: float, 3: float}|null Null when nothing defines them.
+	 */
+	private function bounds( array $places ): ?array {
+		if ( 'continent' === $this->type ) {
+			return self::continents()[ $this->continent ] ?? null;
+		}
+
+		$boxes = array();
+		foreach ( $places as [ $lat, $lng ] ) {
+			$boxes[] = array( $lat, $lng, $lat, $lng );
+		}
+		foreach ( 'country' === $this->type ? $this->countries : array() as $iso ) {
+			$index   = Map_Data::index_of( $iso );
+			$country = null === $index ? null : Map_Data::country( $index );
+			if ( null !== $country ) {
+				$boxes[] = $country['bbox'];
+			}
+		}
+
+		if ( array() === $boxes ) {
+			return null;
+		}
+
+		$arc = self::arc( array_map( static fn( array $box ): array => array( $box[1], $box[3] ), $boxes ) );
+
+		return array( (float) min( array_column( $boxes, 0 ) ), $arc[0], (float) max( array_column( $boxes, 2 ) ), $arc[1] );
+	}
+
+	/**
+	 * Shortest arc of longitude that covers all intervals.
+	 *
+	 * Joins overlapping intervals, then cuts the globe at the widest gap
+	 * between them (also the one across the date line).
+	 *
+	 * @param array<int, array{0: float, 1: float}> $intervals West and east (east >= west, may exceed 180).
+	 * @return array{0: float, 1: float} West in [-180, 180), east up to west + 360.
+	 */
+	public static function arc( array $intervals ): array {
+		$norm = array();
+		foreach ( $intervals as [ $w, $e ] ) {
+			$width = max( 0.0, $e - $w );
+			if ( $width >= 360.0 ) {
+				return array( -180.0, 180.0 );
+			}
+			$w = fmod( $w + 180.0, 360.0 );
+			$w = ( $w < 0 ? $w + 360.0 : $w ) - 180.0;
+
+			$norm[] = array( $w, $w + $width );
+		}
+
+		if ( array() === $norm ) {
+			return array( -180.0, 180.0 );
+		}
+
+		usort( $norm, static fn( array $a, array $b ): int => $a[0] <=> $b[0] );
+
+		$merged = array();
+		foreach ( $norm as $interval ) {
+			$last = count( $merged ) - 1;
+			if ( $last >= 0 && $interval[0] <= $merged[ $last ][1] ) {
+				$merged[ $last ][1] = max( $merged[ $last ][1], $interval[1] );
+			} else {
+				$merged[] = $interval;
+			}
+		}
+
+		// An interval running past 180 may reach the first ones again.
+		$last = count( $merged ) - 1;
+		while ( $last > 0 && $merged[ $last ][1] - 360.0 >= $merged[0][0] ) {
+			$first = array_shift( $merged );
+			--$last;
+
+			$merged[ $last ][1] = max( $merged[ $last ][1], $first[1] + 360.0 );
+		}
+
+		// The gap across the date line first, then the gaps between.
+		$gap   = $merged[0][0] + 360.0 - $merged[ $last ][1];
+		$start = $merged[0][0];
+		for ( $i = 1; $i <= $last; $i++ ) {
+			$between = $merged[ $i ][0] - $merged[ $i - 1 ][1];
+			if ( $between > $gap ) {
+				$gap   = $between;
+				$start = $merged[ $i ][0];
+			}
+		}
+
+		if ( $gap <= 0.0 ) {
+			return array( -180.0, 180.0 );
+		}
+
+		return array( $start, $start + 360.0 - $gap );
 	}
 
 	/**
 	 * Projects south, west, north, east to x0, y0, x1, y1.
 	 *
 	 * @param array{0: float, 1: float, 2: float, 3: float} $bounds Bounds in degrees.
+	 * @param float                                         $west   Longitude at x = 0.
 	 * @return array{0: float, 1: float, 2: float, 3: float}
 	 */
-	private function project( array $bounds ): array {
-		[ $x0, $y0 ] = Projection::forward( $bounds[2], $bounds[1] );
-		[ $x1, $y1 ] = Projection::forward( $bounds[0], $bounds[3] );
+	private function project( array $bounds, float $west ): array {
+		[ $x0, $y0 ] = Projection::forward( $bounds[2], $bounds[1], $west );
+		[ $x1, $y1 ] = Projection::forward( $bounds[0], $bounds[3], $west );
 
 		return array( $x0, $y0, $x1, $y1 );
 	}
@@ -435,21 +535,6 @@ final class Region {
 	}
 
 	/**
-	 * Union of two bounds.
-	 *
-	 * @param array{0: float, 1: float, 2: float, 3: float}|null $a Bounds or null.
-	 * @param array{0: float, 1: float, 2: float, 3: float}      $b Bounds.
-	 * @return array{0: float, 1: float, 2: float, 3: float}
-	 */
-	private static function union( ?array $a, array $b ): array {
-		if ( null === $a ) {
-			return $b;
-		}
-
-		return array( min( $a[0], $b[0] ), min( $a[1], $b[1] ), max( $a[2], $b[2] ), max( $a[3], $b[3] ) );
-	}
-
-	/**
 	 * Widens bounds to a minimum span around their centre.
 	 *
 	 * @param array{0: float, 1: float, 2: float, 3: float} $bounds Bounds.
@@ -464,10 +549,11 @@ final class Region {
 			$s   = max( -Projection::MAX_LATITUDE, $mid - $span / 2 );
 			$n   = min( Projection::MAX_LATITUDE, $mid + $span / 2 );
 		}
+		// Longitudes are not clamped: the projection wraps around the globe.
 		if ( $e - $w < $span ) {
 			$mid = ( $e + $w ) / 2;
-			$w   = max( -180.0, $mid - $span / 2 );
-			$e   = min( 180.0, $mid + $span / 2 );
+			$w   = $mid - $span / 2;
+			$e   = $mid + $span / 2;
 		}
 
 		return array( $s, $w, $n, $e );

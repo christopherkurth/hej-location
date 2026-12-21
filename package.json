@@ -1,6 +1,6 @@
 {
 	"name": "hej-location",
-	"version": "0.5.0",
+	"version": "0.6.0",
 	"private": true,
 	"description": "Editor scripts of the HEJ Location WordPress plugin.",
 	"license": "GPL-2.0-or-later",
@@ -8,8 +8,8 @@
 		"node": ">=26.0.0"
 	},
 	"scripts": {
-		"build": "wp-scripts build editor=./src-js/editor/index.js metabox=./src-js/metabox/index.js dashboard=./src-js/dashboard/index.js",
-		"start": "wp-scripts start editor=./src-js/editor/index.js metabox=./src-js/metabox/index.js dashboard=./src-js/dashboard/index.js",
+		"build": "wp-scripts build editor=./src-js/editor/index.js metabox=./src-js/metabox/index.js dashboard=./src-js/dashboard/index.js blocks=./src-js/blocks/index.js",
+		"start": "wp-scripts start editor=./src-js/editor/index.js metabox=./src-js/metabox/index.js dashboard=./src-js/dashboard/index.js blocks=./src-js/blocks/index.js",
 		"lint:js": "wp-scripts lint-js src-js assets/js/map.js assets/js/current.js",
 		"lint:css": "wp-scripts lint-style \"src-js/**/*.scss\" \"assets/css/*.css\""
 	},

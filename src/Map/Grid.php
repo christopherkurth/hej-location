@@ -93,6 +93,13 @@ final class Grid {
 	private int $rows;
 
 	/**
+	 * Longitude at projected x = 0 (see Projection).
+	 *
+	 * @var float
+	 */
+	private float $west;
+
+	/**
 	 * Land nodes as keys (row * cols + col).
 	 *
 	 * @var array<int, true>
@@ -115,14 +122,16 @@ final class Grid {
 	 * @param int              $cols    Columns.
 	 * @param int              $rows    Rows.
 	 * @param array<int, true> $land    Land nodes.
+	 * @param float            $west    Longitude at x = 0.
 	 */
-	private function __construct( float $x0, float $y0, float $spacing, int $cols, int $rows, array $land ) {
+	private function __construct( float $x0, float $y0, float $spacing, int $cols, int $rows, array $land, float $west = -180.0 ) {
 		$this->x0      = $x0;
 		$this->y0      = $y0;
 		$this->spacing = $spacing;
 		$this->cols    = $cols;
 		$this->rows    = $rows;
 		$this->land    = $land;
+		$this->west    = $west;
 	}
 
 	/**
@@ -153,21 +162,22 @@ final class Grid {
 	 * @param Region                                        $region  Region.
 	 * @param array{0: float, 1: float, 2: float, 3: float} $frame   Projected frame.
 	 * @param string                                        $density Density.
+	 * @param float                                         $west    Longitude at x = 0 of the frame.
 	 * @return Grid
 	 */
-	public static function for_region( Region $region, array $frame, string $density ): Grid {
+	public static function for_region( Region $region, array $frame, string $density, float $west = -180.0 ): Grid {
 		$target = self::target( $density );
-		$key    = 'grid_' . md5( implode( '|', array( $region->key(), implode( ',', array_map( static fn( float $v ): string => sprintf( '%.6f', $v ), $frame ) ), $target, Map_Data::hash() ) ) );
+		$key    = 'grid_' . md5( implode( '|', array( $region->key(), implode( ',', array_map( static fn( float $v ): string => sprintf( '%.6f', $v ), $frame ) ), sprintf( '%.6f', $west ), $target, Map_Data::hash() ) ) );
 		$cached = wp_cache_get( $key, self::CACHE_GROUP );
 
 		if ( is_array( $cached ) && isset( $cached['x0'], $cached['y0'], $cached['spacing'], $cached['cols'], $cached['rows'], $cached['land'] ) && is_array( $cached['land'] ) ) {
-			$grid         = new self( (float) $cached['x0'], (float) $cached['y0'], (float) $cached['spacing'], (int) $cached['cols'], (int) $cached['rows'], array_fill_keys( array_map( 'intval', $cached['land'] ), true ) );
+			$grid         = new self( (float) $cached['x0'], (float) $cached['y0'], (float) $cached['spacing'], (int) $cached['cols'], (int) $cached['rows'], array_fill_keys( array_map( 'intval', $cached['land'] ), true ), $west );
 			$grid->cached = true;
 
 			return $grid;
 		}
 
-		$grid = self::build( $region->allowed(), $frame, $target );
+		$grid = self::build( $region->allowed(), $frame, $target, $west );
 
 		wp_cache_set(
 			$key,
@@ -192,22 +202,23 @@ final class Grid {
 	 * @param int[]|null                                    $allowed Allowed country indices, null for all land.
 	 * @param array{0: float, 1: float, 2: float, 3: float} $frame   Projected frame.
 	 * @param int                                           $target  Target land dots.
+	 * @param float                                         $west    Longitude at x = 0.
 	 * @return Grid
 	 */
-	private static function build( ?array $allowed, array $frame, int $target ): Grid {
+	private static function build( ?array $allowed, array $frame, int $target, float $west ): Grid {
 		$allowed = null === $allowed ? null : array_fill_keys( $allowed, true );
 		$width   = max( 1e-9, $frame[2] - $frame[0] );
 		$height  = max( 1e-9, $frame[3] - $frame[1] );
 
 		// First guess from a coarse sample of the land share, then one
 		// correction with the real count.
-		$share   = max( 0.002, self::land_share( $allowed, $frame ) );
+		$share   = max( 0.002, self::land_share( $allowed, $frame, $west ) );
 		$spacing = self::limit( sqrt( $width * $height * $share / $target ), $width, $height );
-		$grid    = self::lay( $allowed, $frame, $spacing );
+		$grid    = self::lay( $allowed, $frame, $spacing, $west );
 		$count   = count( $grid->land );
 
 		if ( $count > 0 && abs( $count - $target ) > $target * 0.1 ) {
-			$grid = self::lay( $allowed, $frame, self::limit( $spacing * sqrt( $count / $target ), $width, $height ) );
+			$grid = self::lay( $allowed, $frame, self::limit( $spacing * sqrt( $count / $target ), $width, $height ), $west );
 		}
 
 		return $grid;
@@ -231,9 +242,10 @@ final class Grid {
 	 * @param array<int, true>|null                         $allowed Allowed indices.
 	 * @param array{0: float, 1: float, 2: float, 3: float} $frame   Frame.
 	 * @param float                                         $spacing Spacing.
+	 * @param float                                         $west    Longitude at x = 0.
 	 * @return Grid
 	 */
-	private static function lay( ?array $allowed, array $frame, float $spacing ): Grid {
+	private static function lay( ?array $allowed, array $frame, float $spacing, float $west ): Grid {
 		$cols = max( 1, (int) round( ( $frame[2] - $frame[0] ) / $spacing ) );
 		$rows = max( 1, (int) round( ( $frame[3] - $frame[1] ) / $spacing ) );
 		$x0   = ( $frame[0] + $frame[2] ) / 2 - $cols * $spacing / 2;
@@ -243,14 +255,14 @@ final class Grid {
 		for ( $r = 0; $r < $rows; $r++ ) {
 			$y = $y0 + ( $r + 0.5 ) * $spacing;
 			for ( $c = 0; $c < $cols; $c++ ) {
-				[ $lat, $lng ] = Projection::inverse( $x0 + ( $c + 0.5 ) * $spacing, $y );
+				[ $lat, $lng ] = Projection::inverse( $x0 + ( $c + 0.5 ) * $spacing, $y, $west );
 				if ( self::is_land( $allowed, $lat, $lng ) ) {
 					$land[ $r * $cols + $c ] = true;
 				}
 			}
 		}
 
-		return new self( $x0, $y0, $spacing, $cols, $rows, $land );
+		return new self( $x0, $y0, $spacing, $cols, $rows, $land, $west );
 	}
 
 	/**
@@ -258,16 +270,17 @@ final class Grid {
 	 *
 	 * @param array<int, true>|null                         $allowed Allowed indices.
 	 * @param array{0: float, 1: float, 2: float, 3: float} $frame   Frame.
+	 * @param float                                         $west    Longitude at x = 0.
 	 * @return float
 	 */
-	private static function land_share( ?array $allowed, array $frame ): float {
+	private static function land_share( ?array $allowed, array $frame, float $west ): float {
 		$steps = 60;
 		$hits  = 0;
 
 		for ( $i = 0; $i < $steps; $i++ ) {
 			$y = $frame[1] + ( $i + 0.5 ) * ( $frame[3] - $frame[1] ) / $steps;
 			for ( $k = 0; $k < $steps; $k++ ) {
-				[ $lat, $lng ] = Projection::inverse( $frame[0] + ( $k + 0.5 ) * ( $frame[2] - $frame[0] ) / $steps, $y );
+				[ $lat, $lng ] = Projection::inverse( $frame[0] + ( $k + 0.5 ) * ( $frame[2] - $frame[0] ) / $steps, $y, $west );
 				if ( self::is_land( $allowed, $lat, $lng ) ) {
 					++$hits;
 				}
@@ -301,7 +314,7 @@ final class Grid {
 	 * @return array{0: int, 1: int}|null Column and row, null outside the grid.
 	 */
 	public function locate( float $lat, float $lng ): ?array {
-		[ $x, $y ] = Projection::forward( $lat, $lng );
+		[ $x, $y ] = Projection::forward( $lat, $lng, $this->west );
 		$fc        = ( $x - $this->x0 ) / $this->spacing - 0.5;
 		$fr        = ( $y - $this->y0 ) / $this->spacing - 0.5;
 
