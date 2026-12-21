@@ -96,7 +96,7 @@ final class Base_Importer {
 		 *
 		 * @param string $dataset Dataset now loaded.
 		 */
-		do_action( 'hej_location/database_updated', Status::BASE );
+		do_action( 'hej_location_database_updated', Status::BASE );
 
 		return true;
 	}

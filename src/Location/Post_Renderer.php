@@ -232,7 +232,7 @@ final class Post_Renderer {
 		 * @param int    $post_id Post ID.
 		 * @param array  $args    Normalized arguments (icon, format, class).
 		 */
-		$filtered = apply_filters( 'hej_location/post_location_html', $markup, $post_id, $args );
+		$filtered = apply_filters( 'hej_location_post_location_html', $markup, $post_id, $args );
 
 		return is_string( $filtered ) ? $filtered : $markup;
 	}

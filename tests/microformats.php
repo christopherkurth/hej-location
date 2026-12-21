@@ -8,7 +8,7 @@
  * Without IDs it checks post 27063 of Site 2. For every post the h-adr found
  * by php-mf2 inside an h-entry must match Public_Location's package exactly;
  * a post without package must render no microformats. Further cases reduce
- * the package through hej_location/public_location (region, country,
+ * the package through hej_location_public_location (region, country,
  * private) and so check the markup without writing anything.
  *
  * @package HejChris\Location
@@ -126,11 +126,11 @@ foreach ( $hej_location_ids as $hej_location_id ) {
 			return $package;
 		};
 
-		add_filter( 'hej_location/public_location', $hej_location_filter );
+		add_filter( 'hej_location_public_location', $hej_location_filter );
 		Public_Location::flush();
 		$hej_location_package = ( new Public_Location() )->for_post( $hej_location_id );
 		$hej_location_result  = hej_location_test_parse( $hej_location_id );
-		remove_filter( 'hej_location/public_location', $hej_location_filter );
+		remove_filter( 'hej_location_public_location', $hej_location_filter );
 
 		$hej_location_diffs = hej_location_test_diff( $hej_location_result['location'], $hej_location_package );
 

@@ -7,6 +7,65 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.10.0] - 2026-12-22
+
+### Changed
+
+- **Breaking:** every hook of the plugin is renamed from `hej_location/…` to `hej_location_…`
+  (slash → underscore, the rest of the name unchanged). There are no aliases for the old names;
+  code that hooks into HEJ Location must use the new ones. Hooks of other code (`hej_micro/…`,
+  WordPress, Bricks, SEOPress, ActivityPub) keep their names. The integration filter for HEJ
+  Microblog is now `hej_location_attachment_gps`; HEJ Microblog does not use it yet, only the
+  bridge in `Integration\Microblog`. Plugin Check no longer reports the hooks as not prefixed, and
+  PHPCS needs no extra word delimiter for them.
+
+  | Old name (up to 0.9.0) | New name (since 0.10.0) | Type |
+  | --- | --- | --- |
+  | `hej_location/accuracy_thresholds` | `hej_location_accuracy_thresholds` | filter |
+  | `hej_location/active_provider` | `hej_location_active_provider` | filter |
+  | `hej_location/attachment_gps` | `hej_location_attachment_gps` | filter |
+  | `hej_location/available_post_types` | `hej_location_available_post_types` | filter |
+  | `hej_location/caches_flushed` | `hej_location_caches_flushed` | action |
+  | `hej_location/current_capability` | `hej_location_current_capability` | filter |
+  | `hej_location/current_cleared` | `hej_location_current_cleared` | action |
+  | `hej_location/current_photo_window` | `hej_location_current_photo_window` | filter |
+  | `hej_location/current_publish_window` | `hej_location_current_publish_window` | filter |
+  | `hej_location/current_text` | `hej_location_current_text` | filter |
+  | `hej_location/current_updated` | `hej_location_current_updated` | action |
+  | `hej_location/database_updated` | `hej_location_database_updated` | action |
+  | `hej_location/default_settings` | `hej_location_default_settings` | filter |
+  | `hej_location/format_address` | `hej_location_format_address` | filter |
+  | `hej_location/job_time_budget` | `hej_location_job_time_budget` | filter |
+  | `hej_location/jobs` | `hej_location_jobs` | filter |
+  | `hej_location/location_deleted` | `hej_location_location_deleted` | action |
+  | `hej_location/location_saved` | `hej_location_location_saved` | action |
+  | `hej_location/map_border_style` | `hej_location_map_border_style` | filter |
+  | `hej_location/map_continents` | `hej_location_map_continents` | filter |
+  | `hej_location/map_density` | `hej_location_map_density` | filter |
+  | `hej_location/map_level` | `hej_location_map_level` | filter |
+  | `hej_location/map_points` | `hej_location_map_points` | filter |
+  | `hej_location/map_svg` | `hej_location_map_svg` | filter |
+  | `hej_location/name_updated` | `hej_location_name_updated` | action |
+  | `hej_location/place_language` | `hej_location_place_language` | filter |
+  | `hej_location/post_location_html` | `hej_location_post_location_html` | filter |
+  | `hej_location/post_types` | `hej_location_post_types` | filter |
+  | `hej_location/precision_decimals` | `hej_location_precision_decimals` | filter |
+  | `hej_location/providers` | `hej_location_providers` | filter |
+  | `hej_location/public_location` | `hej_location_public_location` | filter |
+  | `hej_location/schema_place` | `hej_location_schema_place` | filter |
+  | `hej_location/uninstalled` | `hej_location_uninstalled` | action |
+  | `hej_location/use_current_changed` | `hej_location_use_current_changed` | action |
+
+- `.wordpress-org/README.md` lists only what is still missing (banner and screenshots); the icons
+  (`icon.svg`, `icon-128x128.png`, `icon-256x256.png`) are in place.
+- README: new section "Releasing to WordPress.org (manual SVN)".
+
+### Removed
+
+- The prepared job `wporg-deploy` in `.github/workflows/release.yml` and its use of the secrets
+  `SVN_USERNAME` / `SVN_PASSWORD`. Releases go to WordPress.org by hand through SVN; the GitHub
+  release is unchanged.
+
 ## [0.9.0] - 2026-12-22
 
 ### Added
@@ -506,7 +565,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - German translation (de_DE).
 - Development tools: PHPCS (WPCS 3), PHPStan level 6, GitHub Actions workflow.
 
-[Unreleased]: https://github.com/christopherkurth/hej-location/compare/0.9.0...HEAD
+[Unreleased]: https://github.com/christopherkurth/hej-location/compare/0.10.0...HEAD
+[0.10.0]: https://github.com/christopherkurth/hej-location/compare/0.9.0...0.10.0
 [0.9.0]: https://github.com/christopherkurth/hej-location/compare/0.8.0...0.9.0
 [0.8.0]: https://github.com/christopherkurth/hej-location/compare/0.7.0...0.8.0
 [0.7.0]: https://github.com/christopherkurth/hej-location/compare/0.6.1...0.7.0

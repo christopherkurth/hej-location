@@ -204,7 +204,7 @@ final class Grid {
 		 * @param int    $target  Land dots (100 to 20,000).
 		 * @param string $density coarse, normal or fine.
 		 */
-		$filtered = apply_filters( 'hej_location/map_density', $target, $density );
+		$filtered = apply_filters( 'hej_location_map_density', $target, $density );
 
 		return is_numeric( $filtered ) ? max( 100, min( 20000, (int) $filtered ) ) : $target;
 	}

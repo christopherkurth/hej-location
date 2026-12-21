@@ -93,7 +93,7 @@ final class Public_Location {
 	 * @return void
 	 */
 	public function register(): void {
-		foreach ( array( 'hej_location/location_saved', 'hej_location/location_deleted', 'hej_location/name_updated', 'save_post', 'clean_post_cache' ) as $hook ) {
+		foreach ( array( 'hej_location_location_saved', 'hej_location_location_deleted', 'hej_location_name_updated', 'save_post', 'clean_post_cache' ) as $hook ) {
 			add_action( $hook, array( self::class, 'forget' ) );
 		}
 	}
@@ -162,7 +162,7 @@ final class Public_Location {
 		 * @param array $package Package (name, place, region, country, country_code, precision, latitude, longitude).
 		 * @param int   $post_id Post ID.
 		 */
-		$filtered = apply_filters( 'hej_location/public_location', $package, $post_id );
+		$filtered = apply_filters( 'hej_location_public_location', $package, $post_id );
 
 		return self::reduce( $package, $filtered );
 	}

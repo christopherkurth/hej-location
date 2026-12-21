@@ -102,14 +102,14 @@ final class Schema_Place {
 		/**
 		 * Filters the Schema.org Place of a post.
 		 *
-		 * Built from hej_location/public_location; return null for none.
+		 * Built from hej_location_public_location; return null for none.
 		 *
 		 * @since 0.7.0
 		 *
 		 * @param array $place   Place with name, address (PostalAddress) and geo (GeoCoordinates) where known.
 		 * @param int   $post_id Post ID.
 		 */
-		$filtered = apply_filters( 'hej_location/schema_place', $place, $post_id );
+		$filtered = apply_filters( 'hej_location_schema_place', $place, $post_id );
 
 		return is_array( $filtered ) && array() !== $filtered ? $filtered : null;
 	}

@@ -60,7 +60,7 @@ enum Precision: string {
 		 * @param int       $decimals  Decimal places (0 to 6).
 		 * @param Precision $precision Precision level.
 		 */
-		$filtered = apply_filters( 'hej_location/precision_decimals', $decimals, $this );
+		$filtered = apply_filters( 'hej_location_precision_decimals', $decimals, $this );
 
 		// More than 6 decimals adds no meaning (6 is about 0.1 m), negative
 		// values would round to tens of degrees.

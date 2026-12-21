@@ -71,8 +71,8 @@ final class Place_Parts {
 	 * @return void
 	 */
 	public function register(): void {
-		add_action( 'hej_location/location_saved', array( $this, 'on_change' ), 20 );
-		add_action( 'hej_location/name_updated', array( $this, 'on_change' ), 20 );
+		add_action( 'hej_location_location_saved', array( $this, 'on_change' ), 20 );
+		add_action( 'hej_location_name_updated', array( $this, 'on_change' ), 20 );
 	}
 
 	/**

@@ -52,7 +52,7 @@ final class Freshness {
 		 *
 		 * @param int $seconds Seconds (default 3600).
 		 */
-		$seconds = apply_filters( 'hej_location/current_publish_window', self::PUBLISH_WINDOW );
+		$seconds = apply_filters( 'hej_location_current_publish_window', self::PUBLISH_WINDOW );
 
 		return is_numeric( $seconds ) && (int) $seconds > 0 ? (int) $seconds : self::PUBLISH_WINDOW;
 	}
@@ -70,7 +70,7 @@ final class Freshness {
 		 *
 		 * @param int $seconds Seconds (default 86400).
 		 */
-		$seconds = apply_filters( 'hej_location/current_photo_window', self::PHOTO_WINDOW );
+		$seconds = apply_filters( 'hej_location_current_photo_window', self::PHOTO_WINDOW );
 
 		return is_numeric( $seconds ) && (int) $seconds > 0 ? (int) $seconds : self::PHOTO_WINDOW;
 	}

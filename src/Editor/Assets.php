@@ -184,7 +184,7 @@ final class Assets {
 		 *
 		 * @param array{exact: int, locality: int, region: int} $thresholds Limits per level.
 		 */
-		$filtered = apply_filters( 'hej_location/accuracy_thresholds', self::ACCURACY_THRESHOLDS );
+		$filtered = apply_filters( 'hej_location_accuracy_thresholds', self::ACCURACY_THRESHOLDS );
 		$result   = self::ACCURACY_THRESHOLDS;
 
 		if ( is_array( $filtered ) ) {

@@ -219,7 +219,7 @@ final class Store {
 		 * @param Current_Location $location State.
 		 * @param int              $site_id  Site whose option holds it (the source).
 		 */
-		do_action( 'hej_location/current_updated', $location, $this->source_site_id() );
+		do_action( 'hej_location_current_updated', $location, $this->source_site_id() );
 	}
 
 	/**
@@ -249,7 +249,7 @@ final class Store {
 		 *
 		 * @param int $site_id Site whose option held it (the source).
 		 */
-		do_action( 'hej_location/current_cleared', $this->source_site_id() );
+		do_action( 'hej_location_current_cleared', $this->source_site_id() );
 	}
 
 	/**
@@ -289,7 +289,7 @@ final class Store {
 		 *
 		 * @param string $capability Capability (default publish_posts).
 		 */
-		$capability = apply_filters( 'hej_location/current_capability', self::CAPABILITY );
+		$capability = apply_filters( 'hej_location_current_capability', self::CAPABILITY );
 
 		return is_string( $capability ) && '' !== $capability ? $capability : self::CAPABILITY;
 	}

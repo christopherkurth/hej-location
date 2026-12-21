@@ -23,7 +23,7 @@ defined( 'ABSPATH' ) || exit;
  * after its period), so a cached page can still show a later state.
  *
  * Text templates use {place} and {time}; PHP and JavaScript fill them the
- * same way, so the filter hej_location/current_text works for both.
+ * same way, so the filter hej_location_current_text works for both.
  */
 final class Renderer {
 
@@ -145,7 +145,7 @@ final class Renderer {
 			 * @param string $state    current or stale.
 			 * @param array  $atts     Attributes (prefix, stale_prefix, show_time).
 			 */
-			$filtered = apply_filters( 'hej_location/current_text', $template, $state, $atts );
+			$filtered = apply_filters( 'hej_location_current_text', $template, $state, $atts );
 
 			$templates[ $state ] = is_string( $filtered ) && str_contains( $filtered, '{place}' ) ? $filtered : $template;
 		}

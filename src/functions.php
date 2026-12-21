@@ -35,7 +35,7 @@ if ( ! function_exists( 'hej_location_schema_place' ) ) {
 	 * For SEO plugins and themes other than SEOPress, which HEJ Location
 	 * serves itself: HEJ Location prints no JSON-LD of its own. Name, address
 	 * (PostalAddress) and geo (GeoCoordinates, at the output precision, none at
-	 * precision country) where known; filtered by hej_location/schema_place.
+	 * precision country) where known; filtered by hej_location_schema_place.
 	 *
 	 * @since 0.7.0
 	 *

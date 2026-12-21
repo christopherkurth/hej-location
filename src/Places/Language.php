@@ -55,7 +55,7 @@ final class Language {
 		 * @param string $lang   Language ('' = GeoNames standard name).
 		 * @param string $locale Locale.
 		 */
-		$filtered = apply_filters( 'hej_location/place_language', $lang, $locale );
+		$filtered = apply_filters( 'hej_location_place_language', $lang, $locale );
 
 		return self::sanitize( $filtered ) ?? $lang;
 	}

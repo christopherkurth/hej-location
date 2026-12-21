@@ -59,7 +59,7 @@ on WordPress.org. Works per site; may be network-activated on multisite.
 - Country borders (`borders`, default on, also for old blocks/widgets/Bricks elements; one switch, no
   more UI): `Map\Borders` picks the border dots (eight neighbours; the country with more dots in the
   frame gives way; every country keeps a dot; sea is no border). Style by dot spacing
-  (`Grid::GAP_MAX_KM`, filter `hej_location/map_border_style`): gap leaves them out (`locate()` then
+  (`Grid::GAP_MAX_KM`, filter `hej_location_map_border_style`): gap leaves them out (`locate()` then
   uses only remaining nodes, own country first), shade keeps every dot and draws them `is-border`
   (places as without borders). Countries without a node claim one (never a country's last, never at
   sea). Borders off must stay byte for byte the old map. `tests/borders.php` checks it.
@@ -86,7 +86,7 @@ on WordPress.org. Works per site; may be network-activated on multisite.
   the site (REST field `hej_location` in `wp/v2`, microformats `p-location h-adr` in `Post_Renderer`,
   Schema.org Place via `Schema\Schema_Place` → SEOPress / `hej_location_schema_place()`, ActivityPub
   `location`). Only public, published, no password (`post_password`, not the visitor cookie), enabled
-  type; coordinates only `geo_*`, none at precision country. Filter `hej_location/public_location` may
+  type; coordinates only `geo_*`, none at precision country. Filter `hej_location_public_location` may
   only reduce (enforced). No own JSON-LD. ActivityPub: foreign `geo_*` (no marker) on enabled types kept
   only with `geo_public` 1, published, no password, not 0/0; data never changed.
 - Statistics: `Stats\Statistics` is one aggregation query per site (published posts of enabled types,
@@ -114,7 +114,7 @@ on WordPress.org. Works per site; may be network-activated on multisite.
 - PHP 8.3+, WordPress 6.7+. `declare(strict_types=1);` in every PHP file.
 - Namespace `HejChris\Location\`, PSR-4 from `src/` via `src/Autoloader.php`
   (no Composer autoloader at runtime, no runtime dependencies).
-- Prefix `hej_location_` for options and meta, hooks `hej_location/…`,
+- Prefix `hej_location_` for options, meta and hooks (`hej_location_…`, no slash since 0.10.0),
   constants `HEJ_LOCATION_*`. Exception: `geo_*`.
 - Slug and text domain `hej-location`. Display name "HEJ Location".
 - Class names in WordPress style (`Settings_Page`), file name = class name;
@@ -155,8 +155,9 @@ PHP: Homebrew CLI PHP works for Composer. WP-CLI needs MAMP's PHP:
   (on Site 2 only `--dry-run`; the user runs real cleanups)
 - `composer release` (npm ci, build, `bin/build-release.sh` → `dist/`), `bin/build-release.sh --dir-only`,
   `bin/check-version.sh <version>`; Plugin Check on the release files:
-  `wp plugin check "$PWD/dist/hej-location" --slug=hej-location` (0 errors; warnings justified in the
-  release notes of 0.8.0: prefix detection, `load_plugin_textdomain` for bundled de_DE, table names in SQL)
+  `wp plugin check "$PWD/dist/hej-location" --slug=hej-location` (0 errors; since 0.10.0 the
+  remaining warnings are `load_plugin_textdomain` for bundled de_DE, `set_time_limit` in `Job_Runner`
+  and table names in SQL)
 
 After every change to PHP files run `composer lint` and `composer analyse`
 and fix everything before reporting a task as done.
@@ -170,14 +171,17 @@ Any other action that checks out the repository itself needs the same workaround
 
 ## Release rules
 
-- `.distignore` is the one rule for what ships (`bin/build-release.sh` locally and in CI, the WordPress.org
-  deploy). New dev-only files go there.
+- `.distignore` is the one rule for what ships (`bin/build-release.sh` locally and in CI, and so
+  what goes to SVN `trunk/`). New dev-only files go there.
 - Versions: plugin header, `HEJ_LOCATION_VERSION`, `readme.txt` Stable tag, `package.json` and both fields
   of `package-lock.json`; `bin/check-version.sh` must pass, and `CHANGELOG.md` needs the section (it is the
   release text). `readme.txt` gets a shortened changelog entry and an upgrade notice.
 - Tags are annotated (`git tag -a <ver> -m "…"`), pushed by the user. `release.yml` makes a GitHub release
-  (pre-release below 1.0.0). The WordPress.org deploy runs only from 1.0.0 with the secrets
-  `SVN_USERNAME`/`SVN_PASSWORD`.
+  (pre-release below 1.0.0) and nothing else: no workflow deploys to WordPress.org.
+- WordPress.org is released by hand through SVN (README "Releasing to WordPress.org (manual SVN)"):
+  `bin/check-version.sh` green first, `dist/hej-location/` → `trunk/` (`rsync --delete`), `.wordpress-org/*`
+  (without its README) → `assets/`, `svn add`/`rm`, `svn cp trunk tags/<ver>`, check Stable tag, `svn ci`.
+  The user runs SVN. `.wordpress-org/` is the source of `assets/` and stays out of the ZIP.
 - Before a release: Plugin Check on `dist/hej-location` without errors.
 
 ## Coding rules
