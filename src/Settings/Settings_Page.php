@@ -9,6 +9,8 @@ declare(strict_types=1);
 
 namespace HejChris\Location\Settings;
 
+use HejChris\Location\Admin\Database_Section;
+use HejChris\Location\Database\Temp_Dir;
 use HejChris\Location\Location\Precision;
 
 defined( 'ABSPATH' ) || exit;
@@ -58,12 +60,21 @@ final class Settings_Page {
 	private Settings $settings;
 
 	/**
+	 * Place database section.
+	 *
+	 * @var Database_Section
+	 */
+	private Database_Section $database;
+
+	/**
 	 * Creates the page.
 	 *
-	 * @param Settings $settings Settings.
+	 * @param Settings              $settings Settings.
+	 * @param Database_Section|null $database Place database section; a new instance if omitted.
 	 */
-	public function __construct( Settings $settings ) {
+	public function __construct( Settings $settings, ?Database_Section $database = null ) {
 		$this->settings = $settings;
+		$this->database = $database ?? new Database_Section();
 	}
 
 	/**
@@ -74,7 +85,22 @@ final class Settings_Page {
 	public function register(): void {
 		add_action( 'admin_menu', array( $this, 'add_page' ) );
 		add_action( 'admin_init', array( $this, 'register_settings' ) );
+		add_action( 'admin_enqueue_scripts', array( $this, 'enqueue' ) );
 		add_filter( 'plugin_action_links_' . plugin_basename( HEJ_LOCATION_FILE ), array( $this, 'action_links' ) );
+	}
+
+	/**
+	 * Enqueues the scripts of the page.
+	 *
+	 * Not typed: other code may call the hook with anything.
+	 *
+	 * @param mixed $hook_suffix Hook suffix of the current admin page.
+	 * @return void
+	 */
+	public function enqueue( $hook_suffix ): void {
+		if ( is_string( $hook_suffix ) ) {
+			$this->database->enqueue( $hook_suffix );
+		}
 	}
 
 	/**
@@ -164,6 +190,8 @@ final class Settings_Page {
 		add_settings_section( 'hej_location_output', __( 'Output', 'hej-location' ), '__return_false', self::SLUG );
 		add_settings_field( 'hej_location_name_format', __( 'Place name format', 'hej-location' ), array( $this, 'render_name_format' ), self::SLUG, 'hej_location_output' );
 		add_settings_field( 'hej_location_schema', __( 'Schema.org', 'hej-location' ), array( $this, 'render_schema' ), self::SLUG, 'hej_location_output' );
+
+		add_settings_section( 'hej_location_database', __( 'Place database', 'hej-location' ), array( $this->database, 'render' ), self::SLUG );
 
 		add_settings_section( 'hej_location_uninstall', __( 'Uninstall', 'hej-location' ), '__return_false', self::SLUG );
 		add_settings_field( 'hej_location_delete_data', __( 'Location data', 'hej-location' ), array( $this, 'render_delete_data' ), self::SLUG, 'hej_location_uninstall' );
@@ -361,7 +389,21 @@ final class Settings_Page {
 				'success' => __( 'Available. Locations can be read from photos.', 'hej-location' ),
 				'notice'  => __( 'Not available. Locations cannot be read from photos.', 'hej-location' ),
 			),
+			array(
+				'ok'      => class_exists( 'ZipArchive' ),
+				'label'   => __( 'ZipArchive', 'hej-location' ),
+				'success' => __( 'Available. The place database is unpacked with ZipArchive.', 'hej-location' ),
+				'notice'  => __( 'Not available. The place database is unpacked with PclZip, which is slower.', 'hej-location' ),
+			),
+			array(
+				'ok'      => Temp_Dir::is_writable(),
+				'label'   => __( 'Uploads folder', 'hej-location' ),
+				'success' => __( 'Writable. The place database can be downloaded.', 'hej-location' ),
+				'notice'  => __( 'Not writable. The full place database cannot be downloaded; use WP-CLI with --file instead.', 'hej-location' ),
+			),
 		);
+
+		$max_execution_time = (int) ini_get( 'max_execution_time' );
 		?>
 		<ul>
 			<?php foreach ( $checks as $check ) : ?>
@@ -373,6 +415,23 @@ final class Settings_Page {
 					<?php echo esc_html( $check['ok'] ? $check['success'] : $check['notice'] ); ?>
 				</li>
 			<?php endforeach; ?>
+			<li>
+				<span class="dashicons dashicons-info" aria-hidden="true"></span>
+				<strong><?php esc_html_e( 'max_execution_time', 'hej-location' ); ?>:</strong>
+				<?php
+				echo esc_html(
+					0 === $max_execution_time
+						? __( 'unlimited', 'hej-location' )
+						: sprintf(
+							/* translators: %d: seconds */
+							_n( '%d second', '%d seconds', $max_execution_time, 'hej-location' ),
+							$max_execution_time
+						)
+				);
+				?>
+				–
+				<?php esc_html_e( 'Information only: the import works in steps of about 10 seconds.', 'hej-location' ); ?>
+			</li>
 		</ul>
 		<?php
 	}

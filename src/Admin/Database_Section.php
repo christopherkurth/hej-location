@@ -1,0 +1,273 @@
+<?php
+/**
+ * Settings page section: place database.
+ *
+ * @package HejChris\Location
+ */
+
+declare(strict_types=1);
+
+namespace HejChris\Location\Admin;
+
+use HejChris\Location\Database\Import_Job;
+use HejChris\Location\Database\Overview;
+use HejChris\Location\Database\Status;
+use HejChris\Location\Database\Upgrader;
+
+defined( 'ABSPATH' ) || exit;
+
+/**
+ * Shows the state of the place database and runs import and
+ * recalculation through the REST endpoints (assets/js/database.js).
+ *
+ * Nothing here is a setting: the controls have no name attribute, so the
+ * settings form never submits them.
+ */
+final class Database_Section {
+
+	/**
+	 * Script handle.
+	 *
+	 * @var string
+	 */
+	public const string SCRIPT = 'hej-location-database';
+
+	/**
+	 * Anchor of the section on the settings page.
+	 *
+	 * @var string
+	 */
+	public const string ANCHOR = 'hej-location-database';
+
+	/**
+	 * Enqueues the script on the settings page.
+	 *
+	 * @param string $hook_suffix Hook suffix of the page.
+	 * @return void
+	 */
+	public function enqueue( string $hook_suffix ): void {
+		if ( 'settings_page_hej-location' !== $hook_suffix ) {
+			return;
+		}
+
+		wp_enqueue_script(
+			self::SCRIPT,
+			HEJ_LOCATION_URL . 'assets/js/database.js',
+			array( 'wp-api-fetch', 'wp-i18n' ),
+			HEJ_LOCATION_VERSION,
+			array( 'in_footer' => true )
+		);
+		wp_set_script_translations( self::SCRIPT, 'hej-location', HEJ_LOCATION_PATH . 'languages' );
+		wp_add_inline_script( self::SCRIPT, 'window.hejLocationDatabase = ' . wp_json_encode( Overview::get() ) . ';', 'before' );
+	}
+
+	/**
+	 * Renders the section.
+	 *
+	 * @return void
+	 */
+	public function render(): void {
+		Upgrader::maybe_upgrade();
+
+		$overview = Overview::get();
+		$is_full  = Status::BASE !== $overview['dataset'];
+		$set      = Import_Job::DATASETS['cities500'];
+		$small    = Import_Job::DATASETS['cities1000'];
+		?>
+		<div id="<?php echo esc_attr( self::ANCHOR ); ?>" class="hej-location-database">
+			<p><?php esc_html_e( 'Place names are looked up in a local place database. Searching and finding places never sends a request to another server.', 'hej-location' ); ?></p>
+
+			<table class="form-table" role="presentation">
+				<tr>
+					<th scope="row"><?php esc_html_e( 'Dataset', 'hej-location' ); ?></th>
+					<td data-hej-field="dataset"><?php echo esc_html( self::dataset_label( (string) $overview['dataset'] ) ); ?></td>
+				</tr>
+				<tr>
+					<th scope="row"><?php esc_html_e( 'GeoNames data date', 'hej-location' ); ?></th>
+					<td data-hej-field="data_date"><?php echo esc_html( self::date( (string) $overview['data_date'] ) ); ?></td>
+				</tr>
+				<tr>
+					<th scope="row"><?php esc_html_e( 'Places', 'hej-location' ); ?></th>
+					<td data-hej-field="places"><?php echo esc_html( number_format_i18n( (int) $overview['places'] ) ); ?></td>
+				</tr>
+				<tr>
+					<th scope="row"><?php esc_html_e( 'Size in the database', 'hej-location' ); ?></th>
+					<td data-hej-field="size"><?php echo esc_html( self::size( $overview['size_mb'] ) ); ?></td>
+				</tr>
+				<tr>
+					<th scope="row"><?php esc_html_e( 'Last update', 'hej-location' ); ?></th>
+					<td data-hej-field="imported"><?php echo esc_html( self::imported( $overview ) ); ?></td>
+				</tr>
+			</table>
+
+			<?php if ( $overview['new_names'] ) : ?>
+				<div class="notice notice-info inline"><p><?php esc_html_e( 'New place names available – update the place database.', 'hej-location' ); ?></p></div>
+			<?php endif; ?>
+
+			<div class="notice notice-info inline" data-hej-show="names_suggested" <?php echo $overview['names_suggested'] ? '' : 'hidden'; ?>>
+				<p>
+					<?php esc_html_e( 'The place database was updated. Recalculate the automatic place names of this site to use the new data. Names you typed yourself stay unchanged.', 'hej-location' ); ?>
+				</p>
+			</div>
+
+			<div class="hej-location-consent" data-hej-show="consent">
+				<h3><?php echo esc_html( $is_full ? __( 'Update the full place database', 'hej-location' ) : __( 'Load the full place database', 'hej-location' ) ); ?></h3>
+				<p>
+					<?php
+					echo esc_html(
+						sprintf(
+							/* translators: 1: approximate number of places, 2: approximate download size in MB, 3: approximate space in the database in MB */
+							__( 'Only countries, regions and capitals are included with the plugin. The full version adds about %1$s places with 500 or more inhabitants (GeoNames "cities500"). It is a download of about %2$s MB from download.geonames.org and needs about %3$s MB in the database.', 'hej-location' ),
+							number_format_i18n( $set['approx_places'] ),
+							number_format_i18n( $set['approx_mb'] ),
+							number_format_i18n( $set['approx_db_mb'] )
+						)
+					);
+					?>
+				</p>
+				<p data-hej-show="fallback" hidden>
+					<?php
+					echo esc_html(
+						sprintf(
+							/* translators: 1: approximate number of places, 2: approximate download size in MB, 3: approximate space in the database in MB */
+							__( 'The smaller version (GeoNames "cities1000", places with 1,000 or more inhabitants) has about %1$s places, a download of about %2$s MB, and needs about %3$s MB in the database.', 'hej-location' ),
+							number_format_i18n( $small['approx_places'] ),
+							number_format_i18n( $small['approx_mb'] ),
+							number_format_i18n( $small['approx_db_mb'] )
+						)
+					);
+					?>
+				</p>
+				<p>
+					<?php esc_html_e( 'Only this one request goes to GeoNames, without any data about you or your site besides the usual connection data (IP address). The data is licensed under CC BY 4.0. After the import, everything works locally.', 'hej-location' ); ?>
+				</p>
+				<?php if ( is_multisite() ) : ?>
+					<p><strong><?php esc_html_e( 'The place database is shared: the data applies to all sites of this network.', 'hej-location' ); ?></strong></p>
+				<?php endif; ?>
+				<p>
+					<label for="hej-location-db-consent">
+						<input type="checkbox" id="hej-location-db-consent">
+						<?php esc_html_e( 'I agree that the place data is downloaded from GeoNames.', 'hej-location' ); ?>
+					</label>
+				</p>
+				<p>
+					<button type="button" class="button button-primary" data-hej-action="start" data-hej-dataset="cities500" disabled>
+						<?php echo esc_html( $is_full ? __( 'Update', 'hej-location' ) : __( 'Load full place database', 'hej-location' ) ); ?>
+					</button>
+					<button type="button" class="button" data-hej-action="start" data-hej-dataset="cities1000" data-hej-show="fallback" hidden disabled>
+						<?php esc_html_e( 'Load the smaller version (cities1000)', 'hej-location' ); ?>
+					</button>
+				</p>
+			</div>
+
+			<div class="hej-location-progress" data-hej-show="progress" hidden>
+				<progress max="100" value="0" aria-labelledby="hej-location-db-message"></progress>
+				<p id="hej-location-db-message" aria-live="polite"></p>
+				<p>
+					<button type="button" class="button" data-hej-action="resume" hidden><?php esc_html_e( 'Resume', 'hej-location' ); ?></button>
+					<button type="button" class="button" data-hej-action="cancel" hidden><?php esc_html_e( 'Cancel', 'hej-location' ); ?></button>
+				</p>
+			</div>
+
+			<p>
+				<button type="button" class="button" data-hej-action="names"><?php esc_html_e( 'Recalculate place names', 'hej-location' ); ?></button>
+				<button type="button" class="button-link button-link-delete" data-hej-action="reset" data-hej-show="reset" <?php echo $is_full ? '' : 'hidden'; ?>><?php esc_html_e( 'Reset to base data', 'hej-location' ); ?></button>
+			</p>
+
+			<p class="description">
+				<?php
+				printf(
+					/* translators: %s: link to geonames.org */
+					esc_html__( 'Place data: %s, CC BY 4.0', 'hej-location' ),
+					'<a href="https://www.geonames.org/" target="_blank" rel="noopener noreferrer">GeoNames (geonames.org)</a>'
+				);
+				?>
+			</p>
+			<noscript><p><?php esc_html_e( 'Loading the place database needs JavaScript. You can also use WP-CLI: wp hej-location db import', 'hej-location' ); ?></p></noscript>
+		</div>
+		<?php
+	}
+
+	/**
+	 * Translated name of a dataset.
+	 *
+	 * @param string $dataset Dataset.
+	 * @return string
+	 */
+	public static function dataset_label( string $dataset ): string {
+		return match ( $dataset ) {
+			'cities500'  => __( 'Full version (places with 500+ inhabitants)', 'hej-location' ),
+			'cities1000' => __( 'Full version (places with 1,000+ inhabitants)', 'hej-location' ),
+			default      => __( 'Base data (countries, regions, capitals)', 'hej-location' ),
+		};
+	}
+
+	/**
+	 * Table size, e.g. "94.3 MB (places 58.2 MB, names 36.1 MB)".
+	 *
+	 * @param mixed $size Schema::size() result.
+	 * @return string
+	 */
+	private static function size( mixed $size ): string {
+		if ( ! is_array( $size ) ) {
+			return '–';
+		}
+
+		return sprintf(
+			/* translators: 1: total size, 2: size of the places table, 3: size of the names table, all in MB */
+			__( '%1$s MB (places %2$s MB, names %3$s MB)', 'hej-location' ),
+			number_format_i18n( (float) ( $size['total'] ?? 0 ), 1 ),
+			number_format_i18n( (float) ( $size['places'] ?? 0 ), 1 ),
+			number_format_i18n( (float) ( $size['names'] ?? 0 ), 1 )
+		);
+	}
+
+	/**
+	 * Date in the site format.
+	 *
+	 * @param string $date Y-m-d.
+	 * @return string
+	 */
+	private static function date( string $date ): string {
+		$time = '' === $date ? false : strtotime( $date . ' 12:00:00 UTC' );
+
+		return false === $time ? '–' : (string) wp_date( (string) get_option( 'date_format' ), $time );
+	}
+
+	/**
+	 * "Date by user on site".
+	 *
+	 * @param array<string, mixed> $overview Overview.
+	 * @return string
+	 */
+	private static function imported( array $overview ): string {
+		$time = (int) $overview['imported_at'];
+
+		if ( $time <= 0 ) {
+			return '–';
+		}
+
+		$by   = is_array( $overview['imported_by'] ) ? $overview['imported_by'] : array();
+		$user = get_userdata( (int) ( $by['user_id'] ?? 0 ) );
+		$when = (string) wp_date( get_option( 'date_format' ) . ' ' . get_option( 'time_format' ), $time );
+
+		// Imports from WP-CLI without --user and the automatic base import
+		// have no user.
+		$who = false === $user ? __( 'automatically or via WP-CLI', 'hej-location' ) : $user->display_name;
+
+		if ( ! is_multisite() ) {
+			/* translators: 1: date and time, 2: user name */
+			return sprintf( __( '%1$s by %2$s', 'hej-location' ), $when, $who );
+		}
+
+		$site = get_blog_details( (int) ( $by['site_id'] ?? 0 ) );
+
+		return sprintf(
+			/* translators: 1: date and time, 2: user name, 3: site name */
+			__( '%1$s by %2$s on %3$s', 'hej-location' ),
+			$when,
+			$who,
+			false === $site ? '–' : $site->blogname
+		);
+	}
+}

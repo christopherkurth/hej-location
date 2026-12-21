@@ -6,6 +6,7 @@
 	<file>.</file>
 	<exclude-pattern>/vendor/*</exclude-pattern>
 	<exclude-pattern>/node_modules/*</exclude-pattern>
+	<exclude-pattern>/tests/phpstan/*</exclude-pattern>
 
 	<!-- How to run -->
 	<arg name="extensions" value="php"/>
@@ -46,6 +47,27 @@
 		<properties>
 			<property name="additionalWordDelimiters" value="/"/>
 		</properties>
+	</rule>
+
+	<!-- bin/ holds CLI build scripts that run without WordPress: plain PHP
+	     file functions, direct output and ini_set are correct there. -->
+	<rule ref="WordPress.WP.AlternativeFunctions">
+		<exclude-pattern>/bin/*</exclude-pattern>
+	</rule>
+	<rule ref="WordPress.Security.EscapeOutput">
+		<exclude-pattern>/bin/*</exclude-pattern>
+	</rule>
+	<rule ref="WordPress.PHP.IniSet">
+		<exclude-pattern>/bin/*</exclude-pattern>
+	</rule>
+	<rule ref="WordPress.DateTime.RestrictedFunctions">
+		<exclude-pattern>/bin/*</exclude-pattern>
+	</rule>
+	<rule ref="WordPress.WP.AlternativeFunctions.json_encode_json_encode">
+		<exclude-pattern>/bin/*</exclude-pattern>
+	</rule>
+	<rule ref="WordPress.Files.FileName">
+		<exclude-pattern>/bin/*</exclude-pattern>
 	</rule>
 
 	<!-- PSR-4: class files in src/ are named like their class (Settings_Page.php) -->

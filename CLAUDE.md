@@ -50,8 +50,10 @@ PHP: Homebrew CLI PHP works for Composer. WP-CLI needs MAMP's PHP:
 
 - `composer lint` / `composer lint:fix` — PHPCS (WPCS 3 + PHPCompatibility)
 - `composer analyse` — PHPStan level 6
-- `wp i18n make-pot . languages/hej-location.pot --exclude=vendor`,
-  then update `languages/hej-location-de_DE.po` and run `wp i18n make-mo languages`
+- `wp i18n make-pot . languages/hej-location.pot --exclude=vendor,bin,tests,.cache`,
+  then `wp i18n update-po languages/hej-location.pot languages/`, translate, and run
+  `wp i18n make-mo languages` and `wp i18n make-json languages` (for `assets/js/`)
+- `composer build-data` — rebuilds `data/` from GeoNames (dev only, cache in `.cache/geonames/`)
 
 After every change to PHP files run `composer lint` and `composer analyse`
 and fix everything before reporting a task as done.

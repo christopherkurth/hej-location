@@ -1,16 +1,14 @@
-# Copyright (C) 2026 Christopher Kurth
-# This file is distributed under the GPL-2.0-or-later.
 msgid ""
 msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Content-Type: text/plain; charset=UTF-8\n"
-"Language-Team: German\n"
 "Language: de_DE\n"
-"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+"Language-Team: German\n"
 "Last-Translator: Christopher Kurth\n"
 "MIME-Version: 1.0\n"
-"PO-Revision-Date: 2026-12-21 14:33+0000\n"
+"PO-Revision-Date: 2026-12-21T16:26:45+00:00\n"
 "POT-Creation-Date: 2026-12-21T14:33:44+00:00\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
 "Project-Id-Version: HEJ Location 0.1.0\n"
 "Report-Msgid-Bugs-To: https://github.com/christopherkurth/hej-location/issues\n"
 "X-Domain: hej-location\n"
@@ -18,7 +16,7 @@ msgstr ""
 
 #. Plugin Name of the plugin
 #: hej-location.php:3
-#: src/Settings/Settings_Page.php:87
+#: src/Settings/Settings_Page.php:113
 msgid "HEJ Location"
 msgstr "HEJ Location"
 
@@ -41,6 +39,271 @@ msgstr "Christopher Kurth"
 #: hej-location.php:10
 msgid "https://christopherkurth.com"
 msgstr "https://christopherkurth.com"
+
+#: src/Admin/Database_Notice.php:70
+msgid "HEJ Location only knows countries, regions and capitals so far. Load the full place database to find towns and villages too."
+msgstr "HEJ Location kennt bisher nur Länder, Regionen und Hauptstädte. Lade die vollständige Ortsdatenbank, um auch Städte und Dörfer zu finden."
+
+#: src/Admin/Database_Notice.php:73
+msgid "Go to the place database"
+msgstr "Zur Ortsdatenbank"
+
+#: src/Admin/Database_Notice.php:74
+msgid "Do not show again"
+msgstr "Nicht mehr anzeigen"
+
+#: src/Admin/Database_Section.php:78
+msgid "Place names are looked up in a local place database. Searching and finding places never sends a request to another server."
+msgstr "Ortsnamen werden in einer lokalen Ortsdatenbank nachgeschlagen. Beim Suchen und Finden von Orten geht nie eine Anfrage an einen anderen Server."
+
+#: src/Admin/Database_Section.php:82
+msgid "Dataset"
+msgstr "Datensatz"
+
+#: src/Admin/Database_Section.php:86
+msgid "GeoNames data date"
+msgstr "GeoNames-Datenstand"
+
+#: src/Admin/Database_Section.php:90
+msgid "Places"
+msgstr "Orte"
+
+#: src/Admin/Database_Section.php:94
+msgid "Size in the database"
+msgstr "Speicherbedarf in der Datenbank"
+
+#: src/Admin/Database_Section.php:98
+msgid "Last update"
+msgstr "Letzte Aktualisierung"
+
+#: src/Admin/Database_Section.php:104
+#: src/Cli/Db_Command.php:78
+msgid "New place names available – update the place database."
+msgstr "Neue Ortsnamen verfügbar – Ortsdatenbank aktualisieren."
+
+#: src/Admin/Database_Section.php:109
+msgid "The place database was updated. Recalculate the automatic place names of this site to use the new data. Names you typed yourself stay unchanged."
+msgstr "Die Ortsdatenbank wurde aktualisiert. Berechne die automatischen Ortsnamen dieser Site neu, um die neuen Daten zu nutzen. Namen, die du selbst eingegeben hast, bleiben unverändert."
+
+#: src/Admin/Database_Section.php:114
+msgid "Update the full place database"
+msgstr "Vollständige Ortsdatenbank aktualisieren"
+
+#: src/Admin/Database_Section.php:114
+msgid "Load the full place database"
+msgstr "Vollständige Ortsdatenbank laden"
+
+#. translators: 1: approximate number of places, 2: approximate download size in MB, 3: approximate space in the database in MB
+#: src/Admin/Database_Section.php:120
+#, php-format
+msgid "Only countries, regions and capitals are included with the plugin. The full version adds about %1$s places with 500 or more inhabitants (GeoNames \"cities500\"). It is a download of about %2$s MB from download.geonames.org and needs about %3$s MB in the database."
+msgstr "Im Plugin enthalten sind nur Länder, Regionen und Hauptstädte. Die Vollversion ergänzt rund %1$s Orte mit mindestens 500 Einwohnern (GeoNames „cities500“). Dafür werden etwa %2$s MB von download.geonames.org geladen; in der Datenbank belegt sie etwa %3$s MB."
+
+#. translators: 1: approximate number of places, 2: approximate download size in MB, 3: approximate space in the database in MB
+#: src/Admin/Database_Section.php:133
+#, php-format
+msgid "The smaller version (GeoNames \"cities1000\", places with 1,000 or more inhabitants) has about %1$s places, a download of about %2$s MB, and needs about %3$s MB in the database."
+msgstr "Die kleinere Version (GeoNames „cities1000“, Orte mit mindestens 1.000 Einwohnern) umfasst rund %1$s Orte, lädt etwa %2$s MB und belegt etwa %3$s MB in der Datenbank."
+
+#: src/Admin/Database_Section.php:142
+msgid "Only this one request goes to GeoNames, without any data about you or your site besides the usual connection data (IP address). The data is licensed under CC BY 4.0. After the import, everything works locally."
+msgstr "Dabei geht nur diese eine Anfrage an GeoNames, ohne Daten über dich oder deine Site außer den üblichen Verbindungsdaten (IP-Adresse). Die Daten stehen unter der Lizenz CC BY 4.0. Nach dem Import funktioniert alles lokal."
+
+#: src/Admin/Database_Section.php:145
+msgid "The place database is shared: the data applies to all sites of this network."
+msgstr "Die Ortsdatenbank ist gemeinsam: Die Daten gelten für alle Sites dieses Netzwerks."
+
+#: src/Admin/Database_Section.php:150
+msgid "I agree that the place data is downloaded from GeoNames."
+msgstr "Ich bin einverstanden, dass die Ortsdaten von GeoNames geladen werden."
+
+#: src/Admin/Database_Section.php:155
+msgid "Update"
+msgstr "Aktualisieren"
+
+#: src/Admin/Database_Section.php:155
+msgid "Load full place database"
+msgstr "Vollständige Ortsdatenbank laden"
+
+#: src/Admin/Database_Section.php:158
+msgid "Load the smaller version (cities1000)"
+msgstr "Kleinere Version laden (cities1000)"
+
+#: src/Admin/Database_Section.php:167
+msgid "Resume"
+msgstr "Fortsetzen"
+
+#: src/Admin/Database_Section.php:168
+msgid "Cancel"
+msgstr "Abbrechen"
+
+#: src/Admin/Database_Section.php:173
+msgid "Recalculate place names"
+msgstr "Ortsnamen neu berechnen"
+
+#: src/Admin/Database_Section.php:174
+msgid "Reset to base data"
+msgstr "Auf Basisdaten zurücksetzen"
+
+#. translators: %s: link to geonames.org
+#: src/Admin/Database_Section.php:181
+#, php-format
+msgid "Place data: %s, CC BY 4.0"
+msgstr "Ortsdaten: %s, CC BY 4.0"
+
+#: src/Admin/Database_Section.php:186
+msgid "Loading the place database needs JavaScript. You can also use WP-CLI: wp hej-location db import"
+msgstr "Zum Laden der Ortsdatenbank wird JavaScript benötigt. Du kannst auch WP-CLI nutzen: wp hej-location db import"
+
+#: src/Admin/Database_Section.php:199
+msgid "Full version (places with 500+ inhabitants)"
+msgstr "Vollversion (Orte ab 500 Einwohnern)"
+
+#: src/Admin/Database_Section.php:200
+msgid "Full version (places with 1,000+ inhabitants)"
+msgstr "Vollversion (Orte ab 1.000 Einwohnern)"
+
+#: src/Admin/Database_Section.php:201
+msgid "Base data (countries, regions, capitals)"
+msgstr "Basisdaten (Länder, Regionen, Hauptstädte)"
+
+#. translators: 1: total size, 2: size of the places table, 3: size of the names table, all in MB
+#: src/Admin/Database_Section.php:218
+#, php-format
+msgid "%1$s MB (places %2$s MB, names %3$s MB)"
+msgstr "%1$s MB (Orte %2$s MB, Namen %3$s MB)"
+
+#: src/Admin/Database_Section.php:256
+msgid "automatically or via WP-CLI"
+msgstr "automatisch oder per WP-CLI"
+
+#. translators: 1: date and time, 2: user name
+#: src/Admin/Database_Section.php:260
+#, php-format
+msgid "%1$s by %2$s"
+msgstr "%1$s von %2$s"
+
+#. translators: 1: date and time, 2: user name, 3: site name
+#: src/Admin/Database_Section.php:267
+#, php-format
+msgid "%1$s by %2$s on %3$s"
+msgstr "%1$s von %2$s auf %3$s"
+
+#: src/Database/Import_Job.php:110
+msgid "Unknown dataset."
+msgstr "Unbekannter Datensatz."
+
+#: src/Database/Import_Job.php:117
+msgid "The file must be a readable ZIP or TXT file."
+msgstr "Die Datei muss eine lesbare ZIP- oder TXT-Datei sein."
+
+#: src/Database/Import_Job.php:154
+msgid "Unknown import phase."
+msgstr "Unbekannter Importschritt."
+
+#: src/Database/Import_Job.php:188
+msgid "Downloading the place data …"
+msgstr "Ortsdaten werden geladen …"
+
+#: src/Database/Import_Job.php:209
+msgid "The local file cannot be copied."
+msgstr "Die lokale Datei kann nicht kopiert werden."
+
+#: src/Database/Import_Job.php:218
+#: src/Database/Import_Job.php:340
+msgid "Importing places …"
+msgstr "Orte werden importiert …"
+
+#: src/Database/Import_Job.php:224
+#: src/Database/Import_Job.php:271
+msgid "Unpacking …"
+msgstr "Wird entpackt …"
+
+#. translators: %s: error message
+#: src/Database/Import_Job.php:247
+#, php-format
+msgid "The download from GeoNames failed: %s"
+msgstr "Der Download von GeoNames ist fehlgeschlagen: %s"
+
+#: src/Database/Import_Job.php:258
+msgid "The downloaded file has an unexpected size."
+msgstr "Die geladene Datei hat eine unerwartete Größe."
+
+#: src/Database/Import_Job.php:265
+msgid "The download cannot be moved to the temporary folder."
+msgstr "Der Download kann nicht in den temporären Ordner verschoben werden."
+
+#: src/Database/Import_Job.php:293
+msgid "The ZIP file cannot be opened."
+msgstr "Die ZIP-Datei kann nicht geöffnet werden."
+
+#: src/Database/Import_Job.php:300
+#: src/Database/Import_Job.php:321
+msgid "The ZIP file does not contain the expected place data."
+msgstr "Die ZIP-Datei enthält nicht die erwarteten Ortsdaten."
+
+#: src/Database/Import_Job.php:331
+msgid "The place data cannot be unpacked."
+msgstr "Die Ortsdaten können nicht entpackt werden."
+
+#: src/Database/Import_Job.php:360
+msgid "The unpacked place data cannot be read."
+msgstr "Die entpackten Ortsdaten können nicht gelesen werden."
+
+#: src/Database/Import_Job.php:408
+#: src/Database/Import_Job.php:471
+msgid "Adding German and English place names …"
+msgstr "Deutsche und englische Ortsnamen werden ergänzt …"
+
+#. translators: %s: number of places
+#: src/Database/Import_Job.php:417
+#, php-format
+msgid "Importing places … %s so far"
+msgstr "Orte werden importiert … bisher %s"
+
+#: src/Database/Import_Job.php:437
+msgid "The bundled name list is missing."
+msgstr "Die mitgelieferte Namensliste fehlt."
+
+#: src/Database/Import_Job.php:477
+msgid "Activating the new place database …"
+msgstr "Die neue Ortsdatenbank wird aktiviert …"
+
+#: src/Database/Import_Job.php:492
+msgid "The import is incomplete. The previous place database stays active."
+msgstr "Der Import ist unvollständig. Die bisherige Ortsdatenbank bleibt aktiv."
+
+#: src/Database/Import_Job.php:496
+msgid "The new place database cannot be activated. The previous one stays active."
+msgstr "Die neue Ortsdatenbank kann nicht aktiviert werden. Die bisherige bleibt aktiv."
+
+#. translators: %s: number of places
+#: src/Database/Import_Job.php:515
+#, php-format
+msgid "Done. The place database now contains %s places."
+msgstr "Fertig. Die Ortsdatenbank enthält jetzt %s Orte."
+
+#: src/Database/Temp_Dir.php:64
+msgid "The temporary folder in the uploads folder cannot be created."
+msgstr "Der temporäre Ordner im Upload-Ordner kann nicht angelegt werden."
+
+#: src/Jobs/Job_Runner.php:140
+msgid "This task is already running."
+msgstr "Diese Aufgabe läuft bereits."
+
+#: src/Jobs/Job_Runner.php:151
+#: assets/js/database.js:169
+#: assets/js/database.js:245
+msgid "Starting …"
+msgstr "Wird gestartet …"
+
+#: src/Jobs/Job_Runner.php:179
+msgid "This task is not running."
+msgstr "Diese Aufgabe läuft nicht."
+
+#: src/Jobs/Job_Runner.php:185
+msgid "Another step of this task is still running. Please wait a moment."
+msgstr "Ein anderer Schritt dieser Aufgabe läuft noch. Bitte warte einen Moment."
 
 #: src/Location/Precision.php:77
 msgid "Exact"
@@ -74,148 +337,269 @@ msgstr "ca. 10 km"
 msgid "about 100 km"
 msgstr "ca. 100 km"
 
-#: src/Settings/Settings_Page.php:88
+#. translators: 1: number of updated names, 2: number of posts checked
+#: src/Names/Recalculate_Job.php:144
+#, php-format
+msgid "Done. %1$s of %2$s place names were recalculated."
+msgstr "Fertig. %1$s von %2$s Ortsnamen wurden neu berechnet."
+
+#. translators: 1: posts checked, 2: total posts
+#: src/Names/Recalculate_Job.php:157
+#, php-format
+msgid "Recalculating place names … %1$s of %2$s posts"
+msgstr "Ortsnamen werden neu berechnet … %1$s von %2$s Beiträgen"
+
+#: src/Places/GeoNames_Provider.php:71
+msgid "GeoNames (local place database)"
+msgstr "GeoNames (lokale Ortsdatenbank)"
+
+#: src/Rest/Database_Controller.php:181
+msgid "An import is running. Cancel it first."
+msgstr "Ein Import läuft. Brich ihn zuerst ab."
+
+#: src/Rest/Database_Controller.php:185
+msgid "The base data could not be loaded. The previous place database stays active."
+msgstr "Die Basisdaten konnten nicht geladen werden. Die bisherige Ortsdatenbank bleibt aktiv."
+
+#: src/Rest/Database_Controller.php:229
+msgid "Unknown task."
+msgstr "Unbekannte Aufgabe."
+
+#: src/Rest/Places_Controller.php:47
+msgid "Language of the place names; empty for the GeoNames standard names. Default: language of the site."
+msgstr "Sprache der Ortsnamen; leer für die GeoNames-Standardnamen. Standard: Sprache der Site."
+
+#: src/Rest/Places_Controller.php:61
+msgid "Beginning of the place name."
+msgstr "Anfang des Ortsnamens."
+
+#: src/Settings/Settings_Page.php:114
 msgid "Location"
 msgstr "Location"
 
-#: src/Settings/Settings_Page.php:112
+#: src/Settings/Settings_Page.php:138
 msgid "Settings"
 msgstr "Einstellungen"
 
-#: src/Settings/Settings_Page.php:135
+#: src/Settings/Settings_Page.php:161
 msgid "Post types"
 msgstr "Inhaltstypen"
 
-#: src/Settings/Settings_Page.php:136
-#: src/Settings/Settings_Page.php:218
+#: src/Settings/Settings_Page.php:162
+#: src/Settings/Settings_Page.php:246
 msgid "Enabled post types"
 msgstr "Aktivierte Inhaltstypen"
 
-#: src/Settings/Settings_Page.php:138
+#: src/Settings/Settings_Page.php:164
 msgid "Precision"
 msgstr "Genauigkeit"
 
-#: src/Settings/Settings_Page.php:141
+#: src/Settings/Settings_Page.php:167
 msgid "Storage precision"
 msgstr "Speichergenauigkeit"
 
-#: src/Settings/Settings_Page.php:148
+#: src/Settings/Settings_Page.php:174
 msgid "How precise coordinates are saved. Anything finer is discarded on save."
 msgstr "Wie genau Koordinaten gespeichert werden. Alles Feinere wird beim Speichern verworfen."
 
-#: src/Settings/Settings_Page.php:153
+#: src/Settings/Settings_Page.php:179
 msgid "Default output precision"
 msgstr "Standard-Ausgabegenauigkeit"
 
-#: src/Settings/Settings_Page.php:160
+#: src/Settings/Settings_Page.php:186
 msgid "How precise a location is shown, unless a post sets its own. It is never finer than the storage precision."
 msgstr "Wie genau ein Ort angezeigt wird, wenn ein Beitrag keine eigene Genauigkeit festlegt. Sie ist nie feiner als die Speichergenauigkeit."
 
-#: src/Settings/Settings_Page.php:164
+#: src/Settings/Settings_Page.php:190
 msgid "Output"
 msgstr "Ausgabe"
 
-#: src/Settings/Settings_Page.php:165
-#: src/Settings/Settings_Page.php:294
+#: src/Settings/Settings_Page.php:191
+#: src/Settings/Settings_Page.php:322
 msgid "Place name format"
 msgstr "Format des Ortsnamens"
 
-#: src/Settings/Settings_Page.php:166
-#: src/Settings/Settings_Page.php:314
+#: src/Settings/Settings_Page.php:192
+#: src/Settings/Settings_Page.php:342
 msgid "Schema.org"
 msgstr "Schema.org"
 
-#: src/Settings/Settings_Page.php:168
+#: src/Settings/Settings_Page.php:194
+msgid "Place database"
+msgstr "Ortsdatenbank"
+
+#: src/Settings/Settings_Page.php:196
 msgid "Uninstall"
 msgstr "Deinstallation"
 
-#: src/Settings/Settings_Page.php:169
-#: src/Settings/Settings_Page.php:332
+#: src/Settings/Settings_Page.php:197
+#: src/Settings/Settings_Page.php:360
 msgid "Location data"
 msgstr "Ortsdaten"
 
-#: src/Settings/Settings_Page.php:171
+#: src/Settings/Settings_Page.php:199
 msgid "System status"
 msgstr "Systemstatus"
 
-#: src/Settings/Settings_Page.php:205
+#: src/Settings/Settings_Page.php:233
 msgid "Choose the post types that can have a location."
 msgstr "Wähle die Inhaltstypen, die einen Ort haben können."
 
-#: src/Settings/Settings_Page.php:234
+#: src/Settings/Settings_Page.php:262
 msgid "(recommended)"
 msgstr "(empfohlen)"
 
-#: src/Settings/Settings_Page.php:248
+#: src/Settings/Settings_Page.php:276
 msgid "Coarser levels protect your privacy: they show where you were, but not exactly where."
 msgstr "Gröbere Stufen schützen deine Privatsphäre: Sie zeigen, wo du warst, aber nicht genau wo."
 
 #. translators: 1: precision level, e.g. "Locality", 2: approximate accuracy, e.g. "about 1 km"
-#: src/Settings/Settings_Page.php:268
+#: src/Settings/Settings_Page.php:296
 #, php-format
 msgid "%1$s (%2$s)"
 msgstr "%1$s (%2$s)"
 
-#: src/Settings/Settings_Page.php:289
+#: src/Settings/Settings_Page.php:317
 msgid "Locality, Country"
 msgstr "Ort, Land"
 
-#: src/Settings/Settings_Page.php:290
+#: src/Settings/Settings_Page.php:318
 msgid "Locality, Region, Country"
 msgstr "Ort, Region, Land"
 
-#: src/Settings/Settings_Page.php:301
+#: src/Settings/Settings_Page.php:329
 msgid "How automatic place names are built."
 msgstr "So werden automatische Ortsnamen gebildet."
 
-#: src/Settings/Settings_Page.php:317
+#: src/Settings/Settings_Page.php:345
 msgid "Add Schema.org data for public locations"
 msgstr "Schema.org-Daten für öffentliche Orte ausgeben"
 
-#: src/Settings/Settings_Page.php:319
+#: src/Settings/Settings_Page.php:347
 msgid "Helps search engines understand where a post was written. Private locations are never included."
 msgstr "Hilft Suchmaschinen zu verstehen, wo ein Beitrag entstanden ist. Private Orte werden nie ausgegeben."
 
-#: src/Settings/Settings_Page.php:335
+#: src/Settings/Settings_Page.php:363
 msgid "Also remove all location data when the plugin is deleted"
 msgstr "Beim Löschen auch alle Ortsdaten entfernen"
 
-#: src/Settings/Settings_Page.php:338
+#: src/Settings/Settings_Page.php:366
 msgid "Warning:"
 msgstr "Achtung:"
 
-#: src/Settings/Settings_Page.php:339
+#: src/Settings/Settings_Page.php:367
 msgid "The locations of all posts on this site are deleted permanently and cannot be restored. Location fields of other plugins stay untouched. Without this option, only the settings are removed."
 msgstr "Die Orte aller Beiträge dieser Website werden endgültig gelöscht und lassen sich nicht wiederherstellen. Ortsfelder anderer Plugins bleiben unberührt. Ohne diese Option werden nur die Einstellungen entfernt."
 
-#: src/Settings/Settings_Page.php:354
+#: src/Settings/Settings_Page.php:382
 msgid "HTTPS"
 msgstr "HTTPS"
 
-#: src/Settings/Settings_Page.php:355
+#: src/Settings/Settings_Page.php:383
 msgid "This site uses HTTPS."
 msgstr "Diese Website nutzt HTTPS."
 
-#: src/Settings/Settings_Page.php:356
+#: src/Settings/Settings_Page.php:384
 msgid "This site does not use HTTPS. Browsers only share the device location over HTTPS."
 msgstr "Diese Website nutzt kein HTTPS. Browser geben den Standort des Geräts nur über HTTPS weiter."
 
-#: src/Settings/Settings_Page.php:360
+#: src/Settings/Settings_Page.php:388
 msgid "PHP extension exif"
 msgstr "PHP-Erweiterung exif"
 
-#: src/Settings/Settings_Page.php:361
+#: src/Settings/Settings_Page.php:389
 msgid "Available. Locations can be read from photos."
 msgstr "Verfügbar. Orte können aus Fotos gelesen werden."
 
-#: src/Settings/Settings_Page.php:362
+#: src/Settings/Settings_Page.php:390
 msgid "Not available. Locations cannot be read from photos."
 msgstr "Nicht verfügbar. Orte können nicht aus Fotos gelesen werden."
 
-#: src/Settings/Settings_Page.php:372
+#: src/Settings/Settings_Page.php:394
+msgid "ZipArchive"
+msgstr "ZipArchive"
+
+#: src/Settings/Settings_Page.php:395
+msgid "Available. The place database is unpacked with ZipArchive."
+msgstr "Verfügbar. Die Ortsdatenbank wird mit ZipArchive entpackt."
+
+#: src/Settings/Settings_Page.php:396
+msgid "Not available. The place database is unpacked with PclZip, which is slower."
+msgstr "Nicht verfügbar. Die Ortsdatenbank wird mit PclZip entpackt, das ist langsamer."
+
+#: src/Settings/Settings_Page.php:400
+msgid "Uploads folder"
+msgstr "Upload-Ordner"
+
+#: src/Settings/Settings_Page.php:401
+msgid "Writable. The place database can be downloaded."
+msgstr "Beschreibbar. Die Ortsdatenbank kann geladen werden."
+
+#: src/Settings/Settings_Page.php:402
+msgid "Not writable. The full place database cannot be downloaded; use WP-CLI with --file instead."
+msgstr "Nicht beschreibbar. Die vollständige Ortsdatenbank kann nicht geladen werden; nutze stattdessen WP-CLI mit --file."
+
+#: src/Settings/Settings_Page.php:414
 msgid "OK"
 msgstr "OK"
 
-#: src/Settings/Settings_Page.php:372
+#: src/Settings/Settings_Page.php:414
 msgid "Notice"
 msgstr "Hinweis"
+
+#: src/Settings/Settings_Page.php:420
+msgid "max_execution_time"
+msgstr "max_execution_time"
+
+#: src/Settings/Settings_Page.php:424
+msgid "unlimited"
+msgstr "unbegrenzt"
+
+#. translators: %d: seconds
+#: src/Settings/Settings_Page.php:427
+#, php-format
+msgid "%d second"
+msgid_plural "%d seconds"
+msgstr[0] "%d Sekunde"
+msgstr[1] "%d Sekunden"
+
+#: src/Settings/Settings_Page.php:433
+msgid "Information only: the import works in steps of about 10 seconds."
+msgstr "Nur zur Info: Der Import arbeitet in Schritten von etwa 10 Sekunden."
+
+#. translators: %s: error message
+#: assets/js/database.js:81
+#, js-format
+msgid "Error: %s"
+msgstr "Fehler: %s"
+
+#: assets/js/database.js:97
+msgid "The request failed."
+msgstr "Die Anfrage ist fehlgeschlagen."
+
+#: assets/js/database.js:150
+#: assets/js/database.js:291
+msgid "Cancelled. Nothing was changed."
+msgstr "Abgebrochen. Es wurde nichts geändert."
+
+#: assets/js/database.js:194
+msgid "The page is reloaded …"
+msgstr "Die Seite wird neu geladen …"
+
+#: assets/js/database.js:216
+msgid "Cancelling after the current step …"
+msgstr "Wird nach dem aktuellen Schritt abgebrochen …"
+
+#: assets/js/database.js:221
+msgid "Reset the place database to the base data? Towns and villages can no longer be found until you load the full version again. On a network, this applies to all sites."
+msgstr "Ortsdatenbank auf die Basisdaten zurücksetzen? Städte und Dörfer sind dann nicht mehr auffindbar, bis du die Vollversion wieder lädst. In einem Netzwerk gilt das für alle Sites."
+
+#: assets/js/database.js:227
+msgid "Loading the base data …"
+msgstr "Basisdaten werden geladen …"
+
+#. translators: %s: last status message
+#: assets/js/database.js:277
+#, js-format
+msgid "The import was interrupted (%s). You can resume or cancel it."
+msgstr "Der Import wurde unterbrochen (%s). Du kannst ihn fortsetzen oder abbrechen."

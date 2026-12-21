@@ -9,7 +9,15 @@ declare(strict_types=1);
 
 namespace HejChris\Location;
 
+use HejChris\Location\Admin\Database_Notice;
+use HejChris\Location\Admin\Database_Section;
+use HejChris\Location\Cli\Db_Command;
+use HejChris\Location\Cli\Names_Command;
+use HejChris\Location\Cli\Places_Command;
+use HejChris\Location\Database\Upgrader;
 use HejChris\Location\Meta\Meta_Registry;
+use HejChris\Location\Rest\Database_Controller;
+use HejChris\Location\Rest\Places_Controller;
 use HejChris\Location\Settings\Settings;
 use HejChris\Location\Settings\Settings_Page;
 
@@ -43,9 +51,19 @@ final class Plugin {
 		add_action( 'init', array( $this, 'update_version' ) );
 
 		( new Meta_Registry( $settings ) )->register();
+		( new Upgrader() )->register();
+		( new Database_Controller() )->register();
+		( new Places_Controller() )->register();
 
 		if ( is_admin() ) {
-			( new Settings_Page( $settings ) )->register();
+			( new Settings_Page( $settings, new Database_Section() ) )->register();
+			( new Database_Notice() )->register();
+		}
+
+		if ( defined( 'WP_CLI' ) && WP_CLI ) {
+			\WP_CLI::add_command( 'hej-location db', Db_Command::class );
+			\WP_CLI::add_command( 'hej-location places', Places_Command::class );
+			\WP_CLI::add_command( 'hej-location names', Names_Command::class );
 		}
 	}
 

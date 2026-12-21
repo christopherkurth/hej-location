@@ -8,15 +8,15 @@ msgstr ""
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "MIME-Version: 1.0\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"POT-Creation-Date: 2026-12-21T14:33:44+00:00\n"
-"Project-Id-Version: HEJ Location 0.1.0\n"
-"Report-Msgid-Bugs-To: https://github.com/christopherkurth/hej-location/issues\n"
+"POT-Creation-Date: 2026-12-21T16:26:45+00:00\n"
+"Project-Id-Version: HEJ Location 0.2.0\n"
+"Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/hej-location\n"
 "X-Domain: hej-location\n"
 "X-Generator: WP-CLI 3.0.1\n"
 
 #. Plugin Name of the plugin
 #: hej-location.php:3
-#: src/Settings/Settings_Page.php:87
+#: src/Settings/Settings_Page.php:113
 msgid "HEJ Location"
 msgstr ""
 
@@ -38,6 +38,271 @@ msgstr ""
 #. Author URI of the plugin
 #: hej-location.php:10
 msgid "https://christopherkurth.com"
+msgstr ""
+
+#: src/Admin/Database_Notice.php:70
+msgid "HEJ Location only knows countries, regions and capitals so far. Load the full place database to find towns and villages too."
+msgstr ""
+
+#: src/Admin/Database_Notice.php:73
+msgid "Go to the place database"
+msgstr ""
+
+#: src/Admin/Database_Notice.php:74
+msgid "Do not show again"
+msgstr ""
+
+#: src/Admin/Database_Section.php:78
+msgid "Place names are looked up in a local place database. Searching and finding places never sends a request to another server."
+msgstr ""
+
+#: src/Admin/Database_Section.php:82
+msgid "Dataset"
+msgstr ""
+
+#: src/Admin/Database_Section.php:86
+msgid "GeoNames data date"
+msgstr ""
+
+#: src/Admin/Database_Section.php:90
+msgid "Places"
+msgstr ""
+
+#: src/Admin/Database_Section.php:94
+msgid "Size in the database"
+msgstr ""
+
+#: src/Admin/Database_Section.php:98
+msgid "Last update"
+msgstr ""
+
+#: src/Admin/Database_Section.php:104
+#: src/Cli/Db_Command.php:78
+msgid "New place names available – update the place database."
+msgstr ""
+
+#: src/Admin/Database_Section.php:109
+msgid "The place database was updated. Recalculate the automatic place names of this site to use the new data. Names you typed yourself stay unchanged."
+msgstr ""
+
+#: src/Admin/Database_Section.php:114
+msgid "Update the full place database"
+msgstr ""
+
+#: src/Admin/Database_Section.php:114
+msgid "Load the full place database"
+msgstr ""
+
+#. translators: 1: approximate number of places, 2: approximate download size in MB, 3: approximate space in the database in MB
+#: src/Admin/Database_Section.php:120
+#, php-format
+msgid "Only countries, regions and capitals are included with the plugin. The full version adds about %1$s places with 500 or more inhabitants (GeoNames \"cities500\"). It is a download of about %2$s MB from download.geonames.org and needs about %3$s MB in the database."
+msgstr ""
+
+#. translators: 1: approximate number of places, 2: approximate download size in MB, 3: approximate space in the database in MB
+#: src/Admin/Database_Section.php:133
+#, php-format
+msgid "The smaller version (GeoNames \"cities1000\", places with 1,000 or more inhabitants) has about %1$s places, a download of about %2$s MB, and needs about %3$s MB in the database."
+msgstr ""
+
+#: src/Admin/Database_Section.php:142
+msgid "Only this one request goes to GeoNames, without any data about you or your site besides the usual connection data (IP address). The data is licensed under CC BY 4.0. After the import, everything works locally."
+msgstr ""
+
+#: src/Admin/Database_Section.php:145
+msgid "The place database is shared: the data applies to all sites of this network."
+msgstr ""
+
+#: src/Admin/Database_Section.php:150
+msgid "I agree that the place data is downloaded from GeoNames."
+msgstr ""
+
+#: src/Admin/Database_Section.php:155
+msgid "Update"
+msgstr ""
+
+#: src/Admin/Database_Section.php:155
+msgid "Load full place database"
+msgstr ""
+
+#: src/Admin/Database_Section.php:158
+msgid "Load the smaller version (cities1000)"
+msgstr ""
+
+#: src/Admin/Database_Section.php:167
+msgid "Resume"
+msgstr ""
+
+#: src/Admin/Database_Section.php:168
+msgid "Cancel"
+msgstr ""
+
+#: src/Admin/Database_Section.php:173
+msgid "Recalculate place names"
+msgstr ""
+
+#: src/Admin/Database_Section.php:174
+msgid "Reset to base data"
+msgstr ""
+
+#. translators: %s: link to geonames.org
+#: src/Admin/Database_Section.php:181
+#, php-format
+msgid "Place data: %s, CC BY 4.0"
+msgstr ""
+
+#: src/Admin/Database_Section.php:186
+msgid "Loading the place database needs JavaScript. You can also use WP-CLI: wp hej-location db import"
+msgstr ""
+
+#: src/Admin/Database_Section.php:199
+msgid "Full version (places with 500+ inhabitants)"
+msgstr ""
+
+#: src/Admin/Database_Section.php:200
+msgid "Full version (places with 1,000+ inhabitants)"
+msgstr ""
+
+#: src/Admin/Database_Section.php:201
+msgid "Base data (countries, regions, capitals)"
+msgstr ""
+
+#. translators: 1: total size, 2: size of the places table, 3: size of the names table, all in MB
+#: src/Admin/Database_Section.php:218
+#, php-format
+msgid "%1$s MB (places %2$s MB, names %3$s MB)"
+msgstr ""
+
+#: src/Admin/Database_Section.php:256
+msgid "automatically or via WP-CLI"
+msgstr ""
+
+#. translators: 1: date and time, 2: user name
+#: src/Admin/Database_Section.php:260
+#, php-format
+msgid "%1$s by %2$s"
+msgstr ""
+
+#. translators: 1: date and time, 2: user name, 3: site name
+#: src/Admin/Database_Section.php:267
+#, php-format
+msgid "%1$s by %2$s on %3$s"
+msgstr ""
+
+#: src/Database/Import_Job.php:110
+msgid "Unknown dataset."
+msgstr ""
+
+#: src/Database/Import_Job.php:117
+msgid "The file must be a readable ZIP or TXT file."
+msgstr ""
+
+#: src/Database/Import_Job.php:154
+msgid "Unknown import phase."
+msgstr ""
+
+#: src/Database/Import_Job.php:188
+msgid "Downloading the place data …"
+msgstr ""
+
+#: src/Database/Import_Job.php:209
+msgid "The local file cannot be copied."
+msgstr ""
+
+#: src/Database/Import_Job.php:218
+#: src/Database/Import_Job.php:340
+msgid "Importing places …"
+msgstr ""
+
+#: src/Database/Import_Job.php:224
+#: src/Database/Import_Job.php:271
+msgid "Unpacking …"
+msgstr ""
+
+#. translators: %s: error message
+#: src/Database/Import_Job.php:247
+#, php-format
+msgid "The download from GeoNames failed: %s"
+msgstr ""
+
+#: src/Database/Import_Job.php:258
+msgid "The downloaded file has an unexpected size."
+msgstr ""
+
+#: src/Database/Import_Job.php:265
+msgid "The download cannot be moved to the temporary folder."
+msgstr ""
+
+#: src/Database/Import_Job.php:293
+msgid "The ZIP file cannot be opened."
+msgstr ""
+
+#: src/Database/Import_Job.php:300
+#: src/Database/Import_Job.php:321
+msgid "The ZIP file does not contain the expected place data."
+msgstr ""
+
+#: src/Database/Import_Job.php:331
+msgid "The place data cannot be unpacked."
+msgstr ""
+
+#: src/Database/Import_Job.php:360
+msgid "The unpacked place data cannot be read."
+msgstr ""
+
+#: src/Database/Import_Job.php:408
+#: src/Database/Import_Job.php:471
+msgid "Adding German and English place names …"
+msgstr ""
+
+#. translators: %s: number of places
+#: src/Database/Import_Job.php:417
+#, php-format
+msgid "Importing places … %s so far"
+msgstr ""
+
+#: src/Database/Import_Job.php:437
+msgid "The bundled name list is missing."
+msgstr ""
+
+#: src/Database/Import_Job.php:477
+msgid "Activating the new place database …"
+msgstr ""
+
+#: src/Database/Import_Job.php:492
+msgid "The import is incomplete. The previous place database stays active."
+msgstr ""
+
+#: src/Database/Import_Job.php:496
+msgid "The new place database cannot be activated. The previous one stays active."
+msgstr ""
+
+#. translators: %s: number of places
+#: src/Database/Import_Job.php:515
+#, php-format
+msgid "Done. The place database now contains %s places."
+msgstr ""
+
+#: src/Database/Temp_Dir.php:64
+msgid "The temporary folder in the uploads folder cannot be created."
+msgstr ""
+
+#: src/Jobs/Job_Runner.php:140
+msgid "This task is already running."
+msgstr ""
+
+#: src/Jobs/Job_Runner.php:151
+#: assets/js/database.js:169
+#: assets/js/database.js:245
+msgid "Starting …"
+msgstr ""
+
+#: src/Jobs/Job_Runner.php:179
+msgid "This task is not running."
+msgstr ""
+
+#: src/Jobs/Job_Runner.php:185
+msgid "Another step of this task is still running. Please wait a moment."
 msgstr ""
 
 #: src/Location/Precision.php:77
@@ -72,148 +337,269 @@ msgstr ""
 msgid "about 100 km"
 msgstr ""
 
-#: src/Settings/Settings_Page.php:88
+#. translators: 1: number of updated names, 2: number of posts checked
+#: src/Names/Recalculate_Job.php:144
+#, php-format
+msgid "Done. %1$s of %2$s place names were recalculated."
+msgstr ""
+
+#. translators: 1: posts checked, 2: total posts
+#: src/Names/Recalculate_Job.php:157
+#, php-format
+msgid "Recalculating place names … %1$s of %2$s posts"
+msgstr ""
+
+#: src/Places/GeoNames_Provider.php:71
+msgid "GeoNames (local place database)"
+msgstr ""
+
+#: src/Rest/Database_Controller.php:181
+msgid "An import is running. Cancel it first."
+msgstr ""
+
+#: src/Rest/Database_Controller.php:185
+msgid "The base data could not be loaded. The previous place database stays active."
+msgstr ""
+
+#: src/Rest/Database_Controller.php:229
+msgid "Unknown task."
+msgstr ""
+
+#: src/Rest/Places_Controller.php:47
+msgid "Language of the place names; empty for the GeoNames standard names. Default: language of the site."
+msgstr ""
+
+#: src/Rest/Places_Controller.php:61
+msgid "Beginning of the place name."
+msgstr ""
+
+#: src/Settings/Settings_Page.php:114
 msgid "Location"
 msgstr ""
 
-#: src/Settings/Settings_Page.php:112
+#: src/Settings/Settings_Page.php:138
 msgid "Settings"
 msgstr ""
 
-#: src/Settings/Settings_Page.php:135
+#: src/Settings/Settings_Page.php:161
 msgid "Post types"
 msgstr ""
 
-#: src/Settings/Settings_Page.php:136
-#: src/Settings/Settings_Page.php:218
+#: src/Settings/Settings_Page.php:162
+#: src/Settings/Settings_Page.php:246
 msgid "Enabled post types"
 msgstr ""
 
-#: src/Settings/Settings_Page.php:138
+#: src/Settings/Settings_Page.php:164
 msgid "Precision"
 msgstr ""
 
-#: src/Settings/Settings_Page.php:141
+#: src/Settings/Settings_Page.php:167
 msgid "Storage precision"
 msgstr ""
 
-#: src/Settings/Settings_Page.php:148
+#: src/Settings/Settings_Page.php:174
 msgid "How precise coordinates are saved. Anything finer is discarded on save."
 msgstr ""
 
-#: src/Settings/Settings_Page.php:153
+#: src/Settings/Settings_Page.php:179
 msgid "Default output precision"
 msgstr ""
 
-#: src/Settings/Settings_Page.php:160
+#: src/Settings/Settings_Page.php:186
 msgid "How precise a location is shown, unless a post sets its own. It is never finer than the storage precision."
 msgstr ""
 
-#: src/Settings/Settings_Page.php:164
+#: src/Settings/Settings_Page.php:190
 msgid "Output"
 msgstr ""
 
-#: src/Settings/Settings_Page.php:165
-#: src/Settings/Settings_Page.php:294
+#: src/Settings/Settings_Page.php:191
+#: src/Settings/Settings_Page.php:322
 msgid "Place name format"
 msgstr ""
 
-#: src/Settings/Settings_Page.php:166
-#: src/Settings/Settings_Page.php:314
+#: src/Settings/Settings_Page.php:192
+#: src/Settings/Settings_Page.php:342
 msgid "Schema.org"
 msgstr ""
 
-#: src/Settings/Settings_Page.php:168
+#: src/Settings/Settings_Page.php:194
+msgid "Place database"
+msgstr ""
+
+#: src/Settings/Settings_Page.php:196
 msgid "Uninstall"
 msgstr ""
 
-#: src/Settings/Settings_Page.php:169
-#: src/Settings/Settings_Page.php:332
+#: src/Settings/Settings_Page.php:197
+#: src/Settings/Settings_Page.php:360
 msgid "Location data"
 msgstr ""
 
-#: src/Settings/Settings_Page.php:171
+#: src/Settings/Settings_Page.php:199
 msgid "System status"
 msgstr ""
 
-#: src/Settings/Settings_Page.php:205
+#: src/Settings/Settings_Page.php:233
 msgid "Choose the post types that can have a location."
 msgstr ""
 
-#: src/Settings/Settings_Page.php:234
+#: src/Settings/Settings_Page.php:262
 msgid "(recommended)"
 msgstr ""
 
-#: src/Settings/Settings_Page.php:248
+#: src/Settings/Settings_Page.php:276
 msgid "Coarser levels protect your privacy: they show where you were, but not exactly where."
 msgstr ""
 
 #. translators: 1: precision level, e.g. "Locality", 2: approximate accuracy, e.g. "about 1 km"
-#: src/Settings/Settings_Page.php:268
+#: src/Settings/Settings_Page.php:296
 #, php-format
 msgid "%1$s (%2$s)"
 msgstr ""
 
-#: src/Settings/Settings_Page.php:289
+#: src/Settings/Settings_Page.php:317
 msgid "Locality, Country"
 msgstr ""
 
-#: src/Settings/Settings_Page.php:290
+#: src/Settings/Settings_Page.php:318
 msgid "Locality, Region, Country"
 msgstr ""
 
-#: src/Settings/Settings_Page.php:301
+#: src/Settings/Settings_Page.php:329
 msgid "How automatic place names are built."
 msgstr ""
 
-#: src/Settings/Settings_Page.php:317
+#: src/Settings/Settings_Page.php:345
 msgid "Add Schema.org data for public locations"
 msgstr ""
 
-#: src/Settings/Settings_Page.php:319
+#: src/Settings/Settings_Page.php:347
 msgid "Helps search engines understand where a post was written. Private locations are never included."
 msgstr ""
 
-#: src/Settings/Settings_Page.php:335
+#: src/Settings/Settings_Page.php:363
 msgid "Also remove all location data when the plugin is deleted"
 msgstr ""
 
-#: src/Settings/Settings_Page.php:338
+#: src/Settings/Settings_Page.php:366
 msgid "Warning:"
 msgstr ""
 
-#: src/Settings/Settings_Page.php:339
+#: src/Settings/Settings_Page.php:367
 msgid "The locations of all posts on this site are deleted permanently and cannot be restored. Location fields of other plugins stay untouched. Without this option, only the settings are removed."
 msgstr ""
 
-#: src/Settings/Settings_Page.php:354
+#: src/Settings/Settings_Page.php:382
 msgid "HTTPS"
 msgstr ""
 
-#: src/Settings/Settings_Page.php:355
+#: src/Settings/Settings_Page.php:383
 msgid "This site uses HTTPS."
 msgstr ""
 
-#: src/Settings/Settings_Page.php:356
+#: src/Settings/Settings_Page.php:384
 msgid "This site does not use HTTPS. Browsers only share the device location over HTTPS."
 msgstr ""
 
-#: src/Settings/Settings_Page.php:360
+#: src/Settings/Settings_Page.php:388
 msgid "PHP extension exif"
 msgstr ""
 
-#: src/Settings/Settings_Page.php:361
+#: src/Settings/Settings_Page.php:389
 msgid "Available. Locations can be read from photos."
 msgstr ""
 
-#: src/Settings/Settings_Page.php:362
+#: src/Settings/Settings_Page.php:390
 msgid "Not available. Locations cannot be read from photos."
 msgstr ""
 
-#: src/Settings/Settings_Page.php:372
+#: src/Settings/Settings_Page.php:394
+msgid "ZipArchive"
+msgstr ""
+
+#: src/Settings/Settings_Page.php:395
+msgid "Available. The place database is unpacked with ZipArchive."
+msgstr ""
+
+#: src/Settings/Settings_Page.php:396
+msgid "Not available. The place database is unpacked with PclZip, which is slower."
+msgstr ""
+
+#: src/Settings/Settings_Page.php:400
+msgid "Uploads folder"
+msgstr ""
+
+#: src/Settings/Settings_Page.php:401
+msgid "Writable. The place database can be downloaded."
+msgstr ""
+
+#: src/Settings/Settings_Page.php:402
+msgid "Not writable. The full place database cannot be downloaded; use WP-CLI with --file instead."
+msgstr ""
+
+#: src/Settings/Settings_Page.php:414
 msgid "OK"
 msgstr ""
 
-#: src/Settings/Settings_Page.php:372
+#: src/Settings/Settings_Page.php:414
 msgid "Notice"
+msgstr ""
+
+#: src/Settings/Settings_Page.php:420
+msgid "max_execution_time"
+msgstr ""
+
+#: src/Settings/Settings_Page.php:424
+msgid "unlimited"
+msgstr ""
+
+#. translators: %d: seconds
+#: src/Settings/Settings_Page.php:427
+#, php-format
+msgid "%d second"
+msgid_plural "%d seconds"
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/Settings/Settings_Page.php:433
+msgid "Information only: the import works in steps of about 10 seconds."
+msgstr ""
+
+#. translators: %s: error message
+#: assets/js/database.js:81
+#, js-format
+msgid "Error: %s"
+msgstr ""
+
+#: assets/js/database.js:97
+msgid "The request failed."
+msgstr ""
+
+#: assets/js/database.js:150
+#: assets/js/database.js:291
+msgid "Cancelled. Nothing was changed."
+msgstr ""
+
+#: assets/js/database.js:194
+msgid "The page is reloaded …"
+msgstr ""
+
+#: assets/js/database.js:216
+msgid "Cancelling after the current step …"
+msgstr ""
+
+#: assets/js/database.js:221
+msgid "Reset the place database to the base data? Towns and villages can no longer be found until you load the full version again. On a network, this applies to all sites."
+msgstr ""
+
+#: assets/js/database.js:227
+msgid "Loading the base data …"
+msgstr ""
+
+#. translators: %s: last status message
+#: assets/js/database.js:277
+#, js-format
+msgid "The import was interrupted (%s). You can resume or cancel it."
 msgstr ""

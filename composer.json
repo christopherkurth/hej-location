@@ -23,18 +23,21 @@
         "allow-plugins": {
             "dealerdirect/phpcodesniffer-composer-installer": true
         },
-        "sort-packages": true
+        "sort-packages": true,
+        "process-timeout": 0
     },
     "minimum-stability": "alpha",
     "prefer-stable": true,
     "scripts": {
         "lint": "phpcs",
         "lint:fix": "phpcbf",
-        "analyse": "phpstan analyse --memory-limit=1G"
+        "analyse": "phpstan analyse --memory-limit=1G",
+        "build-data": "@php -d memory_limit=1G bin/build-data.php"
     },
     "scripts-descriptions": {
         "lint": "Check the code with PHPCS (WordPress Coding Standards, PHPCompatibility).",
         "lint:fix": "Fix what PHPCS can fix automatically.",
-        "analyse": "Run PHPStan."
+        "analyse": "Run PHPStan.",
+        "build-data": "Build data/ from the GeoNames dumps (downloads into .cache/geonames/)."
     }
 }
