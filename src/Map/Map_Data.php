@@ -231,9 +231,10 @@ final class Map_Data {
 			return '';
 		}
 
-		$info   = self::info();
-		$packed = file_get_contents( HEJ_LOCATION_PATH . 'data/' . $info['file'] ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- Local file of this plugin.
-		$raw    = is_string( $packed ) ? gzdecode( $packed ) : false;
+		$info = self::info();
+		// Stored unpacked: WordPress.org allows no compressed files in a
+		// plugin, and the release ZIP packs it to about 70 KB anyway.
+		$raw = file_get_contents( HEJ_LOCATION_PATH . 'data/' . basename( $info['file'] ) ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- Local file of this plugin.
 
 		// A truncated file would shift every row: better no map than a wrong one.
 		if ( is_string( $raw ) && strlen( $raw ) === $info['width'] * $info['height'] ) {

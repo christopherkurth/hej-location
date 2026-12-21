@@ -6,8 +6,8 @@
  *
  * Downloads the GeoNames dump files into .cache/geonames/ (once; --refresh
  * downloads again) and writes:
- * - data/places-base.tsv.gz       countries, regions (admin1) and capitals
- * - data/names-cities15000.tsv.gz de/en names of cities >= 15,000 inhabitants
+ * - data/places-base.tsv       countries, regions (admin1) and capitals
+ * - data/names-cities15000.tsv de/en names of cities >= 15,000 inhabitants
  *                                 where they differ from the standard name
  * - data/data-info.json           data date, row counts, checksums
  *
@@ -135,21 +135,21 @@ final class Data_Builder {
 			throw new RuntimeException( 'Cannot create ' . $data_dir );
 		}
 
-		$base_rows  = $this->write_base( $data_dir . '/places-base.tsv.gz' );
-		$names_rows = $this->write_names( $data_dir . '/names-cities15000.tsv.gz' );
+		$base_rows  = $this->write_base( $data_dir . '/places-base.tsv' );
+		$names_rows = $this->write_names( $data_dir . '/names-cities15000.tsv' );
 
 		$info = array(
 			'source'        => 'GeoNames (https://www.geonames.org/), CC BY 4.0',
 			'geonames_date' => gmdate( 'Y-m-d', max( $dates ) ),
 			'built_at'      => gmdate( 'Y-m-d\TH:i:s\Z' ),
 			'files'         => array(
-				'places-base.tsv.gz'       => array(
+				'places-base.tsv'       => array(
 					'rows'   => $base_rows,
-					'sha256' => hash_file( 'sha256', $data_dir . '/places-base.tsv.gz' ),
+					'sha256' => hash_file( 'sha256', $data_dir . '/places-base.tsv' ),
 				),
-				'names-cities15000.tsv.gz' => array(
+				'names-cities15000.tsv' => array(
 					'rows'   => $names_rows,
-					'sha256' => hash_file( 'sha256', $data_dir . '/names-cities15000.tsv.gz' ),
+					'sha256' => hash_file( 'sha256', $data_dir . '/names-cities15000.tsv' ),
 				),
 			),
 		);
@@ -482,7 +482,7 @@ final class Data_Builder {
 	}
 
 	/**
-	 * Writes places-base.tsv.gz.
+	 * Writes places-base.tsv.
 	 *
 	 * Columns: geoname_id, type, country_code, admin1_code, latitude,
 	 * longitude, population, feature_code, name, name_de, name_en.
@@ -505,8 +505,9 @@ final class Data_Builder {
 			fn( int $a, int $b ): int => array( $order[ $this->base[ $a ]['type'] ], $a ) <=> array( $order[ $this->base[ $b ]['type'] ], $b )
 		);
 
-		$gz = gzopen( $path, 'wb9' );
-		if ( false === $gz ) {
+		// Unpacked: WordPress.org allows no compressed files in a plugin.
+		$file = fopen( $path, 'wb' );
+		if ( false === $file ) {
 			throw new RuntimeException( "Cannot write $path" );
 		}
 
@@ -515,16 +516,16 @@ final class Data_Builder {
 			foreach ( self::LANGUAGES as $lang ) {
 				$row[] = $this->different_name( $id, $lang, $p['name'] );
 			}
-			gzwrite( $gz, implode( "\t", $row ) . "\n" );
+			fwrite( $file, implode( "\t", $row ) . "\n" );
 		}
 
-		gzclose( $gz );
+		fclose( $file );
 
 		return count( $this->base );
 	}
 
 	/**
-	 * Writes names-cities15000.tsv.gz (geoname_id, lang, name).
+	 * Writes names-cities15000.tsv (geoname_id, lang, name).
 	 *
 	 * Base places are skipped: their names are in the base file already.
 	 *
@@ -536,8 +537,9 @@ final class Data_Builder {
 	private function write_names( string $path ): int {
 		ksort( $this->cities );
 
-		$gz = gzopen( $path, 'wb9' );
-		if ( false === $gz ) {
+		// Unpacked: WordPress.org allows no compressed files in a plugin.
+		$file = fopen( $path, 'wb' );
+		if ( false === $file ) {
 			throw new RuntimeException( "Cannot write $path" );
 		}
 
@@ -549,13 +551,13 @@ final class Data_Builder {
 			foreach ( self::LANGUAGES as $lang ) {
 				$name = $this->different_name( $id, $lang, $standard );
 				if ( '' !== $name ) {
-					gzwrite( $gz, "$id\t$lang\t$name\n" );
+					fwrite( $file, "$id\t$lang\t$name\n" );
 					++$rows;
 				}
 			}
 		}
 
-		gzclose( $gz );
+		fclose( $file );
 
 		return $rows;
 	}
@@ -585,15 +587,14 @@ final class Data_Builder {
 	private function report( string $data_dir, int $base_rows, int $names_rows ): void {
 		$total = 0;
 		foreach ( array(
-			'places-base.tsv.gz'       => $base_rows,
-			'names-cities15000.tsv.gz' => $names_rows,
+			'places-base.tsv'       => $base_rows,
+			'names-cities15000.tsv' => $names_rows,
 		) as $file => $rows ) {
-			$packed   = (int) filesize( "$data_dir/$file" );
-			$unpacked = strlen( (string) gzdecode( (string) file_get_contents( "$data_dir/$file" ) ) );
-			$total   += $packed;
-			$this->log( sprintf( '%-26s %8d rows  %9s packed  %9s unpacked', $file, $rows, number_format( $packed ), number_format( $unpacked ) ) );
+			$size   = (int) filesize( "$data_dir/$file" );
+			$total += $size;
+			$this->log( sprintf( '%-26s %8d rows  %9s bytes', $file, $rows, number_format( $size ) ) );
 		}
-		$this->log( sprintf( 'total packed %s bytes', number_format( $total ) ) );
+		$this->log( sprintf( 'total %s bytes', number_format( $total ) ) );
 	}
 
 	/**

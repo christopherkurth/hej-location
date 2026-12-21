@@ -44,7 +44,16 @@ JSON files match the scripts WordPress loads):
 wp i18n make-pot . languages/hej-location.pot --exclude=vendor,bin,tests,.cache,node_modules,src-js
 wp i18n update-po languages/hej-location.pot languages/
 wp i18n make-mo languages
-wp i18n make-json languages   # build/*.js and assets/js/database.js
+wp i18n make-json languages   # build/*.js, assets/js/database.js and assets/js/cleanup.js
+```
+
+Release build (the same script as in CI, see "Releases"):
+
+```sh
+composer release                    # npm ci, npm run build, bin/build-release.sh → dist/hej-location-<version>.zip
+bin/build-release.sh --dir-only     # only dist/hej-location/ (for Plugin Check)
+bin/check-version.sh 0.8.0          # header, constant, readme.txt, package.json and lock agree
+wp plugin check "$PWD/dist/hej-location" --slug=hej-location   # Plugin Check on the release files
 ```
 
 Search order check (needs the full place database):
@@ -73,9 +82,12 @@ and writes `data/`:
 
 | File | Content |
 |---|---|
-| `places-base.tsv.gz` | Countries, regions (admin1) and capitals with coordinates, population, codes and de/en names |
-| `names-cities15000.tsv.gz` | de/en names of cities with 15,000+ inhabitants, only where they differ from the GeoNames standard name; applied when the full version is imported |
-| `data-info.json` | GeoNames data date, rows and SHA-256 per file, build date |
+| `places-base.tsv` | Countries, regions (admin1) and capitals with coordinates, population, codes and de/en names |
+| `names-cities15000.tsv` | de/en names of cities with 15,000+ inhabitants, only where they differ from the GeoNames standard name; applied when the full version is imported |
+| `data-info.json` | GeoNames data date, rows and SHA-256 per file (plus `previous_sha256`: hashes of the same content in older file formats), build date |
+
+All bundled data is stored unpacked: WordPress.org allows no compressed files in a plugin,
+and the release ZIP packs it anyway.
 
 Bundled map data (development only):
 
@@ -86,11 +98,11 @@ composer build-map    # php bin/build-map.php [--refresh] [--resolution=0.1|0.2|
 The script downloads Natural Earth "Admin 0 – Countries" 1:50m (public domain, about
 0.8 MB) from naciscdn.org into `.cache/naturalearth/`, reads the shapefile without any
 library and writes `data/`. It needs `.cache/geonames/countryInfo.txt` (continents) and
-`data/places-base.tsv.gz` (names) from `composer build-data`.
+`data/places-base.tsv` (names) from `composer build-data`.
 
 | File | Content |
 |---|---|
-| `map-countries.bin.gz` | Country raster, 0.1° (3600 × 1800 cells, one byte each: 0 = sea, else the country index), rows from north to south; about 68 KB packed, 6.5 MB unpacked |
+| `map-countries.raster` | Country raster, 0.1° (3600 × 1800 cells, one byte each: 0 = sea, else the country index), rows from north to south; 6.5 MB, about 70 KB in the ZIP. Not named `.bin`, which Plugin Check reads as an application |
 | `map-info.json` | Resolution, Natural Earth version, license note, SHA-256 of the raster, and per index ISO code, continent (GeoNames), names (standard, de, en) and the bounding box of the main area |
 
 A cell belongs to a country if its centre lies inside (even-odd over all rings, so lakes
@@ -111,6 +123,31 @@ This repository uses the SHA-256 object format. `actions/checkout` cannot fetch 
 so the lint workflow checks out with plain git (`git init --object-format=sha256`,
 `git fetch --depth=1`, `git checkout --detach FETCH_HEAD`). GitHub Actions that check out
 the repository themselves need the same workaround.
+
+## Releases
+
+Workflows: `.github/workflows/lint.yml` (PHPCS, PHPStan, JS build and lint; job `plugin-check`
+runs `WordPress/plugin-check-action` on the release folder, which needs no checkout of its own) and
+`.github/workflows/release.yml`.
+
+1. Set the version everywhere: plugin header, `HEJ_LOCATION_VERSION`, `readme.txt` (`Stable tag`,
+   changelog, upgrade notice), `package.json` and `package-lock.json`; add the section to
+   `CHANGELOG.md`. `bin/check-version.sh <version>` checks the numbers.
+2. Merge into `main`, then push an annotated tag, as for every version:
+
+   ```sh
+   git tag -a 0.8.0 -m "HEJ Location 0.8.0"
+   git push origin 0.8.0
+   ```
+
+3. `release.yml` runs on tags `major.minor.patch`: SHA-256 checkout, version check (stops on any
+   difference), `npm ci && npm run build`, `bin/build-release.sh` (files by `.distignore`, folder
+   `hej-location/` in the ZIP, stops at 10 MB), and a GitHub release with the ZIP and the
+   `CHANGELOG.md` section as text. Versions below 1.0.0 are pre-releases.
+4. WordPress.org: the job `wporg-deploy` is prepared but inactive. It runs only for tags from
+   1.0.0 on **and** with the secrets `SVN_USERNAME` and `SVN_PASSWORD`, and deploys the release
+   folder with `10up/action-wordpress-plugin-deploy` (`BUILD_DIR`, no git inside the action).
+   Banners, icons and screenshots go into `.wordpress-org/` (sizes in its README).
 
 ## Data model
 
@@ -224,7 +261,7 @@ Where `hej_micro` is enabled in HEJ Location:
 ## Current location
 
 One current location per site: the last known place, no history. Switch it on under
-Settings → HEJ Location → Current location (`current_enabled`, off by default). While it is off there
+Settings → Places & Location → Current location (`current_enabled`, off by default). While it is off there
 is no dashboard widget, no checkbox in the editor, nothing is taken from posts, the shortcode
 renders nothing and the REST answer is `{ "current": null }`.
 
@@ -518,6 +555,63 @@ string, so the Bricks condition "is empty" works. Inside a query loop they use t
 `{hej_location_current}` is rendered with the page and not updated behind a page cache; use the
 element "Current location" where that matters.
 
+## Statistics
+
+Settings → Places & Location → Statistics (`manage_options`, display only): per enabled post type the
+published posts with a location ("8 of 228"), public and private; the number of countries; the top
+5 places and countries, public and private apart (private entries marked in words); and a map of
+all locations. The figures are on the left, the map with its legend on the right (sticky while
+scrolling; one column below about 1200 px). Next to the legend, below the map, a small button group
+chooses the frame:
+Automatic (default), Europe, World, as plain links (`?tab=stats&region=auto|europe|world`,
+whitelisted, no JavaScript needed). Public means `geo_public` = 1 and no password, as everywhere data leaves the site.
+
+- `Stats\Statistics`: **one** aggregation query per site, cached in the transient
+  `hej_location_stats` with the map revision (`hej_location_map_rev`), so every change that
+  touches a map also renews the figures. Only output coordinates (`geo_*`), never the exact ones.
+- The map is the **admin mode** of `Map\Renderer` (`render_admin()`): private places are dashed
+  rings, mixed places a dot with a ring, public places filled dots, with a legend for the three
+  shapes. It has its own cache prefix (`hej_location_map_admin_`), no live update and no
+  `hej_location/map_svg` filter; no shortcode, block or element can ask for it.
+- "At a Glance" on the dashboard: "8 posts with a location" and "4 countries" (public and
+  private summed, no place names), for users with `edit_posts`, linked to the tab for users with
+  `manage_options`. Setting "Show in “At a Glance”" in the tab General (`glance`, default on).
+
+## Cleanup
+
+Settings → Places & Location → Advanced, and WP-CLI. Every tool runs a dry run first and lists what it
+found; only then can the cleanup start, after one more confirmation. In the browser the real run
+needs the token of the dry run before it (`hej-location/v1/cleanup/…`), so exactly what was listed
+is changed. Large sites run in steps through the job runner.
+
+- **Invalid 0/0 Geodata**: `geo_*` at 0/0 (`Location::is_null_island()`) is removed from posts
+  **without** `_hej_location_exact`, in the enabled post types (all post types only with
+  `--all-post-types`).
+- **Duplicated meta fields** (`geo_*`, `_hej_location_*`): equal values are merged into the oldest
+  row; for `geo_public` with different values the restrictive `0` wins; other different values are
+  only reported ("conflict"), never changed.
+- **Caches**: rendered maps (public and admin), map points, grids, statistics, the name of the
+  current location and the place parts (`_hej_location_parts`). Everything is rebuilt on the next
+  read.
+
+```sh
+wp hej-location cleanup <null-island|duplicates|caches|all> [--dry-run] [--all-post-types] [--yes]
+```
+
+## Privacy
+
+- Settings → Privacy → Policy Guide gets a suggested text (translated): exact coordinates stay
+  internal, what becomes public at the output precision (name, coordinates, REST, ActivityPub,
+  Schema.org, microformats), the current location, GPS data of photos, and the one-time GeoNames
+  download (IP address of the server).
+- Personal data export (`wp_privacy_personal_data_exporters`): the current location of the
+  **current site** if the user set it (`set_by`), including its coordinates, and a note how many of
+  the user's posts have a location (post locations belong to the posts). A following site only
+  names its source.
+- Erasure (`wp_privacy_personal_data_erasers`): empties the current location of the current site
+  if the user set it. Post locations stay. Privacy requests are handled per site, so a site
+  administrator never sees or changes another site's data.
+
 ## Classic widgets
 
 "HEJ Location: Dot map" and "HEJ Location: Current location" (`WP_Widget`) for themes with classic
@@ -534,7 +628,7 @@ data (CC BY 4.0): searching and reverse search never contact another server.
 - **Base data** is bundled and imported automatically (admin, cron, WP-CLI or REST
   requests, never on the front end): about 250 countries, 3,800 regions and 240 capitals.
 - **Full version**: GeoNames `cities500` (fallback `cities1000`), loaded only on request
-  after consent, in the browser (Settings → HEJ Location → Place database) or via WP-CLI.
+  after consent, in the browser (Settings → Places & Location → Place database) or via WP-CLI.
   Any site admin (`manage_options`) may load it; the status shows who did it on which site.
 - Imports always write into `_new` tables and switch over with one atomic `RENAME TABLE`,
   so the old data stays in use until the new data is complete.
@@ -567,6 +661,10 @@ or Application Passwords.
 | `/database/cancel` | POST | `manage_options` | – |
 | `/database/reset` | POST | `manage_options` | – (back to the base data) |
 | `/names/start`, `/names/step`, `/names/cancel` | POST | `manage_options` | – (current site) |
+| `/cleanup/status` | GET | `manage_options` | – (current site) |
+| `/cleanup/<null-island\|duplicates>/start` | POST | `manage_options` | `dry_run` (default true), `token` (of the finished dry run; needed when `dry_run` is false) |
+| `/cleanup/<null-island\|duplicates>/step`, `…/cancel` | POST | `manage_options` | – |
+| `/cleanup/caches` | POST | `manage_options` | `dry_run` (default true) |
 | `/places` | GET | `edit_posts` | `search` (2–100 chars), `lang` (`de`, `en`, empty), `limit` (1–10) |
 | `/places/reverse` | GET | `edit_posts` | `lat`, `lng`, `precision` (`exact`, `locality`, `region`, `country`), `lang` |
 | `/posts/<id>/location` | GET, PUT, DELETE | `edit_post` for this post, enabled post type | PUT: `lat`, `lng`, `precision`, `address`, `country_code`, `name_origin`, `source`, `public`, `captured_at`, `use_current` (`''`, `0`, `1`) |
@@ -613,7 +711,8 @@ wp hej-location map render [--region=world|auto|continent:EU|country:DE,AT,CH] [
     [--post_types=post,hej_micro] [--show_current] [--label=<title>] [--legend] [--land=<color>] [--accent=<color>]
     [--current_color=<color>] [--output=<file.svg|file.html>] [--no-cache]
 wp hej-location map stats                                # per site: locations, revision, cache state, map data
-wp hej-location map flush                                # raise the map revision
+wp hej-location map flush                                # raise the map revision, delete the map caches
+wp hej-location cleanup <null-island|duplicates|caches|all> [--dry-run] [--all-post-types] [--yes]
 ```
 
 `map render` prints size, grid nodes, land dots, highlighted dots, posts and country-only
@@ -655,6 +754,7 @@ time budget per step).
 | `hej_location/jobs` | filter | `array<string, Job> $jobs` |
 | `hej_location/job_time_budget` | filter | `int $seconds` per job step (1–60, default 10) |
 | `hej_location/uninstalled` | action | – (after the per-site cleanup) |
+| `hej_location/caches_flushed` | action | – (after the caches of the site were reset; since 0.8.0) |
 | `hej_location/accuracy_thresholds` | filter | `array{exact: int, locality: int, region: int}` – GPS accuracy limits in metres for the suggested precision (default 100 / 5,000 / 50,000) |
 | `hej_location/current_capability` | filter | `string $capability` – needed to set the current location (default `publish_posts`), checked on the source site |
 | `hej_location/current_publish_window` | filter | `int $seconds` – how far a post date may lie back for "published now" (default 3600) |

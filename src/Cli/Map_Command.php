@@ -9,6 +9,7 @@ declare(strict_types=1);
 
 namespace HejChris\Location\Cli;
 
+use HejChris\Location\Cleanup\Caches;
 use HejChris\Location\Location\Precision;
 use HejChris\Location\Map\Map_Data;
 use HejChris\Location\Map\Points;
@@ -217,7 +218,9 @@ final class Map_Command {
 	}
 
 	/**
-	 * Raises the map revision, so every map is built again.
+	 * Raises the map revision and deletes the map caches, so every map is built again.
+	 *
+	 * `wp hej-location cleanup caches` also resets the place parts and names.
 	 *
 	 * ## EXAMPLES
 	 *
@@ -231,6 +234,7 @@ final class Map_Command {
 		unset( $args, $assoc_args );
 
 		Points::invalidate();
+		Caches::delete_map_caches();
 		WP_CLI::success( 'Map revision is now ' . Points::revision() . '.' );
 	}
 

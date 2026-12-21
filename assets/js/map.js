@@ -39,9 +39,16 @@
 	 * @return {{x: number, y: number}} Centre.
 	 */
 	function centre( dot ) {
+		// Shapes of the admin map are groups: their centre is in data-cx/-cy.
 		return {
-			x: parseFloat( dot.getAttribute( 'cx' ) ) || 0,
-			y: parseFloat( dot.getAttribute( 'cy' ) ) || 0,
+			x:
+				parseFloat(
+					dot.getAttribute( 'cx' ) || dot.getAttribute( 'data-cx' )
+				) || 0,
+			y:
+				parseFloat(
+					dot.getAttribute( 'cy' ) || dot.getAttribute( 'data-cy' )
+				) || 0,
 		};
 	}
 

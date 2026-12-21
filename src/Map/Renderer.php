@@ -37,6 +37,13 @@ defined( 'ABSPATH' ) || exit;
  * @phpstan-type Args array{region: string, post_types: string[], density: string, show_current: bool, label: string, legend: bool, land: string, accent: string, current_color: string}
  * @phpstan-type Stats array{nodes: int, land: int, highlighted: int, places: int, posts: int, country_only: int, current: bool, bytes: int, grid_cached: bool, view_box: string, current_x: int, current_y: int}
  * @phpstan-type Marker array{lat: float, lng: float, name: string, country: string, expires_at: string, sig: string}
+ * @phpstan-type Row array{type: string, lat: float, lng: float, address: string, precision: string, country: string, count: int, private: int}
+ *
+ * Admin mode (render_admin(), only the tab Statistics): the caller passes
+ * rows with public and private posts (output coordinates, never the exact
+ * ones). Private places are drawn as dashed rings, mixed ones as a dot with
+ * a ring. Own cache prefix, so neither the live endpoint nor a public map
+ * can ever reach such a transient.
  */
 final class Renderer {
 
@@ -53,6 +60,14 @@ final class Renderer {
 	 * @var string
 	 */
 	public const string CACHE_PREFIX = 'hej_location_map_svg_';
+
+	/**
+	 * Transient prefix of admin maps (tab Statistics). Never matches the
+	 * pattern of stored_args(), so the live endpoint cannot read them.
+	 *
+	 * @var string
+	 */
+	public const string ADMIN_CACHE_PREFIX = 'hej_location_map_admin_';
 
 	/**
 	 * Placeholder for the per-page ID in cached markup.
@@ -210,6 +225,52 @@ final class Renderer {
 	}
 
 	/**
+	 * Admin map with public and private places (tab Statistics only).
+	 *
+	 * Not reachable through args(): no shortcode, block or element can ask
+	 * for it. No current location, no live update, no map_svg filter (that
+	 * filter is for public maps).
+	 *
+	 * @param array<mixed>    $raw  Raw arguments (region, density, label).
+	 * @param array<int, Row> $rows Places with public and private posts.
+	 * @return string Empty without map data.
+	 */
+	public function render_admin( array $raw, array $rows ): string {
+		$args                 = $this->args( $raw );
+		$args['show_current'] = false;
+		$args['legend']       = true;
+		$key                  = self::ADMIN_CACHE_PREFIX . md5( (string) wp_json_encode( array( $args, get_locale(), Map_Data::hash(), HEJ_LOCATION_VERSION ) ) );
+		$revision             = Points::revision();
+		$stored               = get_transient( $key );
+
+		if ( is_array( $stored ) && ( $stored['map_rev'] ?? 0 ) === $revision && is_string( $stored['svg'] ?? null ) ) {
+			$svg = $stored['svg'];
+		} else {
+			$svg = $this->build( $args, null, '', $rows )['svg'];
+
+			if ( '' !== $svg ) {
+				set_transient(
+					$key,
+					array(
+						'map_rev' => $revision,
+						'svg'     => $svg,
+					),
+					WEEK_IN_SECONDS
+				);
+			}
+		}
+
+		if ( '' === $svg ) {
+			return '';
+		}
+
+		wp_enqueue_style( self::HANDLE );
+		wp_enqueue_script( self::HANDLE );
+
+		return str_replace( self::UID, 'hej-location-map-' . ( ++self::$instance ), $svg );
+	}
+
+	/**
 	 * Markup and figures, from the cache if it is still current.
 	 *
 	 * @param array $args Normalized arguments.
@@ -302,13 +363,14 @@ final class Renderer {
 	/**
 	 * Builds a map without the cache.
 	 *
-	 * @param array       $args   Normalized arguments.
+	 * @param array                $args   Normalized arguments.
 	 * @phpstan-param Args $args
-	 * @param Marker|null $marker Current location marker.
-	 * @param string      $cache_key Cache key, for the live update of the current location ('' without).
+	 * @param Marker|null          $marker Current location marker.
+	 * @param string               $cache_key Cache key, for the live update of the current location ('' without).
+	 * @param array<int, Row>|null $rows Admin mode: places with public and private posts; null for the public Points.
 	 * @return array{svg: string, stats: Stats}
 	 */
-	public function build( array $args, ?array $marker = null, string $cache_key = '' ): array {
+	public function build( array $args, ?array $marker = null, string $cache_key = '', ?array $rows = null ): array {
 		$stats = array(
 			'nodes'        => 0,
 			'land'         => 0,
@@ -331,6 +393,8 @@ final class Renderer {
 			);
 		}
 
+		$admin  = null !== $rows;
+		$rows ??= array_map( static fn( array $row ): array => $row + array( 'private' => 0 ), $this->points->rows() );
 		$region = Region::parse( $args['region'] ) ?? Region::world();
 		$lang   = Language::current();
 		$types  = array() !== $args['post_types'] ? $args['post_types'] : $this->settings->enabled_post_types();
@@ -338,7 +402,7 @@ final class Renderer {
 		// Split into dots and country-only places.
 		$places  = array();
 		$country = array();
-		foreach ( $this->points->rows() as $row ) {
+		foreach ( $rows as $row ) {
 			if ( ! in_array( $row['type'], $types, true ) ) {
 				continue;
 			}
@@ -393,10 +457,12 @@ final class Renderer {
 					'col'       => $node[0],
 					'row'       => $node[1],
 					'count'     => 0,
+					'private'   => 0,
 					'addresses' => array(),
 				);
 			}
 			$nodes[ $key ]['count']                += $place['count'];
+			$nodes[ $key ]['private']              += min( $place['count'], $place['private'] );
 			$address                                = '' !== trim( $place['address'] ) ? trim( $place['address'] ) : ( '' !== $place['country'] ? Map_Data::country_name( $place['country'], $lang ) : '' );
 			$nodes[ $key ]['addresses'][ $address ] = ( $nodes[ $key ]['addresses'][ $address ] ?? 0 ) + $place['count'];
 			++$stats['places'];
@@ -422,7 +488,7 @@ final class Renderer {
 		$country_posts = array_sum( $country );
 		$country_names = array_map( static fn( string $iso ): string => Map_Data::country_name( $iso, $lang ), array_keys( $country ) );
 
-		$svg = $this->markup( $args, $grid, $nodes, $max, $current, $country_posts, $country_names, $stats['posts'], $cache_key );
+		$svg = $this->markup( $args, $grid, $nodes, $max, $current, $country_posts, $country_names, $stats['posts'], $cache_key, $admin );
 
 		$stats['nodes']        = $grid->node_count();
 		$stats['land']         = $grid->land_count();
@@ -619,9 +685,10 @@ final class Renderer {
 	 * @param bool $show_current Whether the map may show the current location.
 	 * @param bool $drawn        Whether it is drawn now (else the entry is hidden
 	 *                           until the live update brings the dot).
+	 * @param bool $admin        Admin map: also the shapes of public, private and mixed places.
 	 * @return string
 	 */
-	private static function legend( int $max, bool $show_current, bool $drawn ): string {
+	private static function legend( int $max, bool $show_current, bool $drawn, bool $admin = false ): string {
 		$items  = array();
 		$ranges = $max > 0 ? self::legend_ranges( $max ) : array();
 		$last   = array_key_last( $ranges );
@@ -660,6 +727,25 @@ final class Renderer {
 			);
 		}
 
+		if ( $admin ) {
+			// Shape, not only colour: filled, dashed ring, dot with ring.
+			$shapes = array(
+				'is-public'  => __( 'public', 'hej-location' ),
+				'is-private' => __( 'private', 'hej-location' ),
+				'is-mixed'   => __( 'public and private', 'hej-location' ),
+			);
+			$parts  = array();
+			foreach ( $shapes as $class => $text ) {
+				$parts[] = sprintf(
+					'<span class="hej-location-map__legend-item"><svg class="hej-location-map__shape %1$s" viewBox="0 0 20 20" width="16" height="16" aria-hidden="true" focusable="false">%2$s</svg>%3$s</span>',
+					esc_attr( $class ),
+					self::shape( $class, 10, 10, 4 ),
+					esc_html( $text )
+				);
+			}
+			$html .= '<span class="hej-location-map__legend-shapes">' . implode( '<span aria-hidden="true"> · </span>', $parts ) . '</span>';
+		}
+
 		if ( '' === $html ) {
 			return '';
 		}
@@ -668,21 +754,49 @@ final class Renderer {
 	}
 
 	/**
-	 * Builds the markup.
+	 * Inner SVG of an admin shape: filled dot, dashed ring or both.
 	 *
-	 * @param array                                                                            $args          Arguments.
-	 * @phpstan-param Args $args
-	 * @param Grid                                                                             $grid          Grid.
-	 * @param array<int, array{col: int, row: int, count: int, addresses: array<string, int>}> $nodes   Highlighted nodes.
-	 * @param int                                                                              $max           Strongest count.
-	 * @param array{col: int, row: int, marker: Marker}|null                                   $current       Current location.
-	 * @param int                                                                              $country_posts Posts only with a country.
-	 * @param string[]                                                                         $country_names Their countries.
-	 * @param int                                                                              $posts         Posts on the map.
-	 * @param string                                                                           $key           Cache key ('' without).
+	 * @param string    $shape  is-public, is-private or is-mixed.
+	 * @param int       $cx     Centre x.
+	 * @param int       $cy     Centre y.
+	 * @param float|int $radius Radius of the dot.
+	 * @param string    $fill   Fallback colour.
 	 * @return string
 	 */
-	private function markup( array $args, Grid $grid, array $nodes, int $max, ?array $current, int $country_posts, array $country_names, int $posts, string $key ): string {
+	private static function shape( string $shape, int $cx, int $cy, float|int $radius, string $fill = '#d9602b' ): string {
+		$ring = sprintf(
+			'<circle class="hej-location-map__ring" cx="%1$d" cy="%2$d" r="%3$s" fill="none" stroke="%4$s" stroke-width="1.5" stroke-dasharray="2 1.5"/>',
+			$cx,
+			$cy,
+			(string) ( $radius + ( 'is-mixed' === $shape ? 3 : 1 ) ),
+			esc_attr( $fill )
+		);
+		$dot  = sprintf( '<circle class="hej-location-map__core" cx="%1$d" cy="%2$d" r="%3$s" fill="%4$s"/>', $cx, $cy, (string) $radius, esc_attr( $fill ) );
+
+		return match ( $shape ) {
+			'is-private' => $ring,
+			'is-mixed'   => $dot . $ring,
+			default      => $dot,
+		};
+	}
+
+	/**
+	 * Builds the markup.
+	 *
+	 * @param array                                                                                          $args          Arguments.
+	 * @phpstan-param Args $args
+	 * @param Grid                                                                                           $grid          Grid.
+	 * @param array<int, array{col: int, row: int, count: int, private: int, addresses: array<string, int>}> $nodes   Highlighted nodes.
+	 * @param int                                                                                            $max           Strongest count.
+	 * @param array{col: int, row: int, marker: Marker}|null                                                 $current       Current location.
+	 * @param int                                                                                            $country_posts Posts only with a country.
+	 * @param string[]                                                                                       $country_names Their countries.
+	 * @param int                                                                                            $posts         Posts on the map.
+	 * @param string                                                                                         $key           Cache key ('' without).
+	 * @param bool                                                                                           $admin         Admin map (public and private places).
+	 * @return string
+	 */
+	private function markup( array $args, Grid $grid, array $nodes, int $max, ?array $current, int $country_posts, array $country_names, int $posts, string $key, bool $admin = false ): string {
 		$unit   = Grid::UNIT;
 		$half   = intdiv( $unit, 2 );
 		$width  = $grid->cols() * $unit;
@@ -707,6 +821,26 @@ final class Renderer {
 		foreach ( $nodes as $node ) {
 			$level = self::level( $node['count'], $max );
 			$label = self::dot_label( self::dot_name( $node['addresses'] ), $node['count'] );
+
+			if ( $admin && $node['private'] > 0 ) {
+				/* translators: 1: label of a map dot, e.g. "Jena · 3 posts", 2: number of private posts among them */
+				$label   = sprintf( __( '%1$s (%2$s private)', 'hej-location' ), $label, number_format_i18n( $node['private'] ) );
+				$class   = $node['private'] >= $node['count'] ? 'is-private' : 'is-mixed';
+				$items[] = $label;
+				$dots   .= sprintf(
+					'<g class="hej-location-map__dot is-level-%1$d %2$s" role="img" tabindex="%3$d" aria-label="%4$s" data-hej-dot="" data-cx="%7$d" data-cy="%8$d"><title>%5$s</title>%6$s</g>',
+					$level,
+					$class,
+					$first ? 0 : -1,
+					esc_attr( $label ),
+					esc_html( $label ),
+					self::shape( $class, $node['col'] * $unit + $half, $node['row'] * $unit + $half, 3 + $level * 0.5, self::COLORS[ 'level-' . $level ] ),
+					$node['col'] * $unit + $half,
+					$node['row'] * $unit + $half
+				);
+				$first   = false;
+				continue;
+			}
 
 			$items[] = $label;
 			$dots   .= sprintf(
@@ -767,7 +901,7 @@ final class Renderer {
 		}
 
 		if ( 0 === $posts && 0 === $country_posts ) {
-			$summary[] = __( 'No public post locations yet.', 'hej-location' );
+			$summary[] = $admin ? __( 'No post locations yet.', 'hej-location' ) : __( 'No public post locations yet.', 'hej-location' );
 		}
 
 		if ( '' !== $current_text ) {
@@ -793,7 +927,7 @@ final class Renderer {
 				'current_color' => $args['current_color'],
 			)
 		);
-		$classes = 'hej-location-map' . ( '' !== $args['accent'] ? ' has-accent' : '' ) . ( $args['legend'] ? ' has-legend' : '' );
+		$classes = 'hej-location-map' . ( '' !== $args['accent'] ? ' has-accent' : '' ) . ( $args['legend'] ? ' has-legend' : '' ) . ( $admin ? ' is-admin' : '' );
 		$attrs   = '' !== $style ? ' style="' . esc_attr( $style ) . '"' : '';
 
 		// Only maps asked to show the current location take part in the
@@ -808,7 +942,7 @@ final class Renderer {
 			);
 		}
 
-		$legend = $args['legend'] ? self::legend( array() === $nodes ? 0 : $max, $args['show_current'], null !== $current ) : '';
+		$legend = $args['legend'] ? self::legend( array() === $nodes ? 0 : $max, $args['show_current'], null !== $current, $admin ) : '';
 
 		// The name goes into aria-label, not into a <title> of the <svg>:
 		// browsers show that one as a tooltip over the whole map. <desc> is

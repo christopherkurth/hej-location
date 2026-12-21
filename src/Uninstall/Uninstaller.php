@@ -10,6 +10,9 @@ declare(strict_types=1);
 namespace HejChris\Location\Uninstall;
 
 use HejChris\Location\Admin\Database_Notice;
+use HejChris\Location\Cleanup\Caches;
+use HejChris\Location\Cleanup\Duplicates_Job;
+use HejChris\Location\Cleanup\Null_Island_Job;
 use HejChris\Location\Current\Resolver;
 use HejChris\Location\Current\Store;
 use HejChris\Location\Database\Import_Job;
@@ -17,13 +20,12 @@ use HejChris\Location\Database\Schema;
 use HejChris\Location\Database\Status;
 use HejChris\Location\Database\Temp_Dir;
 use HejChris\Location\Jobs\Job_Runner;
-use HejChris\Location\Map\Grid;
 use HejChris\Location\Map\Points;
-use HejChris\Location\Map\Renderer as Map_Renderer;
 use HejChris\Location\Meta\Meta_Registry;
 use HejChris\Location\Names\Recalculate_Job;
 use HejChris\Location\Plugin;
 use HejChris\Location\Settings\Settings;
+use HejChris\Location\Stats\Statistics;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -31,7 +33,8 @@ defined( 'ABSPATH' ) || exit;
  * Removes the plugin's data when it is deleted.
  *
  * Per site, always: the settings, the version option, the current location
- * and its cached name, the map revision and the map caches.
+ * and its cached name, the map revision, the map caches, the statistics
+ * and the states of the cleanup jobs.
  * Per site, always: the GPS cache of attachments (_hej_location_gps), which
  * is only a copy of what the image files hold.
  * Per site, only if "delete_data" is set there: all location meta.
@@ -95,37 +98,21 @@ final class Uninstaller {
 		delete_option( Recalculate_Job::DONE_OPTION );
 		delete_option( Job_Runner::STATE_PREFIX . Recalculate_Job::ID );
 		delete_transient( Job_Runner::LOCK_PREFIX . Recalculate_Job::ID );
+		foreach ( array( Null_Island_Job::ID, Duplicates_Job::ID ) as $job ) {
+			delete_option( Job_Runner::STATE_PREFIX . $job );
+			delete_transient( Job_Runner::LOCK_PREFIX . $job );
+		}
 	}
 
 	/**
-	 * Deletes the map revision and caches of the current site.
-	 *
-	 * The rendered maps are one transient per parameter set, so their names
-	 * are not known here; they are found by prefix. With a persistent object
-	 * cache the transients live there and expire by themselves.
+	 * Deletes the map revision and caches and the statistics of the current site.
 	 *
 	 * @return void
 	 */
 	private static function delete_map_caches(): void {
-		global $wpdb;
-
 		delete_option( Points::REVISION_OPTION );
-		delete_transient( Points::CACHE );
-
-		$names = $wpdb->get_col( // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- One-time lookup on uninstall.
-			$wpdb->prepare(
-				"SELECT option_name FROM {$wpdb->options} WHERE option_name LIKE %s",
-				$wpdb->esc_like( '_transient_' . Map_Renderer::CACHE_PREFIX ) . '%'
-			)
-		);
-
-		foreach ( $names as $name ) {
-			delete_transient( substr( (string) $name, strlen( '_transient_' ) ) );
-		}
-
-		if ( function_exists( 'wp_cache_supports' ) && wp_cache_supports( 'flush_group' ) ) {
-			wp_cache_flush_group( Grid::CACHE_GROUP );
-		}
+		Caches::delete_map_caches();
+		Statistics::flush();
 	}
 
 	/**

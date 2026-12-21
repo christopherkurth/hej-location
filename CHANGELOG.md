@@ -7,6 +7,58 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.8.0] - 2026-12-21
+
+### Added
+
+- Tab "Statistics" (Settings → Places & Location, `manage_options`, no form): published posts with a
+  location per enabled post type ("8 of 228"), public and private; number of countries; top 5
+  places and countries, public and private apart. One aggregation query per site
+  (`Stats\Statistics`), cached in `hej_location_stats` with the map revision. Two columns: the
+  figures left, the map with its legend right and sticky while scrolling; one column below about
+  1200 px. A small button group next to the legend chooses the frame (Automatic, Europe, World) through
+  `?region=` (whitelist, plain links, no JavaScript needed).
+- Admin mode of the dot map (`Map\Renderer::render_admin()`, only in the tab Statistics): private
+  places as dashed rings, mixed places as a dot with a ring, with a legend for the shapes. Own cache
+  prefix `hej_location_map_admin_`, no live update, no `hej_location/map_svg` filter; not reachable
+  through shortcode, blocks or elements. Only output coordinates (`geo_*`).
+- "At a Glance" on the dashboard: "8 posts with a location" and "4 countries" (public and private
+  summed, no place names) for users with `edit_posts`, linked to the tab Statistics with
+  `manage_options`, with Dashicons like core's entries. Setting "Show in “At a Glance”" (tab
+  General, `glance`, default on).
+- Cleanup tools in the tab Advanced, each with a dry run first: invalid 0/0 Geodata on posts
+  without a HEJ Location location, duplicated location meta (equal values merged, `geo_public` →
+  the restrictive 0, other conflicts only reported), caches (maps, points, grids, statistics,
+  name of the current location, `_hej_location_parts`). The real run needs the token of the dry
+  run. REST `hej-location/v1/cleanup/…`, WP-CLI `wp hej-location cleanup
+  <null-island|duplicates|caches|all> [--dry-run] [--all-post-types] [--yes]`, action
+  `hej_location/caches_flushed`.
+- Privacy: suggested text for the privacy policy guide; personal data export of the current
+  location the user set on the current site (with a note on the user's posts with a location) and
+  erasure of it. Post locations stay with their posts.
+- `readme.txt` for WordPress.org, with "External services" (GeoNames download) and credits.
+- Release workflow `.github/workflows/release.yml` for tags `major.minor.patch`: version check
+  (`bin/check-version.sh`), build, ZIP by `.distignore` (`bin/build-release.sh`, `composer
+  release`), GitHub release with the changelog section, pre-release below 1.0.0. A WordPress.org
+  deploy job is prepared and runs only from 1.0.0 with the SVN secrets; `.wordpress-org/` for the
+  plugin page images.
+- Lint workflow: job `plugin-check` with `WordPress/plugin-check-action` on the release folder.
+
+### Changed
+
+- The menu entry below Settings is named "Places & Location" (translatable, de_DE "Orte &
+  Standort"), like the author's other plugins with descriptive names. The page heading stays
+  "HEJ Location"; the slug and every link to the page are unchanged.
+- Bundled data is stored unpacked (`data/places-base.tsv`, `data/names-cities15000.tsv`,
+  `data/map-countries.raster`), as WordPress.org allows no compressed files in a plugin; the ZIP
+  stays about 0.6 MB. The content is unchanged: `data-info.json` lists the earlier hashes
+  (`previous_sha256`), so no reimport or "new names" hint follows.
+- "Recalculate place names" finds its posts with a direct query and an ID cursor instead of
+  `WP_Query` with `suppress_filters`, so query filters (for example of multilingual plugins) can
+  neither hide posts nor trip Plugin Check.
+- `wp hej-location map flush` also deletes the cached maps; the uninstaller removes the statistics
+  and the cleanup job states too. One class (`Cleanup\Caches`) knows all caches.
+
 ## [0.7.0] - 2026-12-21
 
 ### Added
@@ -399,7 +451,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - German translation (de_DE).
 - Development tools: PHPCS (WPCS 3), PHPStan level 6, GitHub Actions workflow.
 
-[Unreleased]: https://github.com/christopherkurth/hej-location/compare/0.7.0...HEAD
+[Unreleased]: https://github.com/christopherkurth/hej-location/compare/0.8.0...HEAD
+[0.8.0]: https://github.com/christopherkurth/hej-location/compare/0.7.0...0.8.0
 [0.7.0]: https://github.com/christopherkurth/hej-location/compare/0.6.1...0.7.0
 [0.6.1]: https://github.com/christopherkurth/hej-location/compare/0.6.0...0.6.1
 [0.6.0]: https://github.com/christopherkurth/hej-location/compare/0.5.0...0.6.0

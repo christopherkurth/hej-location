@@ -226,7 +226,7 @@ final class Status {
 		$status = self::get();
 
 		// Unknown data gets its own hint ("please update"), not this one.
-		return null !== $status && in_array( $status['dataset'], self::FULL_DATASETS, true ) && Data_Info::get()['names_hash'] !== $status['names_hash'];
+		return null !== $status && in_array( $status['dataset'], self::FULL_DATASETS, true ) && ! Data_Info::is_current( Data_Info::NAMES_FILE, $status['names_hash'] );
 	}
 
 	/**

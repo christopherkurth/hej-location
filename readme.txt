@@ -1,0 +1,148 @@
+=== HEJ Location ===
+Contributors: christopherkx
+Tags: location, geolocation, map, privacy, geodata
+Requires at least: 6.7
+Tested up to: 7.2
+Requires PHP: 8.3
+Stable tag: 0.8.0
+License: GPLv2 or later
+License URI: https://www.gnu.org/licenses/gpl-2.0.html
+
+Add places to posts of any type, privacy first: exact coordinates stay private, only the precision you choose is public. With dot map.
+
+== Description ==
+
+HEJ Location lets authors add where a post was written, to posts of any post type you enable. It is built privacy first: the exact coordinates are kept inside the site, and only a coarser level that you choose (for example the town or the region) is ever shown, and only for locations marked as public.
+
+= Entering a location =
+
+* A panel in the block editor and a meta box in the classic editor.
+* Use the position of your device, the GPS data of the featured image or of images in the post, search the place database, or type coordinates.
+* Every way gives a suggestion you can adjust: name, precision, public or private.
+* Existing Geodata (`geo_latitude`, `geo_longitude`, …) of other plugins can be adopted.
+
+= Privacy =
+
+* Two precisions: how exactly coordinates are stored, and how exactly they are shown (exact, locality, region, country). The output is never finer than the storage.
+* A location without the public flag is private and never leaves the site: not in the REST API, not on the front end, not in structured data.
+* No external services at run time. Maps are drawn on your server, place names come from a local database.
+
+= Current location =
+
+* Optionally show where you are right now ("Currently in Jena"), set from the dashboard or taken from a fresh post. Shown only for a period you choose and at its own precision.
+* On multisite, a site can follow the current location of another site.
+
+= Dot map =
+
+* A dot map of all public post locations as SVG, without map tiles or JavaScript libraries: world, continents, countries or automatic.
+* Accessible: keyboard navigation, labels and a list for screen readers.
+
+= Output =
+
+* Blocks "Dot map", "Current location" and "Post location", shortcodes, classic widgets and Bricks Builder elements and dynamic tags.
+* Public locations in the REST API (`hej_location` field), as microformats (`h-adr`), as Schema.org `Place` for SEOPress, and as `location` for ActivityPub.
+
+= For administrators =
+
+* Statistics: posts with a location per post type, public and private, top places and countries, and a map that also marks private places (only in the admin).
+* "At a Glance" on the dashboard shows how many posts have a location.
+* Cleanup tools with a dry run: invalid 0/0 Geodata, duplicated meta fields, caches. Also available as WP-CLI commands.
+* WP-CLI commands for the place database, place names, the current location, maps and the cleanup.
+* Suggested text for the privacy policy and support for the personal data export and erasure of WordPress.
+
+== Installation ==
+
+1. Upload the plugin folder to `/wp-content/plugins/` or install it through the Plugins screen.
+2. Activate it (on multisite also network-wide).
+3. Go to Settings → Places & Location and choose the post types that can have a location and the precisions.
+4. Optional: in the tab "Place database", agree to download the full place database for names of smaller places. Without it, the plugin knows countries, regions, capitals and cities with 15,000 or more inhabitants.
+
+== Frequently Asked Questions ==
+
+= Are exact coordinates ever published? =
+
+No. They are stored with the post for name lookups only. Everything that is shown uses the output precision, and only for public locations.
+
+= Does the plugin call external services? =
+
+Only one, and only after you agree: the one-time download of the full place database from GeoNames. See "External services" below. Maps and place names work without any external request.
+
+= Does it work with other location plugins? =
+
+It uses the WordPress Geodata fields (`geo_latitude`, `geo_longitude`, `geo_address`, `geo_public`), so other plugins and themes can read public locations. It only deletes Geodata of its own posts when it is uninstalled, and only if you opt in.
+
+= What happens to my data when I delete the plugin? =
+
+Settings, caches and the place database are always removed. The locations of your posts are only removed if you turn on "Also remove all location data when the plugin is deleted" in the tab Advanced.
+
+= Does it work on multisite? =
+
+Yes. Settings are per site, the place database is shared by the network, and a site can follow the current location of another site.
+
+== External services ==
+
+This plugin connects to one external service, and only after an administrator agrees to it.
+
+**GeoNames place database (download.geonames.org)**
+
+* What: the plugin downloads the file `cities500.zip` (or the smaller `cities1000.zip`) with the names and coordinates of places with 500 (or 1,000) or more inhabitants, to look up place names locally.
+* When: only when an administrator ticks the consent and starts "Update the place database" in Settings → Places & Location → Place database, or runs `wp hej-location db import`. It is never downloaded automatically.
+* What is sent: a normal HTTPS download request from your server. GeoNames receives the IP address of your server. No data about your posts, users or visitors is sent.
+* Provider: GeoNames, https://www.geonames.org/ — terms of use and license (Creative Commons Attribution 4.0): https://www.geonames.org/export/ and https://creativecommons.org/licenses/by/4.0/ — about GeoNames: https://www.geonames.org/about.html
+
+There are no other external requests: maps are drawn on your server and no map tiles, fonts or scripts are loaded from elsewhere.
+
+== Credits ==
+
+* Place data: [GeoNames](https://www.geonames.org/), licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The bundled base data (countries, regions, capitals, names of cities with 15,000 or more inhabitants) is derived from it.
+* Map data: [Natural Earth](https://www.naturalearthdata.com/) "Admin 0 – Countries" 1:50m, public domain.
+
+== Screenshots ==
+
+1. The location panel in the block editor.
+2. A dot map of public post locations.
+3. The dashboard widget "Update location".
+4. The tab Statistics with the admin map.
+5. The settings page.
+
+== Changelog ==
+
+= 0.8.0 =
+* Added: tab Statistics with figures per post type, top places and countries and an admin map that marks private places by shape (frame Automatic, Europe or World).
+* Changed: the menu entry is now Settings → Places & Location.
+* Added: entries in "At a Glance" on the dashboard.
+* Added: cleanup tools with dry run (0/0 Geodata, duplicated meta, caches) and `wp hej-location cleanup`.
+* Added: suggested privacy policy text, personal data export and erasure of the current location.
+* Added: readme.txt, release workflow and Plugin Check.
+
+= 0.7.0 =
+* Added: public locations in the REST API, microformats, Schema.org (SEOPress) and ActivityPub, all from one source.
+
+= 0.6.1 =
+* Fixed: a checkout without a JavaScript build no longer breaks.
+
+= 0.6.0 =
+* Added: blocks, Bricks elements and tags, classic widgets, post location output, map colours and legend, live current location on maps.
+
+= 0.5.0 =
+* Added: dot map as SVG (shortcode, theme function, WP-CLI).
+
+= 0.4.0 =
+* Added: current location with dashboard widget, follow model for multisite and shortcode.
+
+= 0.3.1 =
+* Added: location marker and filter in the post list.
+
+= 0.3.0 =
+* Added: location panel in the block editor and meta box, GPS from images, adoption of existing Geodata.
+
+= 0.2.0 =
+* Added: local place database based on GeoNames.
+
+= 0.1.0 =
+* First version: data model, settings, uninstall.
+
+== Upgrade Notice ==
+
+= 0.8.0 =
+Statistics, cleanup tools and privacy tools. No data changes on update.

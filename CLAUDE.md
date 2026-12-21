@@ -52,7 +52,7 @@ on WordPress.org. Works per site; may be network-activated on multisite.
   The cached name (`Current\Resolver`) is keyed by revision and `set_at`, so following sites never
   show an old name.
 - Dot map: `Map\Renderer` is the only renderer (shortcode, `hej_location_map()`, later blocks). It
-  reads only `Map\Points` (public, published, no password, enabled types, `geo_*` output
+  reads only `Map\Points` (or, in the admin mode, the rows of `Stats\Statistics`) (public, published, no password, enabled types, `geo_*` output
   coordinates, marker `_hej_location_exact` required) and moves every place to a grid node.
   Country-precision places are listed, never drawn. The current location appears only at its public
   level, in use and not stale, never at level country; the map shows grid nodes, never coordinates.
@@ -82,6 +82,22 @@ on WordPress.org. Works per site; may be network-activated on multisite.
   type; coordinates only `geo_*`, none at precision country. Filter `hej_location/public_location` may
   only reduce (enforced). No own JSON-LD. ActivityPub: foreign `geo_*` (no marker) on enabled types kept
   only with `geo_public` 1, published, no password, not 0/0; data never changed.
+- Statistics: `Stats\Statistics` is one aggregation query per site (published posts of enabled types,
+  public = `geo_public` 1 and no password), cached in `hej_location_stats` `{ rev, data }` with the map
+  revision; only `geo_*` coordinates. Shown in the tab Statistics (`manage_options`) and, summed and
+  without place names, in "At a Glance" (`edit_posts`, setting `glance`).
+- Admin map: `Map\Renderer::render_admin()` is the only admin mode (rows from `Statistics`, private
+  places by shape: dashed ring, mixed dot with ring). Own prefix `hej_location_map_admin_` (never the
+  public transient, never matched by `stored_args()`), no live endpoint, no `map_svg` filter, only
+  called from the tab Statistics; `args()` has no admin switch.
+- Cleanup (`Cleanup\*`, tab Advanced, `wp hej-location cleanup`): always a dry run first; the real run
+  in the browser needs the dry run's token. 0/0 `geo_*` only on posts without `_hej_location_exact`;
+  duplicates: equal values merged, `geo_public` conflicts → `0`, other conflicts only reported.
+  `Cleanup\Caches` is the one list of caches (uninstaller and `map flush` use it).
+- Privacy (`Privacy\*`): policy text on `admin_init`; export and erasure only of the current site's own
+  current location set by the user (`set_by`), never other sites; post locations stay with the posts.
+- Bundled data is unpacked (WordPress.org forbids compressed files; `.bin` counts as an application):
+  `*.tsv` and `map-countries.raster`. `data-info.json` may list `previous_sha256` of the same content.
 - Bricks is a theme: `Bricks\Integration` hooks in on `after_setup_theme` only if `\Bricks\Elements`
   exists; PHPStan knows Bricks through `tests/phpstan/bricks-stubs.php`. `map.js`/`current.js` expose
   idempotent `window.hejLocationMapInit()` / `hejLocationCurrentInit()` for the builder (`$scripts`).
@@ -126,6 +142,12 @@ PHP: Homebrew CLI PHP works for Composer. WP-CLI needs MAMP's PHP:
   `.cache/naturalearth/`; needs `build-data` once)
 - `wp hej-location map render --region=… --output=tests/output/x.svg|.html`, `map stats`, `map flush`
   (`tests/output/` is gitignored)
+- `wp hej-location cleanup <null-island|duplicates|caches|all> [--dry-run] [--all-post-types] [--yes]`
+  (on Site 2 only `--dry-run`; the user runs real cleanups)
+- `composer release` (npm ci, build, `bin/build-release.sh` → `dist/`), `bin/build-release.sh --dir-only`,
+  `bin/check-version.sh <version>`; Plugin Check on the release files:
+  `wp plugin check "$PWD/dist/hej-location" --slug=hej-location` (0 errors; warnings justified in the
+  release notes of 0.8.0: prefix detection, `load_plugin_textdomain` for bundled de_DE, table names in SQL)
 
 After every change to PHP files run `composer lint` and `composer analyse`
 and fix everything before reporting a task as done.
@@ -136,6 +158,18 @@ The repository uses the SHA-256 object format. `actions/checkout` cannot
 fetch from it, so `.github/workflows/lint.yml` checks out with plain git
 (`git init --object-format=sha256`, fetch, `checkout --detach FETCH_HEAD`).
 Any other action that checks out the repository itself needs the same workaround.
+
+## Release rules
+
+- `.distignore` is the one rule for what ships (`bin/build-release.sh` locally and in CI, the WordPress.org
+  deploy). New dev-only files go there.
+- Versions: plugin header, `HEJ_LOCATION_VERSION`, `readme.txt` Stable tag, `package.json` and both fields
+  of `package-lock.json`; `bin/check-version.sh` must pass, and `CHANGELOG.md` needs the section (it is the
+  release text). `readme.txt` gets a shortened changelog entry and an upgrade notice.
+- Tags are annotated (`git tag -a <ver> -m "…"`), pushed by the user. `release.yml` makes a GitHub release
+  (pre-release below 1.0.0). The WordPress.org deploy runs only from 1.0.0 with the secrets
+  `SVN_USERNAME`/`SVN_PASSWORD`.
+- Before a release: Plugin Check on `dist/hej-location` without errors.
 
 ## Coding rules
 

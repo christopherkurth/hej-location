@@ -20,7 +20,7 @@ defined( 'ABSPATH' ) || exit;
  * One option per site. Every reader goes through get(), so a missing or
  * partial option always falls back to the defaults.
  *
- * @phpstan-type SettingsArray array{post_types: string[], storage_precision: string, output_precision: string, name_format: string, schema: bool, delete_data: bool, current_enabled: bool, current_source_site: int, current_precision: string, current_ttl: int, current_stale_mode: string}
+ * @phpstan-type SettingsArray array{post_types: string[], storage_precision: string, output_precision: string, name_format: string, schema: bool, glance: bool, delete_data: bool, current_enabled: bool, current_source_site: int, current_precision: string, current_ttl: int, current_stale_mode: string}
  */
 final class Settings {
 
@@ -75,7 +75,7 @@ final class Settings {
 	 * @var array<string, string[]>
 	 */
 	public const array TAB_FIELDS = array(
-		'general'  => array( 'post_types', 'storage_precision', 'output_precision', 'name_format', 'schema' ),
+		'general'  => array( 'post_types', 'storage_precision', 'output_precision', 'name_format', 'schema', 'glance' ),
 		'current'  => array( 'current_enabled', 'current_source_site', 'current_precision', 'current_ttl', 'current_stale_mode' ),
 		'advanced' => array( 'delete_data' ),
 	);
@@ -128,6 +128,7 @@ final class Settings {
 			'output_precision'    => Precision::LOCALITY->value,
 			'name_format'         => 'locality_country',
 			'schema'              => true,
+			'glance'              => true,
 			'delete_data'         => false,
 			'current_enabled'     => false,
 			'current_source_site' => 0,
@@ -347,7 +348,7 @@ final class Settings {
 		// Checkboxes are missing from the request when unchecked, so a missing
 		// key means false/empty here, not "keep the default". Only for the
 		// fields of the submitted form: the other tabs did not send theirs.
-		foreach ( array( 'schema', 'delete_data', 'current_enabled' ) as $key ) {
+		foreach ( array( 'schema', 'glance', 'delete_data', 'current_enabled' ) as $key ) {
 			if ( in_array( $key, $fields, true ) ) {
 				$input[ $key ] = ! empty( $input[ $key ] );
 			}
@@ -403,6 +404,7 @@ final class Settings {
 			'output_precision'    => self::pick( $values['output_precision'] ?? null, $precisions, $defaults['output_precision'] ),
 			'name_format'         => self::pick( $values['name_format'] ?? null, self::NAME_FORMATS, $defaults['name_format'] ),
 			'schema'              => isset( $values['schema'] ) ? (bool) $values['schema'] : $defaults['schema'],
+			'glance'              => isset( $values['glance'] ) ? (bool) $values['glance'] : $defaults['glance'],
 			'delete_data'         => isset( $values['delete_data'] ) ? (bool) $values['delete_data'] : $defaults['delete_data'],
 			'current_enabled'     => isset( $values['current_enabled'] ) ? (bool) $values['current_enabled'] : $defaults['current_enabled'],
 			'current_source_site' => isset( $values['current_source_site'] ) && is_numeric( $values['current_source_site'] ) ? max( 0, (int) $values['current_source_site'] ) : $defaults['current_source_site'],

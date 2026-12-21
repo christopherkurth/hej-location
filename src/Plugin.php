@@ -9,15 +9,20 @@ declare(strict_types=1);
 
 namespace HejChris\Location;
 
+// Before the long use list: Plugin Check looks for this guard near the top.
+defined( 'ABSPATH' ) || exit;
+
 use HejChris\Location\Admin\Build_Notice;
 use HejChris\Location\Admin\Database_Notice;
 use HejChris\Location\Admin\Database_Section;
+use HejChris\Location\Admin\Glance;
 use HejChris\Location\Admin\List_Filter;
 use HejChris\Location\Admin\List_Screen;
 use HejChris\Location\Admin\List_State;
 use HejChris\Location\Blocks\Blocks;
 use HejChris\Location\Bricks\Integration as Bricks_Integration;
 use HejChris\Location\Cli\Adopt_Command;
+use HejChris\Location\Cli\Cleanup_Command;
 use HejChris\Location\Cli\Current_Command;
 use HejChris\Location\Cli\Db_Command;
 use HejChris\Location\Cli\Map_Command;
@@ -44,7 +49,11 @@ use HejChris\Location\Map\Shortcode as Map_Shortcode;
 use HejChris\Location\Media\Attachment_Gps;
 use HejChris\Location\Media\Gps_Notice;
 use HejChris\Location\Meta\Meta_Registry;
+use HejChris\Location\Privacy\Eraser;
+use HejChris\Location\Privacy\Exporter;
+use HejChris\Location\Privacy\Policy_Text;
 use HejChris\Location\Rest\Attachments_Controller;
+use HejChris\Location\Rest\Cleanup_Controller;
 use HejChris\Location\Rest\Current_Controller;
 use HejChris\Location\Rest\Database_Controller;
 use HejChris\Location\Rest\Location_Controller;
@@ -56,7 +65,6 @@ use HejChris\Location\Settings\Settings;
 use HejChris\Location\Settings\Settings_Page;
 use HejChris\Location\Widgets\Widgets;
 
-defined( 'ABSPATH' ) || exit;
 
 /**
  * Connects all parts to their WordPress hooks.
@@ -89,6 +97,7 @@ final class Plugin {
 		( new Upgrader() )->register();
 		( new Database_Controller() )->register();
 		( new Places_Controller() )->register();
+		( new Cleanup_Controller() )->register();
 		( new Location_Controller( $settings ) )->register();
 
 		$store = new Store();
@@ -125,6 +134,10 @@ final class Plugin {
 		( new Attachments_Controller( $gps ) )->register();
 		( new Microblog( $settings ) )->register();
 
+		// Privacy tools call these outside the admin too (cron, REST).
+		( new Exporter( $settings, $store ) )->register();
+		( new Eraser( $store ) )->register();
+
 		if ( is_admin() ) {
 			$assets = new Assets( $settings );
 			$assets->register();
@@ -134,6 +147,8 @@ final class Plugin {
 			( new Settings_Page( $settings, new Database_Section() ) )->register();
 			( new Database_Notice() )->register();
 			( new Build_Notice() )->register();
+			( new Glance( $settings ) )->register();
+			( new Policy_Text() )->register();
 
 			$list_screen = new List_Screen( $settings );
 			( new List_State( $list_screen, $repository ) )->register();
@@ -147,6 +162,7 @@ final class Plugin {
 			\WP_CLI::add_command( 'hej-location adopt', Adopt_Command::class );
 			\WP_CLI::add_command( 'hej-location current', Current_Command::class );
 			\WP_CLI::add_command( 'hej-location map', Map_Command::class );
+			\WP_CLI::add_command( 'hej-location cleanup', Cleanup_Command::class );
 		}
 	}
 

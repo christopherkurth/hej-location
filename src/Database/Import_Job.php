@@ -431,20 +431,20 @@ final class Import_Job implements Job {
 	 */
 	private function names( array $data, float $deadline ): Step_Result {
 		$path = Data_Info::path( Data_Info::NAMES_FILE );
-		$gz   = is_readable( $path ) ? gzopen( $path, 'rb' ) : false;
+		$file = is_readable( $path ) ? fopen( $path, 'rb' ) : false; // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fopen -- Reads a bundled file of this plugin line by line from an offset; WP_Filesystem has no streaming read.
 
-		if ( false === $gz ) {
+		if ( false === $file ) {
 			throw new RuntimeException( esc_html__( 'The bundled name list is missing.', 'hej-location' ) );
 		}
 
-		gzseek( $gz, (int) $data['names_offset'] );
+		fseek( $file, (int) $data['names_offset'] );
 
 		$writer = new Row_Writer( Schema::NEW );
 		$lines  = 0;
 		$eof    = false;
 
 		while ( true ) {
-			$line = gzgets( $gz );
+			$line = fgets( $file );
 
 			if ( false === $line ) {
 				$eof = true;
@@ -464,8 +464,8 @@ final class Import_Job implements Job {
 		}
 
 		$writer->flush();
-		$data['names_offset'] = (int) gztell( $gz );
-		gzclose( $gz );
+		$data['names_offset'] = (int) ftell( $file );
+		fclose( $file ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fclose -- Pairs with the fopen() above.
 
 		if ( ! $eof ) {
 			return new Step_Result( $data, false, 0.93, __( 'Adding German and English place names …', 'hej-location' ) );

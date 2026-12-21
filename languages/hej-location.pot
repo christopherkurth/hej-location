@@ -8,14 +8,16 @@ msgstr ""
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "MIME-Version: 1.0\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"POT-Creation-Date: 2026-12-21T21:14:57+00:00\n"
-"Project-Id-Version: HEJ Location 0.6.1\n"
+"POT-Creation-Date: 2026-12-21T22:31:19+00:00\n"
+"Project-Id-Version: HEJ Location 0.8.0\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/hej-location\n"
 "X-Domain: hej-location\n"
 "X-Generator: WP-CLI 3.0.1\n"
 
 #. Plugin Name of the plugin
 #: hej-location.php:3
+#: src/Privacy/Eraser.php:72
+#: src/Privacy/Exporter.php:88
 msgid "HEJ Location"
 msgstr ""
 
@@ -45,6 +47,60 @@ msgstr ""
 msgid "HEJ Location: build missing – run %1$s. Without it, these scripts are not loaded: %2$s."
 msgstr ""
 
+#: src/Admin/Cleanup_Section.php:60
+msgid "Invalid 0/0 Geodata"
+msgstr ""
+
+#: src/Admin/Cleanup_Section.php:61
+msgid "Removes Geodata (geo_*) at the coordinates 0/0 from posts of the enabled post types that have no HEJ Location location. Such data is a broken leftover of other apps and is never shown. Posts with a location of this plugin are not touched."
+msgstr ""
+
+#: src/Admin/Cleanup_Section.php:64
+msgid "Duplicated meta fields"
+msgstr ""
+
+#: src/Admin/Cleanup_Section.php:65
+msgid "Reduces location fields that exist more than once on a post to one. Equal values are simply merged; for different visibility values the private one wins. Other different values are not changed, only listed."
+msgstr ""
+
+#: src/Admin/Cleanup_Section.php:68
+msgid "Caches"
+msgstr ""
+
+#: src/Admin/Cleanup_Section.php:69
+msgid "Resets the cached maps, map points, statistics, place parts and the name of the current location. Nothing is lost: everything is rebuilt when it is needed next."
+msgstr ""
+
+#: src/Admin/Cleanup_Section.php:73
+msgid "Clean up"
+msgstr ""
+
+#: src/Admin/Cleanup_Section.php:74
+msgid "Each tool first runs a check that changes nothing and lists what it would do. Only then can you start the cleanup."
+msgstr ""
+
+#: src/Admin/Cleanup_Section.php:81
+msgid "Check (dry run)"
+msgstr ""
+
+#: src/Admin/Cleanup_Section.php:82
+msgid "Clean up now"
+msgstr ""
+
+#: src/Admin/Cleanup_Section.php:83
+#: src/Admin/Database_Section.php:143
+#: src/Admin/Database_Section.php:191
+#: build/dashboard.js:12
+#: build/dashboard.js:17
+#: build/editor.js:11
+#: build/metabox.js:11
+msgid "Cancel"
+msgstr ""
+
+#: src/Admin/Cleanup_Section.php:93
+msgid "These tools need JavaScript. On the command line: wp hej-location cleanup null-island|duplicates|caches|all --dry-run"
+msgstr ""
+
 #: src/Admin/Current_Section.php:75
 msgid "The place where you are right now, shown on your site. It is set in the dashboard or taken from fresh posts with a public location, and it expires after a period."
 msgstr ""
@@ -64,7 +120,7 @@ msgid "The chosen source cannot be followed any more (HEJ Location is not active
 msgstr ""
 
 #: src/Admin/Current_Section.php:109
-#: src/Settings/Settings_Page.php:261
+#: src/Settings/Settings_Page.php:275
 msgid "Use current location"
 msgstr ""
 
@@ -122,7 +178,7 @@ msgid "Hide"
 msgstr ""
 
 #: src/Admin/Current_Section.php:221
-#: src/Settings/Settings_Page.php:300
+#: src/Settings/Settings_Page.php:314
 msgid "After the period"
 msgstr ""
 
@@ -194,15 +250,6 @@ msgstr ""
 
 #: src/Admin/Database_Section.php:142
 msgid "Resume"
-msgstr ""
-
-#: src/Admin/Database_Section.php:143
-#: src/Admin/Database_Section.php:191
-#: build/dashboard.js:12
-#: build/dashboard.js:17
-#: build/editor.js:11
-#: build/metabox.js:11
-msgid "Cancel"
 msgstr ""
 
 #: src/Admin/Database_Section.php:149
@@ -319,15 +366,34 @@ msgstr ""
 msgid "%1$s · by %2$s on %3$s"
 msgstr ""
 
+#. translators: %s: number of posts with a location
+#: src/Admin/Glance.php:89
+#, php-format
+msgid "%s post with a location"
+msgid_plural "%s posts with a location"
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: %s: number of countries
+#: src/Admin/Glance.php:97
+#, php-format
+msgid "%s country"
+msgid_plural "%s countries"
+msgstr[0] ""
+msgstr[1] ""
+
 #: src/Admin/List_Filter.php:66
 msgid "All locations"
 msgstr ""
 
 #: src/Admin/List_Filter.php:67
+#: src/Admin/Stats_Section.php:95
 msgid "With location"
 msgstr ""
 
 #: src/Admin/List_Filter.php:68
+#: src/Admin/Stats_Section.php:96
+#: src/Admin/Stats_Section.php:229
 #: build/dashboard.js:10
 #: build/editor.js:7
 #: build/metabox.js:7
@@ -335,6 +401,8 @@ msgid "Public"
 msgstr ""
 
 #: src/Admin/List_Filter.php:69
+#: src/Admin/Stats_Section.php:97
+#: src/Admin/Stats_Section.php:230
 msgid "Private"
 msgstr ""
 
@@ -378,10 +446,97 @@ msgstr ""
 msgid "%s (private)"
 msgstr ""
 
+#: src/Admin/Stats_Section.php:80
+msgid "No post types are enabled yet. Choose them in the tab General."
+msgstr ""
+
+#: src/Admin/Stats_Section.php:87
+msgid "Published posts of the enabled post types. Private locations are only shown here."
+msgstr ""
+
+#: src/Admin/Stats_Section.php:90
+msgid "Posts with a location"
+msgstr ""
+
+#: src/Admin/Stats_Section.php:94
+msgid "Post type"
+msgstr ""
+
+#. translators: 1: posts with a location, 2: published posts
+#: src/Admin/Stats_Section.php:110
+#, php-format
+msgid "%1$s of %2$s"
+msgstr ""
+
+#. translators: %s: number of countries
+#: src/Admin/Stats_Section.php:130
+#, php-format
+msgid "Locations in %s country."
+msgid_plural "Locations in %s countries."
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/Admin/Stats_Section.php:139
+msgid "Top 5 places"
+msgstr ""
+
+#: src/Admin/Stats_Section.php:144
+msgid "Top 5 countries"
+msgstr ""
+
+#: src/Admin/Stats_Section.php:153
+#: build/blocks.js:1
+msgid "Map"
+msgstr ""
+
+#: src/Admin/Stats_Section.php:162
+msgid "Map of all post locations, public and private"
+msgstr ""
+
+#: src/Admin/Stats_Section.php:194
+msgctxt "map frame"
+msgid "Automatic"
+msgstr ""
+
+#: src/Admin/Stats_Section.php:195
+msgctxt "map frame"
+msgid "Europe"
+msgstr ""
+
+#: src/Admin/Stats_Section.php:196
+msgctxt "map frame"
+msgid "World"
+msgstr ""
+
+#: src/Admin/Stats_Section.php:199
+msgid "Map frame"
+msgstr ""
+
+#: src/Admin/Stats_Section.php:239
+msgid "None yet."
+msgstr ""
+
+#: src/Admin/Stats_Section.php:246
+#: src/Cli/Adopt_Command.php:111
+#: src/Map/Renderer.php:734
+#: build/editor.js:11
+#: build/metabox.js:11
+msgid "private"
+msgstr ""
+
+#. translators: %s: number of posts
+#: src/Admin/Stats_Section.php:253
+#: src/Map/Renderer.php:886
+#, php-format
+msgid "%s post"
+msgid_plural "%s posts"
+msgstr[0] ""
+msgstr[1] ""
+
 #: src/Bricks/Current_Element.php:56
 #: src/Bricks/Dynamic_Tags.php:80
 #: src/Bricks/Map_Element.php:182
-#: src/Settings/Settings_Page.php:321
+#: src/Settings/Settings_Page.php:335
 #: build/blocks.js:2
 msgid "Current location"
 msgstr ""
@@ -572,7 +727,7 @@ msgid "Label"
 msgstr ""
 
 #: src/Bricks/Map_Element.php:153
-#: src/Map/Renderer.php:690
+#: src/Map/Renderer.php:804
 msgid "Map of post locations"
 msgstr ""
 
@@ -642,6 +797,56 @@ msgstr ""
 msgid "No public location."
 msgstr ""
 
+#. translators: %s: number of duplicated fields found so far
+#: src/Cleanup/Duplicates_Job.php:141
+#, php-format
+msgid "Checking meta fields … %s duplicates found so far"
+msgstr ""
+
+#. translators: %s: number of duplicated fields
+#: src/Cleanup/Duplicates_Job.php:227
+#, php-format
+msgid "Dry run: %s duplicated field found. Nothing was changed."
+msgid_plural "Dry run: %s duplicated fields found. Nothing was changed."
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: %s: number of fields
+#: src/Cleanup/Duplicates_Job.php:233
+#, php-format
+msgid "Done. %s duplicated field was reduced to one value."
+msgid_plural "Done. %s duplicated fields were reduced to one value."
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: %s: number of fields
+#: src/Cleanup/Duplicates_Job.php:241
+#, php-format
+msgid "%s field has different values and is left unchanged; please check it by hand."
+msgid_plural "%s fields have different values and are left unchanged; please check them by hand."
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/Cleanup/Null_Island_Job.php:119
+#, php-format
+msgid "Dry run: %s post has invalid 0/0 Geodata. Nothing was changed."
+msgid_plural "Dry run: %s posts have invalid 0/0 Geodata. Nothing was changed."
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/Cleanup/Null_Island_Job.php:121
+#, php-format
+msgid "Done. Invalid 0/0 Geodata was removed from %s post."
+msgid_plural "Done. Invalid 0/0 Geodata was removed from %s posts."
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: %s: number of posts found so far
+#: src/Cleanup/Null_Island_Job.php:133
+#, php-format
+msgid "Checking Geodata … %s found so far"
+msgstr ""
+
 #: src/Cli/Adopt_Command.php:66
 msgid "The post type is not enabled for locations."
 msgstr ""
@@ -655,13 +860,8 @@ msgid "no valid coordinates, skipped"
 msgstr ""
 
 #: src/Cli/Adopt_Command.php:111
+#: src/Map/Renderer.php:733
 msgid "public"
-msgstr ""
-
-#: src/Cli/Adopt_Command.php:111
-#: build/editor.js:11
-#: build/metabox.js:11
-msgid "private"
 msgstr ""
 
 #. translators: 1: number of posts, 2: number of skipped posts
@@ -687,7 +887,7 @@ msgid "Update location"
 msgstr ""
 
 #: src/Current/Dashboard_Widget.php:129
-#: src/Settings/Settings_Page.php:201
+#: src/Settings/Settings_Page.php:214
 msgid "Settings"
 msgstr ""
 
@@ -706,8 +906,8 @@ msgstr ""
 #. translators: %s: place name
 #. translators: %s: place name. Same text as the label of the current location on the map.
 #: src/Current/Dashboard_Widget.php:191
-#: src/Map/Renderer.php:729
-#: src/Map/Renderer.php:807
+#: src/Map/Renderer.php:863
+#: src/Map/Renderer.php:941
 #, php-format
 msgid "Current location: %s"
 msgstr ""
@@ -724,9 +924,11 @@ msgstr ""
 
 #. translators: 1: site name, 2: site address
 #. translators: 1: precision level, e.g. "Locality", 2: approximate accuracy, e.g. "about 1 km"
+#. translators: 1: post title, 2: post type
 #: src/Current/Network.php:198
-#: src/Settings/Settings_Page.php:443
-#, php-format
+#: src/Settings/Settings_Page.php:462
+#: assets/js/cleanup.js:116
+#, js-format,php-format
 msgid "%1$s (%2$s)"
 msgstr ""
 
@@ -895,7 +1097,7 @@ msgid "Another step of this task is still running. Please wait a moment."
 msgstr ""
 
 #. translators: Read by screen readers before the place name of a post.
-#: src/Location/Post_Renderer.php:204
+#: src/Location/Post_Renderer.php:222
 msgid "Location:"
 msgstr ""
 
@@ -931,20 +1133,20 @@ msgstr ""
 msgid "about 100 km"
 msgstr ""
 
-#: src/Map/Renderer.php:523
+#: src/Map/Renderer.php:589
 #: build/editor.js:11
 #: build/metabox.js:11
 msgid "Unnamed place"
 msgstr ""
 
 #. translators: 1, 2: place names
-#: src/Map/Renderer.php:539
+#: src/Map/Renderer.php:605
 #, php-format
 msgid "%1$s and %2$s"
 msgstr ""
 
 #. translators: 1, 2: place names, 3: number of further places
-#: src/Map/Renderer.php:545
+#: src/Map/Renderer.php:611
 #, php-format
 msgid "%1$s, %2$s and %3$s more"
 msgid_plural "%1$s, %2$s and %3$s more"
@@ -952,7 +1154,7 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: 1: place name, 2: number of posts
-#: src/Map/Renderer.php:557
+#: src/Map/Renderer.php:623
 #, php-format
 msgid "%1$s · %2$s post"
 msgid_plural "%1$s · %2$s posts"
@@ -960,47 +1162,49 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %s: smallest number of posts of the strongest level, e.g. "4+"
-#: src/Map/Renderer.php:634
+#: src/Map/Renderer.php:701
 #, php-format
 msgid "%s+"
 msgstr ""
 
 #. translators: 1: first, 2: last number of posts of a level, e.g. "2–3"
-#: src/Map/Renderer.php:637
+#: src/Map/Renderer.php:704
 #, php-format
 msgid "%1$s–%2$s"
 msgstr ""
 
-#: src/Map/Renderer.php:651
+#: src/Map/Renderer.php:718
 msgid "post"
 msgid_plural "posts"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/Map/Renderer.php:659
+#: src/Map/Renderer.php:726
 msgid "current location"
 msgstr ""
 
-#: src/Map/Renderer.php:667
+#: src/Map/Renderer.php:735
+msgid "public and private"
+msgstr ""
+
+#: src/Map/Renderer.php:753
 msgid "Legend:"
 msgstr ""
 
+#. translators: 1: label of a map dot, e.g. "Jena · 3 posts", 2: number of private posts among them
+#: src/Map/Renderer.php:827
+#, php-format
+msgid "%1$s (%2$s private)"
+msgstr ""
+
 #. translators: 1: number of posts with its noun, 2: number of places with its noun
-#: src/Map/Renderer.php:750
+#: src/Map/Renderer.php:884
 #, php-format
 msgid "%1$s at %2$s."
 msgstr ""
 
-#. translators: %s: number of posts
-#: src/Map/Renderer.php:752
-#, php-format
-msgid "%s post"
-msgid_plural "%s posts"
-msgstr[0] ""
-msgstr[1] ""
-
 #. translators: %s: number of places on the map. German needs the dative here ("an 5 Orten").
-#: src/Map/Renderer.php:754
+#: src/Map/Renderer.php:888
 #, php-format
 msgctxt "map summary: at … places"
 msgid "%s place"
@@ -1009,22 +1213,27 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: 1: number of posts, 2: list of countries
-#: src/Map/Renderer.php:762
+#: src/Map/Renderer.php:896
 #, php-format
 msgid "%1$s post only with a country: %2$s"
 msgid_plural "%1$s posts only with a country: %2$s"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/Map/Renderer.php:770
+#: src/Map/Renderer.php:904
+msgid "No post locations yet."
+msgstr ""
+
+#: src/Map/Renderer.php:904
 msgid "No public post locations yet."
 msgstr ""
 
-#: src/Map/Renderer.php:826
+#: src/Map/Renderer.php:960
 msgid "Arrow keys move between places, Escape closes the label."
 msgstr ""
 
 #: src/Media/Gps_Notice.php:64
+#: src/Privacy/Exporter.php:202
 msgid "Location"
 msgstr ""
 
@@ -1033,13 +1242,13 @@ msgid "This image contains GPS data."
 msgstr ""
 
 #. translators: 1: number of updated names, 2: number of posts checked
-#: src/Names/Recalculate_Job.php:159
+#: src/Names/Recalculate_Job.php:154
 #, php-format
 msgid "Done. %1$s of %2$s place names were recalculated."
 msgstr ""
 
 #. translators: 1: posts checked, 2: total posts
-#: src/Names/Recalculate_Job.php:172
+#: src/Names/Recalculate_Job.php:167
 #, php-format
 msgid "Recalculating place names … %1$s of %2$s posts"
 msgstr ""
@@ -1048,12 +1257,129 @@ msgstr ""
 msgid "GeoNames (local place database)"
 msgstr ""
 
+#: src/Privacy/Eraser.php:118
+msgid "Locations of posts belong to the posts and were kept."
+msgstr ""
+
+#: src/Privacy/Exporter.php:123
+#: src/Privacy/Exporter.php:175
+msgid "Note"
+msgstr ""
+
+#. translators: %s: name of the site that keeps the current location
+#: src/Privacy/Exporter.php:126
+#, php-format
+msgid "This site shows the current location of %s; it is stored there and exported with requests on that site."
+msgstr ""
+
+#: src/Privacy/Exporter.php:141
+msgid "Place"
+msgstr ""
+
+#: src/Privacy/Exporter.php:145
+msgid "Coordinates"
+msgstr ""
+
+#: src/Privacy/Exporter.php:149
+#: src/Settings/Settings_Page.php:240
+#: build/dashboard.js:10
+#: build/editor.js:7
+#: build/metabox.js:7
+msgid "Precision"
+msgstr ""
+
+#: src/Privacy/Exporter.php:153
+#: src/Settings/Settings_Page.php:279
+msgid "Source"
+msgstr ""
+
+#: src/Privacy/Exporter.php:157
+msgid "Time of the location"
+msgstr ""
+
+#: src/Privacy/Exporter.php:161
+msgid "Set at"
+msgstr ""
+
+#. translators: %s: number of posts
+#: src/Privacy/Exporter.php:178
+#, php-format
+msgid "%s of your posts on this site has a location. It belongs to the post and is exported and deleted with it."
+msgid_plural "%s of your posts on this site have a location. It belongs to the post and is exported and deleted with it."
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/Privacy/Exporter.php:203
+msgid "Location data of HEJ Location on this site."
+msgstr ""
+
+#: src/Privacy/Policy_Text.php:51
+msgid "Suggested text:"
+msgstr ""
+
+#: src/Privacy/Policy_Text.php:52
+msgid "Posts on this website can have a location. When an author adds one, the exact coordinates are stored with the post but are only used inside the website, for example to look up the place name. They are never shown."
+msgstr ""
+
+#: src/Privacy/Policy_Text.php:53
+msgid "A location is only shown when the author marks it as public, and then only at a coarser level chosen by the author (for example the town or the region, not the address). For a public location, the place name and the rounded coordinates appear on the post, on maps of this website, in its REST API, as structured data for search engines (Schema.org, microformats) and, if this website takes part in the Fediverse, in the copy of the post sent there (ActivityPub). Private locations are never published."
+msgstr ""
+
+#: src/Privacy/Policy_Text.php:54
+msgid "Locations can be taken from the GPS data of uploaded photos. The original image files may keep this data; it is only read when an author chooses to use it."
+msgstr ""
+
+#: src/Privacy/Policy_Text.php:55
+msgid "If the current location is switched on, this website shows where the author was last, at the level set in its settings and only for a limited period. It stores which user set it and when."
+msgstr ""
+
+#: src/Privacy/Policy_Text.php:56
+msgid "Place names come from a local copy of GeoNames. When an administrator agrees to download the full place database, the server of this website connects once to download.geonames.org; GeoNames then receives the IP address of the server, not that of visitors. Maps are drawn on this server without any external service."
+msgstr ""
+
 #: src/Rest/Attachments_Controller.php:70
 msgid "Attachment IDs, comma-separated."
 msgstr ""
 
 #: src/Rest/Attachments_Controller.php:81
 msgid "Read the files again instead of the cached data."
+msgstr ""
+
+#: src/Rest/Cleanup_Controller.php:169
+msgid "Please run the check again first: the data has changed or was not checked."
+msgstr ""
+
+#. translators: %s: number of cached maps
+#: src/Rest/Cleanup_Controller.php:227
+#, php-format
+msgid "%s cached map"
+msgid_plural "%s cached maps"
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: %s: number of posts
+#: src/Rest/Cleanup_Controller.php:232
+#, php-format
+msgid "place parts of %s post"
+msgid_plural "place parts of %s posts"
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: 1: number of cached maps with its noun, 2: place parts with the number of posts
+#: src/Rest/Cleanup_Controller.php:238
+#, php-format
+msgid "Dry run: %1$s and %2$s would be reset, plus the map points, statistics and the name of the current location. Everything is rebuilt when it is needed next."
+msgstr ""
+
+#. translators: 1: number of cached maps with its noun, 2: place parts with the number of posts
+#: src/Rest/Cleanup_Controller.php:242
+#, php-format
+msgid "Done. %1$s and %2$s were reset, as well as the map points, statistics and the name of the current location."
+msgstr ""
+
+#: src/Rest/Cleanup_Controller.php:257
+#: src/Rest/Database_Controller.php:233
+msgid "Unknown task."
 msgstr ""
 
 #: src/Rest/Current_Controller.php:124
@@ -1084,10 +1410,6 @@ msgstr ""
 msgid "The base data could not be loaded. The previous place database stays active."
 msgstr ""
 
-#: src/Rest/Database_Controller.php:233
-msgid "Unknown task."
-msgstr ""
-
 #: src/Rest/Location_Controller.php:66
 msgid "Post ID."
 msgstr ""
@@ -1116,214 +1438,224 @@ msgstr ""
 msgid "Beginning of the place name."
 msgstr ""
 
-#: src/Settings/Settings_Page.php:224
-msgid "Post types"
-msgstr ""
-
-#: src/Settings/Settings_Page.php:225
-#: src/Settings/Settings_Page.php:393
-msgid "Enabled post types"
-msgstr ""
-
-#: src/Settings/Settings_Page.php:227
-#: build/dashboard.js:10
-#: build/editor.js:7
-#: build/metabox.js:7
-msgid "Precision"
-msgstr ""
-
-#: src/Settings/Settings_Page.php:230
-msgid "Storage precision"
+#: src/Settings/Settings_Page.php:190
+msgid "Places & Location"
 msgstr ""
 
 #: src/Settings/Settings_Page.php:237
+msgid "Post types"
+msgstr ""
+
+#: src/Settings/Settings_Page.php:238
+#: src/Settings/Settings_Page.php:412
+msgid "Enabled post types"
+msgstr ""
+
+#: src/Settings/Settings_Page.php:243
+msgid "Storage precision"
+msgstr ""
+
+#: src/Settings/Settings_Page.php:250
 msgid "How precise coordinates are saved. Anything finer is discarded on save."
 msgstr ""
 
-#: src/Settings/Settings_Page.php:242
+#: src/Settings/Settings_Page.php:255
 msgid "Default output precision"
 msgstr ""
 
-#: src/Settings/Settings_Page.php:249
+#: src/Settings/Settings_Page.php:262
 msgid "How precise a location is shown, unless a post sets its own. It is never finer than the storage precision."
 msgstr ""
 
-#: src/Settings/Settings_Page.php:253
+#: src/Settings/Settings_Page.php:266
 msgid "Output"
 msgstr ""
 
-#: src/Settings/Settings_Page.php:254
-#: src/Settings/Settings_Page.php:469
+#: src/Settings/Settings_Page.php:267
+#: src/Settings/Settings_Page.php:488
 msgid "Place name format"
 msgstr ""
 
-#: src/Settings/Settings_Page.php:255
-#: src/Settings/Settings_Page.php:489
+#: src/Settings/Settings_Page.php:268
+#: src/Settings/Settings_Page.php:508
 msgid "Schema.org"
 msgstr ""
 
-#: src/Settings/Settings_Page.php:265
-msgid "Source"
+#: src/Settings/Settings_Page.php:269
+#: src/Settings/Settings_Page.php:526
+msgid "Dashboard"
 msgstr ""
 
-#: src/Settings/Settings_Page.php:278
+#: src/Settings/Settings_Page.php:292
 msgid "Precision of the current location"
 msgstr ""
 
-#: src/Settings/Settings_Page.php:286
+#: src/Settings/Settings_Page.php:300
 msgid "How precise the current location is shown. It is never finer than the level stored when it was set."
 msgstr ""
 
-#: src/Settings/Settings_Page.php:291
+#: src/Settings/Settings_Page.php:305
 msgid "Period"
 msgstr ""
 
-#: src/Settings/Settings_Page.php:302
+#: src/Settings/Settings_Page.php:316
 msgid "Uninstall"
 msgstr ""
 
-#: src/Settings/Settings_Page.php:303
-#: src/Settings/Settings_Page.php:507
+#: src/Settings/Settings_Page.php:317
+#: src/Settings/Settings_Page.php:544
 msgid "Location data"
 msgstr ""
 
-#: src/Settings/Settings_Page.php:320
+#: src/Settings/Settings_Page.php:334
 msgid "General"
 msgstr ""
 
-#: src/Settings/Settings_Page.php:322
+#: src/Settings/Settings_Page.php:336
+msgid "Statistics"
+msgstr ""
+
+#: src/Settings/Settings_Page.php:337
 msgid "Place database"
 msgstr ""
 
-#: src/Settings/Settings_Page.php:323
+#: src/Settings/Settings_Page.php:338
 msgid "Advanced"
 msgstr ""
 
-#: src/Settings/Settings_Page.php:328
+#: src/Settings/Settings_Page.php:343
 msgid "Settings sections"
 msgstr ""
 
-#: src/Settings/Settings_Page.php:342
+#: src/Settings/Settings_Page.php:361
 msgid "System status"
 msgstr ""
 
-#: src/Settings/Settings_Page.php:380
+#: src/Settings/Settings_Page.php:399
 msgid "Choose the post types that can have a location."
 msgstr ""
 
-#: src/Settings/Settings_Page.php:409
+#: src/Settings/Settings_Page.php:428
 msgid "(recommended)"
 msgstr ""
 
-#: src/Settings/Settings_Page.php:423
+#: src/Settings/Settings_Page.php:442
 msgid "Coarser levels protect your privacy: they show where you were, but not exactly where."
 msgstr ""
 
-#: src/Settings/Settings_Page.php:464
+#: src/Settings/Settings_Page.php:483
 msgid "Locality, Country"
 msgstr ""
 
-#: src/Settings/Settings_Page.php:465
+#: src/Settings/Settings_Page.php:484
 msgid "Locality, Region, Country"
 msgstr ""
 
-#: src/Settings/Settings_Page.php:476
+#: src/Settings/Settings_Page.php:495
 msgid "How automatic place names are built."
 msgstr ""
 
-#: src/Settings/Settings_Page.php:492
+#: src/Settings/Settings_Page.php:511
 msgid "Add Schema.org data for public locations"
 msgstr ""
 
-#: src/Settings/Settings_Page.php:494
+#: src/Settings/Settings_Page.php:513
 msgid "Helps search engines understand where a post was written. Private locations are never included."
 msgstr ""
 
-#: src/Settings/Settings_Page.php:510
-msgid "Also remove all location data when the plugin is deleted"
-msgstr ""
-
-#: src/Settings/Settings_Page.php:513
-msgid "Warning:"
-msgstr ""
-
-#: src/Settings/Settings_Page.php:514
-msgid "The locations of all posts on this site are deleted permanently and cannot be restored. Location fields of other plugins stay untouched. Without this option, only the settings are removed."
-msgstr ""
-
 #: src/Settings/Settings_Page.php:529
-msgid "HTTPS"
-msgstr ""
-
-#: src/Settings/Settings_Page.php:530
-msgid "This site uses HTTPS."
+msgid "Show in “At a Glance”"
 msgstr ""
 
 #: src/Settings/Settings_Page.php:531
-msgid "This site does not use HTTPS. Browsers only share the device location over HTTPS."
-msgstr ""
-
-#: src/Settings/Settings_Page.php:535
-msgid "PHP extension exif"
-msgstr ""
-
-#: src/Settings/Settings_Page.php:536
-msgid "Available. Locations can be read from photos."
-msgstr ""
-
-#: src/Settings/Settings_Page.php:537
-msgid "Not available. Locations cannot be read from photos."
-msgstr ""
-
-#: src/Settings/Settings_Page.php:541
-msgid "ZipArchive"
-msgstr ""
-
-#: src/Settings/Settings_Page.php:542
-msgid "Available. The place database is unpacked with ZipArchive."
-msgstr ""
-
-#: src/Settings/Settings_Page.php:543
-msgid "Not available. The place database is unpacked with PclZip, which is slower."
+msgid "Adds the number of posts with a location and of countries to the dashboard widget, for everyone who can edit posts. No place names."
 msgstr ""
 
 #: src/Settings/Settings_Page.php:547
-msgid "Uploads folder"
+msgid "Also remove all location data when the plugin is deleted"
 msgstr ""
 
-#: src/Settings/Settings_Page.php:548
-msgid "Writable. The place database can be downloaded."
+#: src/Settings/Settings_Page.php:550
+msgid "Warning:"
 msgstr ""
 
-#: src/Settings/Settings_Page.php:549
-msgid "Not writable. The full place database cannot be downloaded; use WP-CLI with --file instead."
+#: src/Settings/Settings_Page.php:551
+msgid "The locations of all posts on this site are deleted permanently and cannot be restored. Location fields of other plugins stay untouched. Without this option, only the settings are removed."
 msgstr ""
 
-#: src/Settings/Settings_Page.php:561
-msgid "OK"
-msgstr ""
-
-#: src/Settings/Settings_Page.php:561
-msgid "Notice"
+#: src/Settings/Settings_Page.php:566
+msgid "HTTPS"
 msgstr ""
 
 #: src/Settings/Settings_Page.php:567
+msgid "This site uses HTTPS."
+msgstr ""
+
+#: src/Settings/Settings_Page.php:568
+msgid "This site does not use HTTPS. Browsers only share the device location over HTTPS."
+msgstr ""
+
+#: src/Settings/Settings_Page.php:572
+msgid "PHP extension exif"
+msgstr ""
+
+#: src/Settings/Settings_Page.php:573
+msgid "Available. Locations can be read from photos."
+msgstr ""
+
+#: src/Settings/Settings_Page.php:574
+msgid "Not available. Locations cannot be read from photos."
+msgstr ""
+
+#: src/Settings/Settings_Page.php:578
+msgid "ZipArchive"
+msgstr ""
+
+#: src/Settings/Settings_Page.php:579
+msgid "Available. The place database is unpacked with ZipArchive."
+msgstr ""
+
+#: src/Settings/Settings_Page.php:580
+msgid "Not available. The place database is unpacked with PclZip, which is slower."
+msgstr ""
+
+#: src/Settings/Settings_Page.php:584
+msgid "Uploads folder"
+msgstr ""
+
+#: src/Settings/Settings_Page.php:585
+msgid "Writable. The place database can be downloaded."
+msgstr ""
+
+#: src/Settings/Settings_Page.php:586
+msgid "Not writable. The full place database cannot be downloaded; use WP-CLI with --file instead."
+msgstr ""
+
+#: src/Settings/Settings_Page.php:598
+msgid "OK"
+msgstr ""
+
+#: src/Settings/Settings_Page.php:598
+msgid "Notice"
+msgstr ""
+
+#: src/Settings/Settings_Page.php:604
 msgid "max_execution_time"
 msgstr ""
 
-#: src/Settings/Settings_Page.php:571
+#: src/Settings/Settings_Page.php:608
 msgid "unlimited"
 msgstr ""
 
 #. translators: %d: seconds
-#: src/Settings/Settings_Page.php:574
+#: src/Settings/Settings_Page.php:611
 #, php-format
 msgid "%d second"
 msgid_plural "%d seconds"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/Settings/Settings_Page.php:580
+#: src/Settings/Settings_Page.php:617
 msgid "Information only: the import works in steps of about 10 seconds."
 msgstr ""
 
@@ -1390,6 +1722,59 @@ msgstr ""
 msgid "Content types (none: all enabled):"
 msgstr ""
 
+#: assets/js/cleanup.js:45
+msgid "The request failed. Please try again."
+msgstr ""
+
+#: assets/js/cleanup.js:56
+msgid "different values: set to private (0)"
+msgstr ""
+
+#: assets/js/cleanup.js:59
+msgid "different values: left unchanged, please check"
+msgstr ""
+
+#: assets/js/cleanup.js:64
+msgid "equal values: merged into one"
+msgstr ""
+
+#. translators: 1: meta key, 2: number of rows, 3: what is done
+#: assets/js/cleanup.js:104
+#, js-format
+msgid "%1$s (%2$d×): %3$s"
+msgstr ""
+
+#. translators: %d: number of further entries
+#: assets/js/cleanup.js:131
+#, js-format
+msgid "… and %d more"
+msgid_plural "… and %d more"
+msgstr[0] ""
+msgstr[1] ""
+
+#: assets/js/cleanup.js:229
+#: assets/js/database.js:384
+msgid "Cancelled."
+msgstr ""
+
+#: assets/js/cleanup.js:286
+msgid "Checking …"
+msgstr ""
+
+#: assets/js/cleanup.js:297
+msgid "Reset the caches now?"
+msgstr ""
+
+#: assets/js/cleanup.js:298
+msgid "Change the data now as listed? This cannot be undone."
+msgstr ""
+
+#: assets/js/cleanup.js:315
+#: assets/js/database.js:314
+#: assets/js/database.js:404
+msgid "Cancelling after the current step …"
+msgstr ""
+
 #. translators: %s: last status message
 #: assets/js/database.js:110
 #, js-format
@@ -1416,25 +1801,12 @@ msgstr ""
 msgid "Cancelled. Nothing was changed."
 msgstr ""
 
-#: assets/js/database.js:314
-#: assets/js/database.js:404
-msgid "Cancelling after the current step …"
-msgstr ""
-
 #: assets/js/database.js:332
 msgid "Reset the place database to the base data? Towns and villages can no longer be found until you load the full version again. On a network, this applies to all sites."
 msgstr ""
 
 #: assets/js/database.js:338
 msgid "Loading the base data …"
-msgstr ""
-
-#: assets/js/database.js:384
-msgid "Cancelled."
-msgstr ""
-
-#: build/blocks.js:1
-msgid "Map"
 msgstr ""
 
 #. translators: %d: most countries of one map
