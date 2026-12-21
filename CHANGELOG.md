@@ -9,6 +9,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [0.3.1] - 2026-12-21
 
+### Added
+
+- Post list (edit.php) of enabled post types: a map marker behind the title as a post state,
+  filled for a public location, outline for a private one, none without a location. The icon
+  is hidden from screen readers, which read "Location (public): <place>" instead; a tooltip
+  shows place and visibility. Private locations only show to users who may edit the post.
+  Since WordPress 6.9 (`post_states_html`) the marker follows the title or the other states
+  with a space instead of " — " or ", ". No extra queries per row (primed meta cache).
+- Filter "All locations / With location / Public / Private / Without location" above the post
+  list (request variable `hej_location_filter`, whitelisted), applied to the main list query
+  only. Private means `geo_public` missing or not 1; foreign `geo_*` without
+  `_hej_location_exact` counts as without location.
+
 ### Changed
 
 - Compact summary of a set location (block editor panel and meta box, same component): place

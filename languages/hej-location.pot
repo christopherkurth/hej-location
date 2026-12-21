@@ -8,7 +8,7 @@ msgstr ""
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "MIME-Version: 1.0\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"POT-Creation-Date: 2026-12-21T18:01:29+00:00\n"
+"POT-Creation-Date: 2026-12-21T18:14:47+00:00\n"
 "Project-Id-Version: HEJ Location 0.3.1\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/hej-location\n"
 "X-Domain: hej-location\n"
@@ -199,6 +199,64 @@ msgstr ""
 #: src/Admin/Database_Section.php:272
 #, php-format
 msgid "%1$s by %2$s on %3$s"
+msgstr ""
+
+#: src/Admin/List_Filter.php:66
+msgid "All locations"
+msgstr ""
+
+#: src/Admin/List_Filter.php:67
+msgid "With location"
+msgstr ""
+
+#: src/Admin/List_Filter.php:68
+#: build/editor.js:7
+#: build/metabox.js:7
+msgid "Public"
+msgstr ""
+
+#: src/Admin/List_Filter.php:69
+msgid "Private"
+msgstr ""
+
+#: src/Admin/List_Filter.php:70
+msgid "Without location"
+msgstr ""
+
+#: src/Admin/List_Filter.php:102
+msgid "Filter by location"
+msgstr ""
+
+#: src/Admin/List_State.php:197
+msgid "Location (public)"
+msgstr ""
+
+#: src/Admin/List_State.php:197
+msgid "Location (private)"
+msgstr ""
+
+#. translators: %s: place name, e.g. "Jena, Thuringia, Germany".
+#: src/Admin/List_State.php:201
+#, php-format
+msgid "Location (public): %s"
+msgstr ""
+
+#. translators: %s: place name, e.g. "Jena, Thuringia, Germany".
+#: src/Admin/List_State.php:203
+#, php-format
+msgid "%s (public)"
+msgstr ""
+
+#. translators: %s: place name, e.g. "Jena, Thuringia, Germany".
+#: src/Admin/List_State.php:206
+#, php-format
+msgid "Location (private): %s"
+msgstr ""
+
+#. translators: %s: place name, e.g. "Jena, Thuringia, Germany".
+#: src/Admin/List_State.php:208
+#, php-format
+msgid "%s (private)"
 msgstr ""
 
 #: src/Cli/Adopt_Command.php:66
@@ -908,11 +966,6 @@ msgstr ""
 #: build/editor.js:7
 #: build/metabox.js:7
 msgid "How precisely the location may be shown. The exact coordinates are never shown."
-msgstr ""
-
-#: build/editor.js:7
-#: build/metabox.js:7
-msgid "Public"
 msgstr ""
 
 #: build/editor.js:7

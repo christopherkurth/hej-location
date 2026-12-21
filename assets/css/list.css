@@ -1,0 +1,20 @@
+/* HEJ Location: location marker in the post list (edit.php). */
+
+.hej-location-state__icon {
+	display: inline-block;
+	line-height: 1;
+	vertical-align: middle;
+	color: #50575e;
+	cursor: help;
+}
+
+.hej-location-state__icon svg {
+	display: block;
+	width: 20px;
+	height: 20px;
+	margin-top: -2px;
+}
+
+.hej-location-state.is-public .hej-location-state__icon {
+	color: #2271b1;
+}

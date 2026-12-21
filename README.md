@@ -157,6 +157,21 @@ never adopted (their fields stay untouched). One check: `Location::is_null_islan
 shows "This image contains GPS data" in the attachment details (display only). Without the
 PHP extension `exif`, images give no GPS data.
 
+### Post list
+
+The post list (edit.php) of enabled post types shows a map marker behind the title, as a post
+state: filled for a public location, outline for a private one, nothing without a location.
+Screen readers read "Location (public): Jena, Thuringia, Germany" (or "private") instead of
+the icon; the tooltip shows place and visibility. Private locations show only to users who
+may edit the post. Since WordPress 6.9 the marker follows the title or the other states with
+a space (filter `post_states_html`); before, core's " — " stays. The meta cache that
+`WP_Query` primes for the listed posts is enough, so there is no query per row.
+
+Above the list, a select filters by **All locations / With location / Public / Private /
+Without location** (`hej_location_filter=with|public|private|without`). It changes only the
+main list query. Private means `geo_public` missing or not `1`, as everywhere; foreign `geo_*`
+without `_hej_location_exact` count as without location.
+
 ### HEJ Microblog
 
 Where `hej_micro` is enabled in HEJ Location:

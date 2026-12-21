@@ -6,10 +6,10 @@ msgstr ""
 "Language-Team: German\n"
 "Last-Translator: Christopher Kurth\n"
 "MIME-Version: 1.0\n"
-"PO-Revision-Date: 2026-12-21T18:01:29+00:00\n"
+"PO-Revision-Date: 2026-12-21T18:14:47+00:00\n"
 "POT-Creation-Date: 2026-12-21T17:32:25+00:00\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
-"Project-Id-Version: HEJ Location 0.3.0\n"
+"Project-Id-Version: HEJ Location 0.3.1\n"
 "Report-Msgid-Bugs-To: https://github.com/christopherkurth/hej-location/issues\n"
 "X-Domain: hej-location\n"
 "X-Generator: WP-CLI 3.0.1\n"
@@ -200,6 +200,64 @@ msgstr "%1$s von %2$s"
 #, php-format
 msgid "%1$s by %2$s on %3$s"
 msgstr "%1$s von %2$s auf %3$s"
+
+#: src/Admin/List_Filter.php:66
+msgid "All locations"
+msgstr "Alle Orte"
+
+#: src/Admin/List_Filter.php:67
+msgid "With location"
+msgstr "Mit Ort"
+
+#: src/Admin/List_Filter.php:68
+#: build/editor.js:7
+#: build/metabox.js:7
+msgid "Public"
+msgstr "Öffentlich"
+
+#: src/Admin/List_Filter.php:69
+msgid "Private"
+msgstr "Privat"
+
+#: src/Admin/List_Filter.php:70
+msgid "Without location"
+msgstr "Ohne Ort"
+
+#: src/Admin/List_Filter.php:102
+msgid "Filter by location"
+msgstr "Nach Ort filtern"
+
+#: src/Admin/List_State.php:197
+msgid "Location (public)"
+msgstr "Ort (öffentlich)"
+
+#: src/Admin/List_State.php:197
+msgid "Location (private)"
+msgstr "Ort (privat)"
+
+#. translators: %s: place name, e.g. "Jena, Thuringia, Germany".
+#: src/Admin/List_State.php:201
+#, php-format
+msgid "Location (public): %s"
+msgstr "Ort (öffentlich): %s"
+
+#. translators: %s: place name, e.g. "Jena, Thuringia, Germany".
+#: src/Admin/List_State.php:203
+#, php-format
+msgid "%s (public)"
+msgstr "%s (öffentlich)"
+
+#. translators: %s: place name, e.g. "Jena, Thuringia, Germany".
+#: src/Admin/List_State.php:206
+#, php-format
+msgid "Location (private): %s"
+msgstr "Ort (privat): %s"
+
+#. translators: %s: place name, e.g. "Jena, Thuringia, Germany".
+#: src/Admin/List_State.php:208
+#, php-format
+msgid "%s (private)"
+msgstr "%s (privat)"
 
 #: src/Cli/Adopt_Command.php:66
 msgid "The post type is not enabled for locations."
@@ -909,11 +967,6 @@ msgstr "Automatischen Namen wiederherstellen"
 #: build/metabox.js:7
 msgid "How precisely the location may be shown. The exact coordinates are never shown."
 msgstr "Wie genau der Ort gezeigt werden darf. Die exakten Koordinaten werden nie gezeigt."
-
-#: build/editor.js:7
-#: build/metabox.js:7
-msgid "Public"
-msgstr "Öffentlich"
 
 #: build/editor.js:7
 #: build/metabox.js:7
