@@ -25,7 +25,8 @@ defined( 'ABSPATH' ) || exit;
  * Registers the built scripts (build/, from src-js/ via wp-scripts) and
  * passes the configuration to them.
  *
- * Dependencies and version come from the generated *.asset.php files.
+ * Dependencies and version come from the generated *.asset.php files
+ * (Build); an entry point that was not built is skipped.
  */
 final class Assets {
 
@@ -92,29 +93,27 @@ final class Assets {
 	/**
 	 * Enqueues a built entry point with its configuration.
 	 *
-	 * @param string               $name  Entry point: editor or metabox.
+	 * @param string               $name  Entry point: editor, metabox or dashboard.
 	 * @param array<string, mixed> $extra Additional configuration.
 	 * @return bool False if the entry point was not built.
 	 */
 	public function enqueue( string $name, array $extra ): bool {
-		$asset_file = HEJ_LOCATION_PATH . 'build/' . $name . '.asset.php';
+		$asset = Build::asset( $name );
 
-		if ( ! is_readable( $asset_file ) ) {
+		if ( null === $asset ) {
 			return false;
 		}
 
-		$asset  = require $asset_file;
 		$handle = self::HANDLE . $name;
-		$deps   = is_array( $asset ) && isset( $asset['dependencies'] ) && is_array( $asset['dependencies'] ) ? $asset['dependencies'] : array();
-		$ver    = is_array( $asset ) && isset( $asset['version'] ) && is_string( $asset['version'] ) ? $asset['version'] : HEJ_LOCATION_VERSION;
+		$ver    = $asset['version'];
 
-		wp_enqueue_script( $handle, HEJ_LOCATION_URL . 'build/' . $name . '.js', $deps, $ver, array( 'in_footer' => true ) );
+		wp_enqueue_script( $handle, Build::url( $name . '.js' ), $asset['dependencies'], $ver, array( 'in_footer' => true ) );
 		wp_set_script_translations( $handle, 'hej-location', HEJ_LOCATION_PATH . 'languages' );
 		// The entry point's own values win (the dashboard uses the source site's precisions).
 		wp_add_inline_script( $handle, 'window.hejLocationConfig = ' . wp_json_encode( array_merge( $this->config(), $extra ) ) . ';', 'before' );
 
-		if ( is_readable( HEJ_LOCATION_PATH . 'build/' . $name . '.css' ) ) {
-			wp_enqueue_style( $handle, HEJ_LOCATION_URL . 'build/' . $name . '.css', array( 'wp-components' ), $ver );
+		if ( is_readable( Build::path( $name . '.css' ) ) ) {
+			wp_enqueue_style( $handle, Build::url( $name . '.css' ), array( 'wp-components' ), $ver );
 			// wp-scripts writes a mirrored *-rtl.css next to it.
 			wp_style_add_data( $handle, 'rtl', 'replace' );
 		}

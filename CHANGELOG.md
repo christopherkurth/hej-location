@@ -7,6 +7,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.6.1] - 2026-12-21
+
+### Fixed
+
+- A checkout without `npm run build` no longer breaks static analysis: PHPStan failed on the
+  `require` of `build/blocks.asset.php`, which CI only creates after PHPStan. All `build/*.asset.php`
+  files are now read through one helper (`Editor\Build`) with a path built from the entry point
+  name. Without a build, the editor panel, meta box, dashboard app and blocks are skipped instead
+  of failing, and users with `manage_options` see a short notice "build missing – run
+  `npm run build`" (only with `WP_DEBUG` or when the plugin runs from Git; the release ZIP always
+  contains `build/`).
+
 ## [0.6.0] - 2026-12-21
 
 ### Added
@@ -362,7 +374,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - German translation (de_DE).
 - Development tools: PHPCS (WPCS 3), PHPStan level 6, GitHub Actions workflow.
 
-[Unreleased]: https://github.com/christopherkurth/hej-location/compare/0.6.0...HEAD
+[Unreleased]: https://github.com/christopherkurth/hej-location/compare/0.6.1...HEAD
+[0.6.1]: https://github.com/christopherkurth/hej-location/compare/0.6.0...0.6.1
 [0.6.0]: https://github.com/christopherkurth/hej-location/compare/0.5.0...0.6.0
 [0.5.0]: https://github.com/christopherkurth/hej-location/compare/0.4.0...0.5.0
 [0.4.0]: https://github.com/christopherkurth/hej-location/compare/0.3.1...0.4.0

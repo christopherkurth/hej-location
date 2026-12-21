@@ -8,8 +8,8 @@ msgstr ""
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "MIME-Version: 1.0\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"POT-Creation-Date: 2026-12-21T21:04:04+00:00\n"
-"Project-Id-Version: HEJ Location 0.6.0\n"
+"POT-Creation-Date: 2026-12-21T21:14:57+00:00\n"
+"Project-Id-Version: HEJ Location 0.6.1\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/hej-location\n"
 "X-Domain: hej-location\n"
 "X-Generator: WP-CLI 3.0.1\n"
@@ -37,6 +37,12 @@ msgstr ""
 #. Author URI of the plugin
 #: hej-location.php:10
 msgid "https://christopherkurth.com"
+msgstr ""
+
+#. translators: 1: command, 2: list of entry points
+#: src/Admin/Build_Notice.php:57
+#, php-format
+msgid "HEJ Location: build missing – run %1$s. Without it, these scripts are not loaded: %2$s."
 msgstr ""
 
 #: src/Admin/Current_Section.php:75

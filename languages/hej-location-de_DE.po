@@ -6,7 +6,7 @@ msgstr ""
 "Language-Team: German\n"
 "Last-Translator: Christopher Kurth\n"
 "MIME-Version: 1.0\n"
-"PO-Revision-Date: 2026-12-21T21:04:05+00:00\n"
+"PO-Revision-Date: 2026-12-21T21:14:59+00:00\n"
 "POT-Creation-Date: 2026-12-21T17:32:25+00:00\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 "Project-Id-Version: HEJ Location 0.4.0\n"
@@ -38,6 +38,12 @@ msgstr "Christopher Kurth"
 #: hej-location.php:10
 msgid "https://christopherkurth.com"
 msgstr "https://christopherkurth.com"
+
+#. translators: 1: command, 2: list of entry points
+#: src/Admin/Build_Notice.php:57
+#, php-format
+msgid "HEJ Location: build missing – run %1$s. Without it, these scripts are not loaded: %2$s."
+msgstr "HEJ Location: Build fehlt – führe %1$s aus. Ohne ihn werden diese Skripte nicht geladen: %2$s."
 
 #: src/Admin/Current_Section.php:75
 msgid "The place where you are right now, shown on your site. It is set in the dashboard or taken from fresh posts with a public location, and it expires after a period."
