@@ -102,3 +102,15 @@ export function label( value ) {
 
 	return level ? level.label : value;
 }
+
+/**
+ * Translated hint how precise a level is ("about 10 km").
+ *
+ * @param {string} value Precision value.
+ * @return {string} Description.
+ */
+export function description( value ) {
+	const level = LEVELS.find( ( item ) => item.value === value );
+
+	return level ? level.description : '';
+}

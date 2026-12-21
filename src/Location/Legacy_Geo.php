@@ -27,7 +27,7 @@ defined( 'ABSPATH' ) || exit;
  * editor (REST "legacy" block) and by "wp hej-location adopt":
  *
  * - coordinates are taken as exact (the storage precision still rounds them),
- * - source manual,
+ * - source adopted,
  * - name origin auto if geo_address is empty, else manual (a typed name is kept),
  * - output precision: the default of the settings,
  * - public only if geo_public is 1; missing means private.
@@ -115,7 +115,7 @@ final class Legacy_Geo {
 				address: $legacy['address'],
 				precision: $this->settings->output_precision(),
 				name_origin: '' === $legacy['address'] ? Name_Origin::AUTO : Name_Origin::MANUAL,
-				source: Source::MANUAL,
+				source: Source::ADOPTED,
 				is_public: $legacy['public'],
 			);
 		} catch ( InvalidArgumentException ) {

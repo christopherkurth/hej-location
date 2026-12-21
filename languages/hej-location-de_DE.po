@@ -6,10 +6,10 @@ msgstr ""
 "Language-Team: German\n"
 "Last-Translator: Christopher Kurth\n"
 "MIME-Version: 1.0\n"
-"PO-Revision-Date: 2026-12-21T17:38:09+00:00\n"
+"PO-Revision-Date: 2026-12-21T18:14:47+00:00\n"
 "POT-Creation-Date: 2026-12-21T17:32:25+00:00\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
-"Project-Id-Version: HEJ Location 0.3.0\n"
+"Project-Id-Version: HEJ Location 0.3.1\n"
 "Report-Msgid-Bugs-To: https://github.com/christopherkurth/hej-location/issues\n"
 "X-Domain: hej-location\n"
 "X-Generator: WP-CLI 3.0.1\n"
@@ -140,8 +140,8 @@ msgid "Resume"
 msgstr "Fortsetzen"
 
 #: src/Admin/Database_Section.php:172
-#: build/editor.js:7
-#: build/metabox.js:7
+#: build/editor.js:11
+#: build/metabox.js:11
 msgid "Cancel"
 msgstr "Abbrechen"
 
@@ -201,6 +201,64 @@ msgstr "%1$s von %2$s"
 msgid "%1$s by %2$s on %3$s"
 msgstr "%1$s von %2$s auf %3$s"
 
+#: src/Admin/List_Filter.php:66
+msgid "All locations"
+msgstr "Alle Orte"
+
+#: src/Admin/List_Filter.php:67
+msgid "With location"
+msgstr "Mit Ort"
+
+#: src/Admin/List_Filter.php:68
+#: build/editor.js:7
+#: build/metabox.js:7
+msgid "Public"
+msgstr "Öffentlich"
+
+#: src/Admin/List_Filter.php:69
+msgid "Private"
+msgstr "Privat"
+
+#: src/Admin/List_Filter.php:70
+msgid "Without location"
+msgstr "Ohne Ort"
+
+#: src/Admin/List_Filter.php:102
+msgid "Filter by location"
+msgstr "Nach Ort filtern"
+
+#: src/Admin/List_State.php:197
+msgid "Location (public)"
+msgstr "Ort (öffentlich)"
+
+#: src/Admin/List_State.php:197
+msgid "Location (private)"
+msgstr "Ort (privat)"
+
+#. translators: %s: place name, e.g. "Jena, Thuringia, Germany".
+#: src/Admin/List_State.php:201
+#, php-format
+msgid "Location (public): %s"
+msgstr "Ort (öffentlich): %s"
+
+#. translators: %s: place name, e.g. "Jena, Thuringia, Germany".
+#: src/Admin/List_State.php:203
+#, php-format
+msgid "%s (public)"
+msgstr "%s (öffentlich)"
+
+#. translators: %s: place name, e.g. "Jena, Thuringia, Germany".
+#: src/Admin/List_State.php:206
+#, php-format
+msgid "Location (private): %s"
+msgstr "Ort (privat): %s"
+
+#. translators: %s: place name, e.g. "Jena, Thuringia, Germany".
+#: src/Admin/List_State.php:208
+#, php-format
+msgid "%s (private)"
+msgstr "%s (privat)"
+
 #: src/Cli/Adopt_Command.php:66
 msgid "The post type is not enabled for locations."
 msgstr "Der Inhaltstyp ist für Orte nicht aktiviert."
@@ -214,14 +272,12 @@ msgid "no valid coordinates, skipped"
 msgstr "keine gültigen Koordinaten, übersprungen"
 
 #: src/Cli/Adopt_Command.php:111
-#: build/editor.js:7
-#: build/metabox.js:7
 msgid "public"
 msgstr "öffentlich"
 
 #: src/Cli/Adopt_Command.php:111
-#: build/editor.js:7
-#: build/metabox.js:7
+#: build/editor.js:11
+#: build/metabox.js:11
 msgid "private"
 msgstr "privat"
 
@@ -344,11 +400,9 @@ msgstr "Der temporäre Ordner im Upload-Ordner kann nicht angelegt werden."
 #: src/Editor/Meta_Box.php:104
 #: src/Media/Gps_Notice.php:64
 #: src/Settings/Settings_Page.php:114
-#: build/editor.js:7
-#: build/editor.js:8
-#: build/metabox.js:7
+#: build/editor.js:12
 msgid "Location"
-msgstr "Location"
+msgstr "Ort"
 
 #: src/Editor/Meta_Box.php:164
 msgid "The location can only be edited with JavaScript enabled."
@@ -865,12 +919,19 @@ msgstr "Foto"
 
 #: build/editor.js:5
 #: build/metabox.js:5
+msgid "Adopted from existing location data"
+msgstr "Aus vorhandenen Ortsdaten übernommen"
+
+#: build/editor.js:5
+#: build/metabox.js:5
 msgid "Entered by hand"
 msgstr "Von Hand eingegeben"
 
 #. translators: %s: source of the location, e.g. "Your location (± 35 m)"
 #: build/editor.js:6
+#: build/editor.js:11
 #: build/metabox.js:6
+#: build/metabox.js:11
 #, js-format
 msgid "Source: %s"
 msgstr "Quelle: %s"
@@ -909,11 +970,6 @@ msgstr "Wie genau der Ort gezeigt werden darf. Die exakten Koordinaten werden ni
 
 #: build/editor.js:7
 #: build/metabox.js:7
-msgid "Public"
-msgstr "Öffentlich"
-
-#: build/editor.js:7
-#: build/metabox.js:7
 msgid "The location may be shown."
 msgstr "Der Ort darf gezeigt werden."
 
@@ -922,126 +978,157 @@ msgstr "Der Ort darf gezeigt werden."
 msgid "The location stays private."
 msgstr "Der Ort bleibt privat."
 
-#: build/editor.js:7
-#: build/metabox.js:7
-msgid "Unnamed place"
-msgstr "Unbenannter Ort"
+#. translators: 1: precision level, e.g. "Region", 2: approximate accuracy, e.g. "about 10 km"
+#: build/editor.js:8
+#: build/metabox.js:8
+#, js-format
+msgid "Precision: %1$s, %2$s"
+msgstr "Genauigkeit: %1$s, %2$s"
 
-#: build/editor.js:7
-#: build/metabox.js:7
-msgid "Visibility"
-msgstr "Sichtbarkeit"
+#. translators: %s: precision level, e.g. "Region"
+#: build/editor.js:9
+#: build/metabox.js:9
+#, js-format
+msgid "Precision: %s"
+msgstr "Genauigkeit: %s"
 
-#: build/editor.js:7
-#: build/metabox.js:7
-msgid "Source"
-msgstr "Quelle"
+#. translators: 1: source, e.g. "Photo: IMG_0042.jpg", 2: date and time
+#: build/editor.js:10
+#: build/metabox.js:10
+#, js-format
+msgid "Source: %1$s, taken %2$s"
+msgstr "Quelle: %1$s, aufgenommen %2$s"
 
-#: build/editor.js:7
-#: build/metabox.js:7
-msgid "Change"
-msgstr "Ändern"
+#: build/editor.js:11
+#: build/metabox.js:11
+msgid "Remove location?"
+msgstr "Ort entfernen?"
 
-#: build/editor.js:7
-#: build/metabox.js:7
+#: build/editor.js:11
+#: build/metabox.js:11
+msgid "Remove"
+msgstr "Entfernen"
+
+#: build/editor.js:11
+#: build/metabox.js:11
 msgid "Remove location"
 msgstr "Ort entfernen"
 
-#: build/editor.js:7
-#: build/metabox.js:7
+#: build/editor.js:11
+#: build/metabox.js:11
+msgid "Unnamed place"
+msgstr "Unbenannter Ort"
+
+#: build/editor.js:11
+#: build/metabox.js:11
+msgid "Public: the location may be shown."
+msgstr "Öffentlich: Der Ort darf angezeigt werden."
+
+#: build/editor.js:11
+#: build/metabox.js:11
+msgid "Private: the location is not shown."
+msgstr "Privat: Der Ort wird nicht angezeigt."
+
+#: build/editor.js:11
+#: build/metabox.js:11
+msgid "Change"
+msgstr "Ändern"
+
+#: build/editor.js:11
+#: build/metabox.js:11
 msgid "Only the base data of the place database is loaded, so places are found at most as countries."
 msgstr "Von der Ortsdatenbank sind nur die Basisdaten geladen, daher werden Orte höchstens als Land gefunden."
 
-#: build/editor.js:7
-#: build/metabox.js:7
+#: build/editor.js:11
+#: build/metabox.js:11
 msgid "Load the full version"
 msgstr "Vollversion laden"
 
-#: build/editor.js:7
-#: build/metabox.js:7
+#: build/editor.js:11
+#: build/metabox.js:11
 msgid "An administrator can load the full version."
 msgstr "Eine Administratorin oder ein Administrator kann die Vollversion laden."
 
-#: build/editor.js:7
-#: build/metabox.js:7
+#: build/editor.js:11
+#: build/metabox.js:11
 msgid "Looking up the place …"
 msgstr "Ort wird ermittelt …"
 
-#: build/editor.js:7
-#: build/metabox.js:7
+#: build/editor.js:11
+#: build/metabox.js:11
 msgid "Suggestion ready. Check it before saving."
 msgstr "Vorschlag fertig. Prüf ihn vor dem Speichern."
 
-#: build/editor.js:7
-#: build/metabox.js:7
+#: build/editor.js:11
+#: build/metabox.js:11
 msgid "No place name found. You can type one."
 msgstr "Kein Ortsname gefunden. Du kannst einen eingeben."
 
-#: build/editor.js:7
-#: build/metabox.js:7
+#: build/editor.js:11
+#: build/metabox.js:11
 msgid "The location will be removed when you save the post."
 msgstr "Der Ort wird entfernt, wenn du den Beitrag speicherst."
 
-#: build/editor.js:7
-#: build/metabox.js:7
+#: build/editor.js:11
+#: build/metabox.js:11
 msgid "Suggestion"
 msgstr "Vorschlag"
 
-#: build/editor.js:7
-#: build/metabox.js:7
+#: build/editor.js:11
+#: build/metabox.js:11
 msgid "Done"
 msgstr "Fertig"
 
-#: build/editor.js:7
-#: build/metabox.js:7
+#: build/editor.js:11
+#: build/metabox.js:11
 msgid "Choose another place"
 msgstr "Anderen Ort wählen"
 
-#: build/editor.js:7
-#: build/metabox.js:7
+#: build/editor.js:11
+#: build/metabox.js:11
 msgid "The location is saved together with the post."
 msgstr "Der Ort wird zusammen mit dem Beitrag gespeichert."
 
-#: build/editor.js:7
-#: build/metabox.js:7
+#: build/editor.js:11
+#: build/metabox.js:11
 msgid "Add a location"
 msgstr "Ort hinzufügen"
 
-#: build/editor.js:7
-#: build/metabox.js:7
+#: build/editor.js:11
+#: build/metabox.js:11
 msgid "Existing location data is invalid (0/0)."
 msgstr "Vorhandene Ortsdaten sind ungültig (0/0)."
 
-#: build/editor.js:7
-#: build/metabox.js:7
+#: build/editor.js:11
+#: build/metabox.js:11
 msgid "Existing location data found."
 msgstr "Vorhandene Ortsdaten gefunden."
 
-#: build/editor.js:7
-#: build/metabox.js:7
+#: build/editor.js:11
+#: build/metabox.js:11
 msgid "Adopt"
 msgstr "Übernehmen"
 
-#: build/editor.js:7
-#: build/metabox.js:7
+#: build/editor.js:11
+#: build/metabox.js:11
 msgid "Enter coordinates"
 msgstr "Koordinaten eingeben"
 
-#: build/editor.js:7
-#: build/metabox.js:7
+#: build/editor.js:11
+#: build/metabox.js:11
 msgid "Place data: GeoNames"
 msgstr "Ortsdaten: GeoNames"
 
 #. translators: %s: error message
-#: build/editor.js:8
+#: build/editor.js:12
 #, js-format
 msgid "The location could not be saved: %s"
 msgstr "Der Ort konnte nicht gespeichert werden: %s"
 
-#: build/editor.js:8
+#: build/editor.js:12
 msgid "Unknown error."
 msgstr "Unbekannter Fehler."
 
-#: build/editor.js:8
+#: build/editor.js:12
 msgid "The location could not be loaded."
 msgstr "Der Ort konnte nicht geladen werden."

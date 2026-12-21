@@ -11,6 +11,9 @@ namespace HejChris\Location;
 
 use HejChris\Location\Admin\Database_Notice;
 use HejChris\Location\Admin\Database_Section;
+use HejChris\Location\Admin\List_Filter;
+use HejChris\Location\Admin\List_Screen;
+use HejChris\Location\Admin\List_State;
 use HejChris\Location\Cli\Adopt_Command;
 use HejChris\Location\Cli\Db_Command;
 use HejChris\Location\Cli\Names_Command;
@@ -19,6 +22,7 @@ use HejChris\Location\Database\Upgrader;
 use HejChris\Location\Editor\Assets;
 use HejChris\Location\Editor\Meta_Box;
 use HejChris\Location\Integration\Microblog;
+use HejChris\Location\Location\Repository;
 use HejChris\Location\Media\Attachment_Gps;
 use HejChris\Location\Media\Gps_Notice;
 use HejChris\Location\Meta\Meta_Registry;
@@ -76,6 +80,10 @@ final class Plugin {
 			( new Gps_Notice( $gps ) )->register();
 			( new Settings_Page( $settings, new Database_Section() ) )->register();
 			( new Database_Notice() )->register();
+
+			$list_screen = new List_Screen( $settings );
+			( new List_State( $list_screen, new Repository( $settings ) ) )->register();
+			( new List_Filter( $list_screen ) )->register();
 		}
 
 		if ( defined( 'WP_CLI' ) && WP_CLI ) {

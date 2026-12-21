@@ -6,7 +6,8 @@ Privacy comes first: precise coordinates are never shown, and a location is priv
 > **Status: 0.x – in development, private.** 0.1.0 laid the foundation (data model,
 > settings, uninstall, translations). 0.2.0 added the local place database with search
 > and reverse search. 0.3.0 adds entering locations in the block editor and the classic
-> editor. There is no current location and no front-end output yet.
+> editor; 0.3.1 makes its summary compact. There is no current location and no front-end
+> output yet.
 
 ## Requirements
 
@@ -90,7 +91,7 @@ Post meta (only for post types enabled in the settings):
 | `_hej_location_country` | ISO 3166-1 alpha-2 country code |
 | `_hej_location_precision` | Output precision: `exact`, `locality`, `region`, `country` |
 | `_hej_location_name_origin` | `auto` or `manual` |
-| `_hej_location_source` | `device`, `photo` or `manual` |
+| `_hej_location_source` | `device`, `photo`, `manual` or `adopted` (since 0.3.1) |
 | `_hej_location_captured_at` | When the location was taken, ISO 8601 UTC (photo capture time, else time of entry) |
 | `_hej_location_rev` | Change counter for the block editor (no location data, REST `edit` context only) |
 
@@ -128,8 +129,10 @@ Without a location, there are three ways in; each gives a **suggestion** to adju
 
 The suggestion: place name (typing makes it `manual`; "Restore automatic name"), precision
 (levels finer than the storage precision are disabled; changing it looks up a new automatic
-name; if only a region or country is found, the precision becomes that coarse), public (on for new locations), and the source. A set location shows a summary with
-"Change" and "Remove location".
+name; if only a region or country is found, the precision becomes that coarse), public (on for new locations), and the source. A set location shows a compact summary: the
+place name, small chips for precision, visibility and source (each focusable, with a tooltip
+that a tap also opens on touch devices), "Change" and a trash button with a short confirmation.
+Status messages go only to screen readers (a visually hidden live region).
 
 Saving happens with the post, not right away: in the block editor after the post was saved
 (`editor.savePost`, not on autosave or preview) through the REST endpoint, only if the
@@ -139,7 +142,7 @@ loaded, places are found at most as countries, and the editor says so.
 
 **Existing Geodata.** Posts with `geo_*` from other code but without `_hej_location_exact`
 show "Existing location data found" with **Adopt**: coordinates taken as exact (the storage
-precision still rounds), source manual, the name kept as manual name (or looked up when
+precision still rounds), source `adopted`, the name kept as manual name (or looked up when
 empty), the default output precision, public only if `geo_public` is 1. `wp hej-location adopt`
 does the same for all posts of a site.
 
@@ -153,6 +156,21 @@ never adopted (their fields stay untouched). One check: `Location::is_null_islan
 `OffsetTimeOriginal` as capture time. Cached on upload and on first use. The media library
 shows "This image contains GPS data" in the attachment details (display only). Without the
 PHP extension `exif`, images give no GPS data.
+
+### Post list
+
+The post list (edit.php) of enabled post types shows a map marker behind the title, as a post
+state: filled for a public location, outline for a private one, nothing without a location.
+Screen readers read "Location (public): Jena, Thuringia, Germany" (or "private") instead of
+the icon; the tooltip shows place and visibility. Private locations show only to users who
+may edit the post. Since WordPress 6.9 the marker follows the title or the other states with
+a space (filter `post_states_html`); before, core's " — " stays. The meta cache that
+`WP_Query` primes for the listed posts is enough, so there is no query per row.
+
+Above the list, a select filters by **All locations / With location / Public / Private /
+Without location** (`hej_location_filter=with|public|private|without`). It changes only the
+main list query. Private means `geo_public` missing or not `1`, as everywhere; foreign `geo_*`
+without `_hej_location_exact` count as without location.
 
 ### HEJ Microblog
 

@@ -7,6 +7,44 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.3.1] - 2026-12-21
+
+### Added
+
+- Post list (edit.php) of enabled post types: a map marker behind the title as a post state,
+  filled for a public location, outline for a private one, none without a location. The icon
+  is hidden from screen readers, which read "Location (public): <place>" instead; a tooltip
+  shows place and visibility. Private locations only show to users who may edit the post.
+  Since WordPress 6.9 (`post_states_html`) the marker follows the title or the other states
+  with a space instead of " — " or ", ". No extra queries per row (primed meta cache).
+- Filter "All locations / With location / Public / Private / Without location" above the post
+  list (request variable `hej_location_filter`, whitelisted), applied to the main list query
+  only. Private means `geo_public` missing or not 1; foreign `geo_*` without
+  `_hej_location_exact` counts as without location.
+
+### Changed
+
+- Compact summary of a set location (block editor panel and meta box, same component): place
+  name with a map marker, below it small chips for precision (icon and level), visibility (icon
+  only when public, "private" otherwise) and source (icon only). Each chip is focusable, carries
+  its full text as accessible name and shows it as a tooltip; on touch devices a tap opens it.
+  The photo source includes the capture time.
+- "Change" is a small secondary button, "Remove location" a trash icon button with a tooltip and
+  a short confirmation in place.
+- Status messages ("Suggestion ready …") go only to a visually hidden live region.
+- The GeoNames attribution shows only where places are searched and suggested, not in the
+  summary.
+- Adopted Geodata (editor "Adopt" and `wp hej-location adopt`) is stored with the new source
+  `adopted` instead of `manual`. Earlier adoptions stay `manual`.
+- Editor icons are copied from `@wordpress/icons` into `src-js/lib/icons.js` and drawn with
+  `wp-primitives`, so no npm package is bundled.
+
+### Fixed
+
+- The panel and meta box title "Location" appeared in English: the German translation of the
+  string was "Location"; it is now "Ort" (also the settings menu entry and the attachment hint).
+- The summary no longer repeats the panel title as its own "Location" heading.
+
 ## [0.3.0] - 2026-12-21
 
 ### Added
@@ -118,7 +156,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - German translation (de_DE).
 - Development tools: PHPCS (WPCS 3), PHPStan level 6, GitHub Actions workflow.
 
-[Unreleased]: https://github.com/christopherkurth/hej-location/compare/0.3.0...HEAD
+[Unreleased]: https://github.com/christopherkurth/hej-location/compare/0.3.1...HEAD
+[0.3.1]: https://github.com/christopherkurth/hej-location/compare/0.3.0...0.3.1
 [0.3.0]: https://github.com/christopherkurth/hej-location/compare/0.2.0...0.3.0
 [0.2.0]: https://github.com/christopherkurth/hej-location/compare/0.1.0...0.2.0
 [0.1.0]: https://github.com/christopherkurth/hej-location/releases/tag/0.1.0

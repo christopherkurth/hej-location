@@ -7,8 +7,17 @@
  * - choose:  no location (or "choose another"): the three ways in
  * - edit:    the suggestion, adjustable before saving
  * - summary: a set location with "Change" and "Remove"
+ *
+ * Status messages go to a visually hidden live region only: they are for
+ * screen readers, the views themselves show what happened.
  */
-import { Button, ExternalLink, Notice, PanelRow } from '@wordpress/components';
+import {
+	Button,
+	ExternalLink,
+	Notice,
+	PanelRow,
+	VisuallyHidden,
+} from '@wordpress/components';
 import { useEffect, useRef, useState } from '@wordpress/element';
 import { __ } from '@wordpress/i18n';
 
@@ -130,7 +139,7 @@ export default function LocationEditor( {
 			country_code: '',
 			precision: suggest( config.defaultPrecision || 'locality' ),
 			name_origin: legacy.address ? 'manual' : 'auto',
-			source: 'manual',
+			source: 'adopted',
 			public: !! legacy.public,
 			captured_at: '',
 		} );
@@ -157,25 +166,18 @@ export default function LocationEditor( {
 
 	return (
 		<div className="hej-location-editor">
-			<p role="status" className="hej-location-status">
+			<VisuallyHidden as="p" role="status" aria-live="polite">
 				{ status }
-			</p>
+			</VisuallyHidden>
 
+			{ /* No heading: the panel or meta box title already says "Location". */ }
 			{ 'summary' === view && value && (
-				<>
-					<h3
-						ref={ heading }
-						tabIndex="-1"
-						className="hej-location-heading"
-					>
-						{ __( 'Location', 'hej-location' ) }
-					</h3>
-					<Summary
-						location={ value }
-						onEdit={ () => setView( 'edit' ) }
-						onRemove={ remove }
-					/>
-				</>
+				<Summary
+					location={ value }
+					onEdit={ () => setView( 'edit' ) }
+					onRemove={ remove }
+					focusRef={ heading }
+				/>
 			) }
 
 			{ 'edit' === view && value && (
@@ -314,11 +316,14 @@ export default function LocationEditor( {
 				</>
 			) }
 
-			<p className="hej-location-help">
-				<ExternalLink href="https://www.geonames.org/">
-					{ __( 'Place data: GeoNames', 'hej-location' ) }
-				</ExternalLink>
-			</p>
+			{ /* The attribution belongs where place data is searched and suggested. */ }
+			{ ( 'summary' !== view || ! value ) && (
+				<p className="hej-location-help">
+					<ExternalLink href="https://www.geonames.org/">
+						{ __( 'Place data: GeoNames', 'hej-location' ) }
+					</ExternalLink>
+				</p>
+			) }
 		</div>
 	);
 }
