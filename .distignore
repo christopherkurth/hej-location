@@ -3,6 +3,11 @@
 /.github
 /vendor
 /node_modules
+/src-js
+eslint.config.cjs
+package.json
+package-lock.json
+.nvmrc
 .editorconfig
 .gitattributes
 .gitignore

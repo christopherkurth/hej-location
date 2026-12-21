@@ -100,6 +100,10 @@ final class Database_Section {
 				</tr>
 			</table>
 
+			<?php if ( Status::UNKNOWN === $overview['dataset'] ) : ?>
+				<div class="notice notice-warning inline"><p><?php esc_html_e( 'Data status unknown – please update the place database.', 'hej-location' ); ?></p></div>
+			<?php endif; ?>
+
 			<?php if ( $overview['new_names'] ) : ?>
 				<div class="notice notice-info inline"><p><?php esc_html_e( 'New place names available – update the place database.', 'hej-location' ); ?></p></div>
 			<?php endif; ?>
@@ -198,6 +202,7 @@ final class Database_Section {
 		return match ( $dataset ) {
 			'cities500'  => __( 'Full version (places with 500+ inhabitants)', 'hej-location' ),
 			'cities1000' => __( 'Full version (places with 1,000+ inhabitants)', 'hej-location' ),
+			'unknown'    => __( 'Unknown', 'hej-location' ),
 			default      => __( 'Base data (countries, regions, capitals)', 'hej-location' ),
 		};
 	}

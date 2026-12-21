@@ -7,8 +7,65 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-21
+
+### Added
+
+- Location panel in the block editor (document settings) and a meta box in the classic editor,
+  built from the same React components (`src-js/`, built with `@wordpress/scripts` into `build/`).
+- Three ways to a location, each giving an adjustable suggestion (name, precision, public, source):
+  the device position with a precision suggested from its accuracy, GPS data of the featured image
+  and the images in the post, and a search of the place database (keyboard and screen reader
+  friendly combobox) or coordinates by hand.
+- Locations are saved with the post: in the block editor after a successful save through
+  `PUT`/`DELETE hej-location/v1/posts/<id>/location`, only if changed; in the classic editor on
+  `save_post` with a nonce. The helper meta `_hej_location_rev` (a counter, no location data)
+  enables "Update" when only the location changed. Save errors show as editor notices.
+- REST endpoints `hej-location/v1/posts/<id>/location` (GET, PUT, DELETE; `edit_post` for the post)
+  and `hej-location/v1/attachments/gps` (only images with GPS data; `edit_post` per image).
+- GPS from images: EXIF of the original file, converted to decimal degrees, with the capture time
+  in UTC; cached in `_hej_location_gps` on upload and on first use. Hint "This image contains GPS
+  data" in the attachment details.
+- Meta `_hej_location_captured_at` (capture time of the photo, else time of entry).
+- Adopting existing Geodata (`geo_*` without `_hej_location_exact`) in the editor ("Adopt") and with
+  `wp hej-location adopt [--post_type=<type>] [--dry-run]`.
+- HEJ Microblog: its own location UI is hidden where `hej_micro` is enabled; transitional reading
+  of `_hej_micro_gps` through `hej_location/attachment_gps`.
+- Coordinates 0/0 (both values below 0.0001°, `Location::is_null_island()`) count as no location
+  everywhere: rejected by the REST endpoint (400), the meta box and the coordinate input, ignored
+  in photos and filter results, never adopted (`adopt` lists them as "skipped (0/0)", the editor
+  says "Existing location data is invalid (0/0)"); their `geo_*` stay untouched.
+- Hooks: `hej_location/accuracy_thresholds`, `hej_location/attachment_gps` (integration hook).
+- Search results carry the formatted `address` and, if found through another name, `matched`;
+  reverse results carry `address` and `limited`.
+- Development: `package.json` with `@wordpress/scripts`, `.nvmrc`, `eslint.config.cjs`, the lint
+  workflow builds and lints the scripts. `tests/search-ranking.php` checks the search order,
+  `tests/fixtures/gps.jpg` is a test image with GPS data.
+
+### Changed
+
+- Search order: one combined score (population, exact match, name length, locality bonus)
+  instead of "exact matches first". "Rom" finds Rome (en) and Rom in Italy (de), "Mün" München,
+  "Ber" Berlin.
+- Reverse search with only the base data answers at most with the country (from the nearest
+  region centres) and marks the result as limited. Where no locality is near, it falls back to
+  the country instead of no result.
+- `Provider` interface: new method `is_limited()`. `Location`: new optional parameter `captured_at`.
+- Uninstall always removes the GPS cache of attachments.
+- When the reverse search can only name a region or country (base data only, or no locality
+  near), the precision follows the answer (never finer): in the editor suggestion, the meta box,
+  `wp hej-location adopt` and "Recalculate place names" (there not while only the base data is
+  loaded). The exact coordinates stay unchanged. `Place::limit()`, optional `$precision` for
+  `Repository::update_name()`.
+
 ### Fixed
 
+- Place database: a missing or invalid status no longer imports the base data. The upgrader
+  imports it only when the tables are missing or empty, or when the status says `base`
+  explicitly with an outdated hash and the table holds no more than base data. Otherwise the
+  status is rebuilt from the tables (`base`, or `unknown` with the hint "Data status unknown –
+  please update the place database"). A loaded full version is never replaced automatically.
+  Before, an unknown dataset value was read as `base`, which could replace a full version.
 - Lint workflow: check out with plain git instead of `actions/checkout`, which cannot fetch
   from repositories in the SHA-256 object format.
 
@@ -61,6 +118,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - German translation (de_DE).
 - Development tools: PHPCS (WPCS 3), PHPStan level 6, GitHub Actions workflow.
 
-[Unreleased]: https://github.com/christopherkurth/hej-location/compare/0.2.0...HEAD
+[Unreleased]: https://github.com/christopherkurth/hej-location/compare/0.3.0...HEAD
+[0.3.0]: https://github.com/christopherkurth/hej-location/compare/0.2.0...0.3.0
 [0.2.0]: https://github.com/christopherkurth/hej-location/compare/0.1.0...0.2.0
 [0.1.0]: https://github.com/christopherkurth/hej-location/releases/tag/0.1.0

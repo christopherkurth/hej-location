@@ -13,7 +13,7 @@ concurrency:
 
 jobs:
   lint:
-    name: PHPCS and PHPStan (PHP 8.3)
+    name: PHPCS, PHPStan (PHP 8.3) and JS build
     runs-on: ubuntu-latest
 
     steps:
@@ -44,3 +44,20 @@ jobs:
 
       - name: Analyse (PHPStan)
         run: composer analyse
+
+      # setup-node only installs Node; it does not check out the repository,
+      # so the SHA-256 workaround above is not needed here.
+      - name: Set up Node
+        uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - name: Install JS dependencies
+        run: npm ci
+
+      - name: Build (wp-scripts)
+        run: npm run build
+
+      - name: Lint JS
+        run: npm run lint:js

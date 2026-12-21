@@ -33,6 +33,17 @@ final class Status {
 	public const string BASE = 'base';
 
 	/**
+	 * Tables hold more than the base data, but no valid status says what:
+	 * the status was lost or damaged and rebuilt from the tables.
+	 *
+	 * Treated like a full dataset (never replaced automatically); the
+	 * settings page asks for an update.
+	 *
+	 * @var string
+	 */
+	public const string UNKNOWN = 'unknown';
+
+	/**
 	 * Datasets that can be loaded in addition to the base data.
 	 *
 	 * @var string[]
@@ -40,7 +51,10 @@ final class Status {
 	public const array FULL_DATASETS = array( 'cities500', 'cities1000' );
 
 	/**
-	 * Returns the status; null if nothing was imported yet.
+	 * Returns the status; null if none is stored or it is invalid.
+	 *
+	 * An unknown dataset value is invalid, not "base": reading it as base
+	 * once let the upgrader replace a loaded full version with the base data.
 	 *
 	 * @return array|null
 	 * @phpstan-return Status_Data|null
@@ -52,8 +66,13 @@ final class Status {
 			return null;
 		}
 
-		$dataset = in_array( $stored['dataset'], self::FULL_DATASETS, true ) ? $stored['dataset'] : self::BASE;
-		$by      = isset( $stored['imported_by'] ) && is_array( $stored['imported_by'] ) ? $stored['imported_by'] : array();
+		$dataset = $stored['dataset'];
+
+		if ( ! in_array( $dataset, array_merge( array( self::BASE, self::UNKNOWN ), self::FULL_DATASETS ), true ) ) {
+			return null;
+		}
+
+		$by = isset( $stored['imported_by'] ) && is_array( $stored['imported_by'] ) ? $stored['imported_by'] : array();
 
 		return array(
 			'dataset'     => $dataset,
@@ -98,6 +117,61 @@ final class Status {
 	}
 
 	/**
+	 * Rebuilds a lost or invalid status from the tables, without importing.
+	 *
+	 * About as many places as the bundled base data: base (the hash stays
+	 * empty, so the upgrader refreshes the base data once, which replaces
+	 * base data only). More: unknown, kept until someone updates.
+	 *
+	 * @param int $places Number of places in the table.
+	 * @return string The dataset stored.
+	 */
+	public static function reconstruct( int $places ): string {
+		$dataset = $places <= self::base_limit() ? self::BASE : self::UNKNOWN;
+
+		update_site_option(
+			self::OPTION,
+			array(
+				'dataset'     => $dataset,
+				'data_date'   => '',
+				'places'      => $places,
+				'imported_at' => 0,
+				'imported_by' => array(
+					'user_id' => 0,
+					'site_id' => 0,
+				),
+				'data_hash'   => '',
+				'names_hash'  => '',
+			)
+		);
+
+		return $dataset;
+	}
+
+	/**
+	 * Most places the tables can hold and still count as base data.
+	 *
+	 * Half again the bundled rows: room for a newer base file, far below
+	 * any full version (cities1000 has well over 100,000 places).
+	 *
+	 * @return int
+	 */
+	public static function base_limit(): int {
+		$rows = Data_Info::get()['base_rows'];
+
+		return (int) ( ( $rows > 0 ? $rows : 10000 ) * 1.5 );
+	}
+
+	/**
+	 * Whether the data date of the loaded places is unknown.
+	 *
+	 * @return bool
+	 */
+	public static function is_unknown(): bool {
+		return self::UNKNOWN === self::dataset();
+	}
+
+	/**
 	 * Dataset currently loaded.
 	 *
 	 * @return string
@@ -126,7 +200,8 @@ final class Status {
 	public static function has_new_names(): bool {
 		$status = self::get();
 
-		return null !== $status && self::BASE !== $status['dataset'] && Data_Info::get()['names_hash'] !== $status['names_hash'];
+		// Unknown data gets its own hint ("please update"), not this one.
+		return null !== $status && in_array( $status['dataset'], self::FULL_DATASETS, true ) && Data_Info::get()['names_hash'] !== $status['names_hash'];
 	}
 
 	/**

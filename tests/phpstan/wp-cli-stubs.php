@@ -29,6 +29,8 @@ namespace {
 
 		public static function success( string $message ): void {}
 
+		public static function log( string $message ): void {}
+
 		/**
 		 * @param string      $message Message.
 		 * @param string|bool $group   Group.
@@ -58,6 +60,13 @@ namespace WP_CLI\Utils {
 	 * @param string[]|string   $fields Fields.
 	 */
 	function format_items( string $format, array $items, $fields ): void {}
+
+	/**
+	 * @param array<string, mixed> $assoc_args Named arguments.
+	 * @param mixed                $default    Default value.
+	 * @return mixed
+	 */
+	function get_flag_value( array $assoc_args, string $flag, $default = null ) {}
 
 	function make_progress_bar( string $message, int $count, int $interval = 100 ): \cli\progress\Bar {}
 }

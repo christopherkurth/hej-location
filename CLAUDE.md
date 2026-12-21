@@ -28,7 +28,17 @@ on WordPress.org. Works per site; may be network-activated on multisite.
   only class that maps a `Location` to meta.
 - Options per site: `hej_location_settings` (array, `Settings`),
   `hej_location_version` (data version for later migrations).
-- No REST exposure in 0.1.0 (`show_in_rest => false`).
+- No location meta in the REST API (`show_in_rest => false`). Only exception:
+  `_hej_location_rev` (counter, `edit` context) so the block editor can mark the post
+  dirty. Locations go through `hej-location/v1/posts/<id>/location` (editors only, exact
+  coordinates included) and are saved with the post (`editor.savePost`), never immediately.
+- `Location_Input` is the one validation for REST and the classic meta box;
+  `Legacy_Geo` the one rule set for adopting foreign `geo_*`.
+- The place database is shared by the network. `Upgrader` imports base data only into
+  empty tables or over explicit, outdated `base` data no larger than `Status::base_limit()`;
+  a lost status is rebuilt (`Status::reconstruct()`). When faking the status in tests, still
+  set the upgrade lock (`pre_site_transient_hej_location_db_upgrade_lock`).
+- Precision follows a region/country reverse answer (`Place::limit()`), never the other way.
 
 ## Tech constraints
 
@@ -50,9 +60,16 @@ PHP: Homebrew CLI PHP works for Composer. WP-CLI needs MAMP's PHP:
 
 - `composer lint` / `composer lint:fix` — PHPCS (WPCS 3 + PHPCompatibility)
 - `composer analyse` — PHPStan level 6
-- `wp i18n make-pot . languages/hej-location.pot --exclude=vendor,bin,tests,.cache`,
+- `npm ci`, `npm run build` (src-js/ → build/, wp-scripts), `npm run start`,
+  `npm run lint:js`, `npm run lint:css`. Node version in `.nvmrc`. `build/` is gitignored
+  but goes into the release ZIP. `@wordpress/*` imports are WordPress externals, not
+  npm dependencies (see `eslint.config.cjs`).
+- `npm run build`, then
+  `wp i18n make-pot . languages/hej-location.pot --exclude=vendor,bin,tests,.cache,node_modules,src-js`
+  (JS strings are read from `build/` so the JSON hashes match the loaded files),
   then `wp i18n update-po languages/hej-location.pot languages/`, translate, and run
-  `wp i18n make-mo languages` and `wp i18n make-json languages` (for `assets/js/`)
+  `wp i18n make-mo languages` and `wp i18n make-json languages` (WP-CLI 3 has no `--no-purge`)
+- `wp eval-file tests/search-ranking.php --use-include` — search order cases (full database)
 - `composer build-data` — rebuilds `data/` from GeoNames (dev only, cache in `.cache/geonames/`)
 
 After every change to PHP files run `composer lint` and `composer analyse`

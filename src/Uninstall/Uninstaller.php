@@ -26,6 +26,8 @@ defined( 'ABSPATH' ) || exit;
  * Removes the plugin's data when it is deleted.
  *
  * Per site, always: the settings and the version option.
+ * Per site, always: the GPS cache of attachments (_hej_location_gps), which
+ * is only a copy of what the image files hold.
  * Per site, only if "delete_data" is set there: all location meta.
  * The Geodata fields (geo_*) are shared with other plugins, so they are only
  * removed from posts that also have _hej_location_exact.
@@ -76,6 +78,8 @@ final class Uninstaller {
 		if ( $delete_data ) {
 			self::delete_post_meta();
 		}
+
+		delete_post_meta_by_key( Meta_Registry::ATTACHMENT_GPS );
 
 		delete_option( Settings::OPTION );
 		delete_option( Plugin::VERSION_OPTION );

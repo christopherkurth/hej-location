@@ -11,6 +11,7 @@ namespace HejChris\Location\Places;
 
 use HejChris\Location\Database\Schema;
 use HejChris\Location\Database\Search_Key;
+use HejChris\Location\Database\Status;
 use HejChris\Location\Database\Upgrader;
 use HejChris\Location\Location\Precision;
 
@@ -51,6 +52,35 @@ final class GeoNames_Provider implements Provider {
 	private const array RADII = array( 0.1, 0.5, 2.0 );
 
 	/**
+	 * Half sizes of the search box for region centres while only the base
+	 * data is loaded, in degrees of latitude (about 110 km, 550 km, 1,700 km).
+	 *
+	 * @var float[]
+	 */
+	private const array REGION_RADII = array( 1.0, 5.0, 15.0 );
+
+	/**
+	 * Search score: bonus if a name equals the query.
+	 *
+	 * @var float
+	 */
+	private const float SCORE_EXACT = 2.0;
+
+	/**
+	 * Search score: penalty per character the name is longer than the query.
+	 *
+	 * @var float
+	 */
+	private const float SCORE_LENGTH = 0.25;
+
+	/**
+	 * Search score: bonus for localities.
+	 *
+	 * @var float
+	 */
+	private const float SCORE_LOCALITY = 0.4;
+
+	/**
 	 * Mean earth radius in km.
 	 *
 	 * @var float
@@ -75,12 +105,18 @@ final class GeoNames_Provider implements Provider {
 	 * {@inheritDoc}
 	 *
 	 * Prefix search on the normalized names in the language and the standard
-	 * name; one result per place. Order: exact matches first, then by
-	 * population, then countries before regions before localities.
+	 * name; one result per place, ordered by one combined score:
 	 *
-	 * Population before type: with the type first, any small region whose
-	 * standard name starts like the query ("Municipality of …") pushed big
-	 * cities out of the results ("Mün" did not find München).
+	 *   log10(population + 10)
+	 *   + SCORE_EXACT if a name equals the query
+	 *   - SCORE_LENGTH per character the shortest matching name is longer than the query
+	 *   + SCORE_LOCALITY for localities
+	 *
+	 * Population alone put Romania before Rome for "Rom" and any big region
+	 * before the city it is named after; "exact first" let villages called
+	 * "Rom" beat Rome. The length term prefers names close to the query, the
+	 * locality bonus the city over its namesake region. The weights were
+	 * tuned against the cities500 data (see tests/search-ranking.php).
 	 *
 	 * @param string $query Query.
 	 * @param string $lang  Language.
@@ -104,24 +140,60 @@ final class GeoNames_Provider implements Provider {
 		$places = Schema::table( Schema::PLACES );
 
 		// phpcs:disable WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Table names from Schema constants.
-		$ids = $wpdb->get_col( // phpcs:ignore WordPress.DB.DirectDatabaseQuery -- Own table; results change with every keystroke.
+		$rows = $wpdb->get_results( // phpcs:ignore WordPress.DB.DirectDatabaseQuery -- Own table; results change with every keystroke.
 			$wpdb->prepare(
-				"SELECT n.geoname_id
+				"SELECT n.geoname_id,
+					SUBSTRING_INDEX( GROUP_CONCAT( n.name ORDER BY CHAR_LENGTH( n.search_key ), n.lang DESC SEPARATOR '\n' ), '\n', 1 ) AS matched,
+					LOG10( p.population + 10 )
+						+ %f * MAX( n.search_key = %s )
+						- %f * ( MIN( CHAR_LENGTH( n.search_key ) ) - %d )
+						+ IF( p.type = 'locality', %f, 0 ) AS score
 				FROM `{$names}` AS n
 				INNER JOIN `{$places}` AS p ON p.geoname_id = n.geoname_id
 				WHERE n.lang IN ( %s, '' ) AND n.search_key LIKE %s
 				GROUP BY n.geoname_id, p.type, p.population
-				ORDER BY MAX( n.search_key = %s ) DESC, p.population DESC, FIELD( p.type, 'country', 'region', 'locality' )
+				ORDER BY score DESC, p.population DESC
 				LIMIT %d",
+				self::SCORE_EXACT,
+				$key,
+				self::SCORE_LENGTH,
+				mb_strlen( $key ),
+				self::SCORE_LOCALITY,
 				$lang,
 				$wpdb->esc_like( $key ) . '%',
-				$key,
 				$limit
-			)
+			),
+			ARRAY_A
 		);
 		// phpcs:enable WordPress.DB.PreparedSQL.InterpolatedNotPrepared
 
-		return $this->hydrate( array_map( 'intval', $ids ), $lang );
+		$matched = array();
+		foreach ( is_array( $rows ) ? $rows : array() as $row ) {
+			$matched[ (int) $row['geoname_id'] ] = (string) $row['matched'];
+		}
+
+		$result = array();
+		foreach ( $this->hydrate( array_keys( $matched ), $lang ) as $place ) {
+			$name = $matched[ (int) $place->id ] ?? '';
+
+			// Shown only if the hit came through another name than the one
+			// displayed ("Niederlande" found via "The Netherlands").
+			$result[] = '' === $name || $name === $place->name ? $place : $place->with_matched( $name );
+		}
+
+		return $result;
+	}
+
+	/**
+	 * {@inheritDoc}
+	 *
+	 * Limited while only the base data is loaded: its only localities are
+	 * the capitals, so the nearest one says nothing about the place.
+	 *
+	 * @return bool
+	 */
+	public function is_limited(): bool {
+		return ! Status::is_full();
 	}
 
 	/**
@@ -144,12 +216,17 @@ final class GeoNames_Provider implements Provider {
 
 		Upgrader::maybe_upgrade();
 
-		$lang    = Language::sanitize( $lang ) ?? '';
+		$lang = Language::sanitize( $lang ) ?? '';
+
+		if ( $this->is_limited() ) {
+			return $this->reverse_country( $lat, $lng, $lang );
+		}
+
 		$nearest = null;
 		$last    = count( self::RADII ) - 1;
 
 		foreach ( self::RADII as $index => $radius ) {
-			$best = $this->nearest_locality( $lat, $lng, $radius );
+			$best = $this->nearest_place( $lat, $lng, $radius, Place_Type::LOCALITY );
 
 			if ( null !== $best && ( $best['distance'] <= $radius * 111.2 || $index === $last ) ) {
 				$nearest = $best;
@@ -157,8 +234,10 @@ final class GeoNames_Provider implements Provider {
 			}
 		}
 
+		// No locality anywhere near (sparse areas, open sea near a coast):
+		// the country is still better than no name.
 		if ( null === $nearest ) {
-			return null;
+			return $this->reverse_country( $lat, $lng, $lang );
 		}
 
 		$type = Place_Type::for_precision( $precision );
@@ -199,14 +278,46 @@ final class GeoNames_Provider implements Provider {
 	}
 
 	/**
-	 * Nearest locality within a box around the coordinates.
+	 * The country at the coordinates, from the nearest region centre.
 	 *
-	 * @param float $lat    Latitude.
-	 * @param float $lng    Longitude.
-	 * @param float $radius Half box size in degrees of latitude.
+	 * For the base data, whose finest places everywhere are regions, and as
+	 * fallback where no locality is near. A region centre can lie closer to a point across a border
+	 * than that point's own region centre, so near borders the answer can
+	 * be the neighbour country; the editor says the result is limited.
+	 *
+	 * @param float  $lat  Latitude.
+	 * @param float  $lng  Longitude.
+	 * @param string $lang Language.
+	 * @return Place|null
+	 */
+	private function reverse_country( float $lat, float $lng, string $lang ): ?Place {
+		$nearest = null;
+		$last    = count( self::REGION_RADII ) - 1;
+
+		foreach ( self::REGION_RADII as $index => $radius ) {
+			$best = $this->nearest_place( $lat, $lng, $radius, Place_Type::REGION );
+
+			if ( null !== $best && ( $best['distance'] <= $radius * 111.2 || $index === $last ) ) {
+				$nearest = $best;
+				break;
+			}
+		}
+
+		$id = null === $nearest ? null : $this->parent_id( $nearest['country_code'], '', Place_Type::COUNTRY );
+
+		return null === $id ? null : ( $this->hydrate( array( $id ), $lang )[0] ?? null );
+	}
+
+	/**
+	 * Nearest place of a type within a box around the coordinates.
+	 *
+	 * @param float      $lat    Latitude.
+	 * @param float      $lng    Longitude.
+	 * @param float      $radius Half box size in degrees of latitude.
+	 * @param Place_Type $type   Locality or region.
 	 * @return array{id: int, distance: float, country_code: string, admin1_code: string}|null
 	 */
-	private function nearest_locality( float $lat, float $lng, float $radius ): ?array {
+	private function nearest_place( float $lat, float $lng, float $radius, Place_Type $type ): ?array {
 		global $wpdb;
 
 		$places = Schema::table( Schema::PLACES );
@@ -230,7 +341,7 @@ final class GeoNames_Provider implements Provider {
 		}
 
 		$lng_sql = array();
-		$values  = array( max( -90.0, $lat - $radius ), min( 90.0, $lat + $radius ) );
+		$values  = array( $type->value, max( -90.0, $lat - $radius ), min( 90.0, $lat + $radius ) );
 
 		foreach ( $lng_ranges as $range ) {
 			$lng_sql[] = 'longitude BETWEEN %f AND %f';
@@ -243,7 +354,7 @@ final class GeoNames_Provider implements Provider {
 		// phpcs:disable WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber -- $values holds one value per placeholder, including those in $lng_where.
 		$rows = $wpdb->get_results( // phpcs:ignore WordPress.DB.DirectDatabaseQuery -- Own table, coordinates differ per call.
 			$wpdb->prepare(
-				"SELECT geoname_id, latitude, longitude, country_code, admin1_code FROM `{$places}` WHERE type = 'locality' AND latitude BETWEEN %f AND %f AND ( {$lng_where} )", // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare -- Table from constants; $lng_where holds only placeholders.
+				"SELECT geoname_id, latitude, longitude, country_code, admin1_code FROM `{$places}` WHERE type = %s AND latitude BETWEEN %f AND %f AND ( {$lng_where} )", // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare -- Table from constants; $lng_where holds only placeholders.
 				$values
 			),
 			ARRAY_A

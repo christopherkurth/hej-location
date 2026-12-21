@@ -8,8 +8,8 @@ msgstr ""
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "MIME-Version: 1.0\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"POT-Creation-Date: 2026-12-21T16:26:45+00:00\n"
-"Project-Id-Version: HEJ Location 0.2.0\n"
+"POT-Creation-Date: 2026-12-21T17:38:08+00:00\n"
+"Project-Id-Version: HEJ Location 0.3.0\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/hej-location\n"
 "X-Domain: hej-location\n"
 "X-Generator: WP-CLI 3.0.1\n"
@@ -65,6 +65,8 @@ msgid "GeoNames data date"
 msgstr ""
 
 #: src/Admin/Database_Section.php:90
+#: build/editor.js:2
+#: build/metabox.js:2
 msgid "Places"
 msgstr ""
 
@@ -77,116 +79,168 @@ msgid "Last update"
 msgstr ""
 
 #: src/Admin/Database_Section.php:104
+msgid "Data status unknown – please update the place database."
+msgstr ""
+
+#: src/Admin/Database_Section.php:108
 #: src/Cli/Db_Command.php:78
 msgid "New place names available – update the place database."
 msgstr ""
 
-#: src/Admin/Database_Section.php:109
+#: src/Admin/Database_Section.php:113
 msgid "The place database was updated. Recalculate the automatic place names of this site to use the new data. Names you typed yourself stay unchanged."
 msgstr ""
 
-#: src/Admin/Database_Section.php:114
+#: src/Admin/Database_Section.php:118
 msgid "Update the full place database"
 msgstr ""
 
-#: src/Admin/Database_Section.php:114
+#: src/Admin/Database_Section.php:118
 msgid "Load the full place database"
 msgstr ""
 
 #. translators: 1: approximate number of places, 2: approximate download size in MB, 3: approximate space in the database in MB
-#: src/Admin/Database_Section.php:120
+#: src/Admin/Database_Section.php:124
 #, php-format
 msgid "Only countries, regions and capitals are included with the plugin. The full version adds about %1$s places with 500 or more inhabitants (GeoNames \"cities500\"). It is a download of about %2$s MB from download.geonames.org and needs about %3$s MB in the database."
 msgstr ""
 
 #. translators: 1: approximate number of places, 2: approximate download size in MB, 3: approximate space in the database in MB
-#: src/Admin/Database_Section.php:133
+#: src/Admin/Database_Section.php:137
 #, php-format
 msgid "The smaller version (GeoNames \"cities1000\", places with 1,000 or more inhabitants) has about %1$s places, a download of about %2$s MB, and needs about %3$s MB in the database."
 msgstr ""
 
-#: src/Admin/Database_Section.php:142
+#: src/Admin/Database_Section.php:146
 msgid "Only this one request goes to GeoNames, without any data about you or your site besides the usual connection data (IP address). The data is licensed under CC BY 4.0. After the import, everything works locally."
 msgstr ""
 
-#: src/Admin/Database_Section.php:145
+#: src/Admin/Database_Section.php:149
 msgid "The place database is shared: the data applies to all sites of this network."
 msgstr ""
 
-#: src/Admin/Database_Section.php:150
+#: src/Admin/Database_Section.php:154
 msgid "I agree that the place data is downloaded from GeoNames."
 msgstr ""
 
-#: src/Admin/Database_Section.php:155
+#: src/Admin/Database_Section.php:159
 msgid "Update"
 msgstr ""
 
-#: src/Admin/Database_Section.php:155
+#: src/Admin/Database_Section.php:159
 msgid "Load full place database"
 msgstr ""
 
-#: src/Admin/Database_Section.php:158
+#: src/Admin/Database_Section.php:162
 msgid "Load the smaller version (cities1000)"
 msgstr ""
 
-#: src/Admin/Database_Section.php:167
+#: src/Admin/Database_Section.php:171
 msgid "Resume"
 msgstr ""
 
-#: src/Admin/Database_Section.php:168
+#: src/Admin/Database_Section.php:172
+#: build/editor.js:7
+#: build/metabox.js:7
 msgid "Cancel"
 msgstr ""
 
-#: src/Admin/Database_Section.php:173
+#: src/Admin/Database_Section.php:177
 msgid "Recalculate place names"
 msgstr ""
 
-#: src/Admin/Database_Section.php:174
+#: src/Admin/Database_Section.php:178
 msgid "Reset to base data"
 msgstr ""
 
 #. translators: %s: link to geonames.org
-#: src/Admin/Database_Section.php:181
+#: src/Admin/Database_Section.php:185
 #, php-format
 msgid "Place data: %s, CC BY 4.0"
 msgstr ""
 
-#: src/Admin/Database_Section.php:186
+#: src/Admin/Database_Section.php:190
 msgid "Loading the place database needs JavaScript. You can also use WP-CLI: wp hej-location db import"
 msgstr ""
 
-#: src/Admin/Database_Section.php:199
+#: src/Admin/Database_Section.php:203
 msgid "Full version (places with 500+ inhabitants)"
 msgstr ""
 
-#: src/Admin/Database_Section.php:200
+#: src/Admin/Database_Section.php:204
 msgid "Full version (places with 1,000+ inhabitants)"
 msgstr ""
 
-#: src/Admin/Database_Section.php:201
+#: src/Admin/Database_Section.php:205
+msgid "Unknown"
+msgstr ""
+
+#: src/Admin/Database_Section.php:206
 msgid "Base data (countries, regions, capitals)"
 msgstr ""
 
 #. translators: 1: total size, 2: size of the places table, 3: size of the names table, all in MB
-#: src/Admin/Database_Section.php:218
+#: src/Admin/Database_Section.php:223
 #, php-format
 msgid "%1$s MB (places %2$s MB, names %3$s MB)"
 msgstr ""
 
-#: src/Admin/Database_Section.php:256
+#: src/Admin/Database_Section.php:261
 msgid "automatically or via WP-CLI"
 msgstr ""
 
 #. translators: 1: date and time, 2: user name
-#: src/Admin/Database_Section.php:260
+#: src/Admin/Database_Section.php:265
 #, php-format
 msgid "%1$s by %2$s"
 msgstr ""
 
 #. translators: 1: date and time, 2: user name, 3: site name
-#: src/Admin/Database_Section.php:267
+#: src/Admin/Database_Section.php:272
 #, php-format
 msgid "%1$s by %2$s on %3$s"
+msgstr ""
+
+#: src/Cli/Adopt_Command.php:66
+msgid "The post type is not enabled for locations."
+msgstr ""
+
+#: src/Cli/Adopt_Command.php:87
+msgid "skipped (0/0)"
+msgstr ""
+
+#: src/Cli/Adopt_Command.php:95
+msgid "no valid coordinates, skipped"
+msgstr ""
+
+#: src/Cli/Adopt_Command.php:111
+#: build/editor.js:7
+#: build/metabox.js:7
+msgid "public"
+msgstr ""
+
+#: src/Cli/Adopt_Command.php:111
+#: build/editor.js:7
+#: build/metabox.js:7
+msgid "private"
+msgstr ""
+
+#. translators: 1: number of posts, 2: number of skipped posts
+#: src/Cli/Adopt_Command.php:119
+#, php-format
+msgid "Dry run: %1$d posts would be adopted, %2$d skipped."
+msgstr ""
+
+#. translators: 1: number of posts, 2: number of skipped posts
+#: src/Cli/Adopt_Command.php:122
+#, php-format
+msgid "%1$d posts adopted, %2$d skipped."
+msgstr ""
+
+#. translators: %s: list of post IDs, e.g. "#12, #34"
+#: src/Cli/Adopt_Command.php:129
+#, php-format
+msgid "Skipped (0/0): %s"
 msgstr ""
 
 #: src/Database/Import_Job.php:110
@@ -287,6 +341,19 @@ msgstr ""
 msgid "The temporary folder in the uploads folder cannot be created."
 msgstr ""
 
+#: src/Editor/Meta_Box.php:104
+#: src/Media/Gps_Notice.php:64
+#: src/Settings/Settings_Page.php:114
+#: build/editor.js:7
+#: build/editor.js:8
+#: build/metabox.js:7
+msgid "Location"
+msgstr ""
+
+#: src/Editor/Meta_Box.php:164
+msgid "The location can only be edited with JavaScript enabled."
+msgstr ""
+
 #: src/Jobs/Job_Runner.php:140
 msgid "This task is already running."
 msgstr ""
@@ -337,20 +404,32 @@ msgstr ""
 msgid "about 100 km"
 msgstr ""
 
+#: src/Media/Gps_Notice.php:66
+msgid "This image contains GPS data."
+msgstr ""
+
 #. translators: 1: number of updated names, 2: number of posts checked
-#: src/Names/Recalculate_Job.php:144
+#: src/Names/Recalculate_Job.php:149
 #, php-format
 msgid "Done. %1$s of %2$s place names were recalculated."
 msgstr ""
 
 #. translators: 1: posts checked, 2: total posts
-#: src/Names/Recalculate_Job.php:157
+#: src/Names/Recalculate_Job.php:162
 #, php-format
 msgid "Recalculating place names … %1$s of %2$s posts"
 msgstr ""
 
-#: src/Places/GeoNames_Provider.php:71
+#: src/Places/GeoNames_Provider.php:101
 msgid "GeoNames (local place database)"
+msgstr ""
+
+#: src/Rest/Attachments_Controller.php:70
+msgid "Attachment IDs, comma-separated."
+msgstr ""
+
+#: src/Rest/Attachments_Controller.php:81
+msgid "Read the files again instead of the cached data."
 msgstr ""
 
 #: src/Rest/Database_Controller.php:181
@@ -365,16 +444,34 @@ msgstr ""
 msgid "Unknown task."
 msgstr ""
 
-#: src/Rest/Places_Controller.php:47
+#: src/Rest/Location_Controller.php:66
+msgid "Post ID."
+msgstr ""
+
+#: src/Rest/Location_Controller.php:110
+msgid "Invalid post ID."
+msgstr ""
+
+#: src/Rest/Location_Controller.php:114
+msgid "Sorry, you are not allowed to edit the location of this post."
+msgstr ""
+
+#: src/Rest/Location_Controller.php:148
+#: build/editor.js:1
+#: build/metabox.js:1
+msgid "The coordinates 0/0 are not a valid location. They usually mean that no position was known."
+msgstr ""
+
+#: src/Rest/Location_Controller.php:149
+msgid "The location is invalid."
+msgstr ""
+
+#: src/Rest/Places_Controller.php:48
 msgid "Language of the place names; empty for the GeoNames standard names. Default: language of the site."
 msgstr ""
 
-#: src/Rest/Places_Controller.php:61
+#: src/Rest/Places_Controller.php:62
 msgid "Beginning of the place name."
-msgstr ""
-
-#: src/Settings/Settings_Page.php:114
-msgid "Location"
 msgstr ""
 
 #: src/Settings/Settings_Page.php:138
@@ -391,6 +488,8 @@ msgid "Enabled post types"
 msgstr ""
 
 #: src/Settings/Settings_Page.php:164
+#: build/editor.js:7
+#: build/metabox.js:7
 msgid "Precision"
 msgstr ""
 
@@ -602,4 +701,347 @@ msgstr ""
 #: assets/js/database.js:277
 #, js-format
 msgid "The import was interrupted (%s). You can resume or cancel it."
+msgstr ""
+
+#: build/editor.js:1
+#: build/metabox.js:1
+msgid "Latitude"
+msgstr ""
+
+#: build/editor.js:1
+#: build/metabox.js:1
+msgid "A number from -90 to 90."
+msgstr ""
+
+#: build/editor.js:1
+#: build/metabox.js:1
+msgid "e.g. 50.9271"
+msgstr ""
+
+#: build/editor.js:1
+#: build/metabox.js:1
+msgid "Longitude"
+msgstr ""
+
+#: build/editor.js:1
+#: build/metabox.js:1
+msgid "A number from -180 to 180."
+msgstr ""
+
+#: build/editor.js:1
+#: build/metabox.js:1
+msgid "e.g. 11.5892"
+msgstr ""
+
+#: build/editor.js:1
+#: build/metabox.js:1
+msgid "Find place"
+msgstr ""
+
+#: build/editor.js:1
+#: build/metabox.js:1
+msgid "Your browser did not allow access to your location. You can allow it in the site settings of your browser, or search for the place instead."
+msgstr ""
+
+#: build/editor.js:1
+#: build/metabox.js:1
+msgid "Your location could not be determined in time. Try again outdoors or search for the place instead."
+msgstr ""
+
+#: build/editor.js:1
+#: build/metabox.js:1
+msgid "Your location is not available right now. Search for the place instead."
+msgstr ""
+
+#: build/editor.js:1
+#: build/metabox.js:1
+msgid "Determining your location …"
+msgstr ""
+
+#: build/editor.js:1
+#: build/metabox.js:1
+msgid "Your location can only be used on a secure connection (HTTPS) in a browser that supports it. Search for the place instead."
+msgstr ""
+
+#: build/editor.js:1
+#: build/metabox.js:1
+msgid "Use my location"
+msgstr ""
+
+#: build/editor.js:1
+#: build/metabox.js:1
+msgid "Looking for photos with location data …"
+msgstr ""
+
+#: build/editor.js:1
+#: build/metabox.js:1
+msgid "Use location from photo"
+msgstr ""
+
+#: build/editor.js:1
+#: build/metabox.js:1
+msgid "The photos could not be checked."
+msgstr ""
+
+#: build/editor.js:1
+#: build/metabox.js:1
+msgid "No image of this post contains location data. Images are the featured image and the images in the content."
+msgstr ""
+
+#: build/editor.js:1
+#: build/metabox.js:1
+msgid "Photos with location data"
+msgstr ""
+
+#: build/editor.js:1
+#: build/metabox.js:1
+msgid "Capture time unknown"
+msgstr ""
+
+#: build/editor.js:1
+#: build/metabox.js:1
+msgid "Read again"
+msgstr ""
+
+#. translators: %d: number of places found
+#: build/editor.js:2
+#: build/metabox.js:2
+#, js-format
+msgid "%d place found. Use the arrow keys to choose."
+msgid_plural "%d places found. Use the arrow keys to choose."
+msgstr[0] ""
+msgstr[1] ""
+
+#: build/editor.js:2
+#: build/metabox.js:2
+msgid "No place found."
+msgstr ""
+
+#: build/editor.js:2
+#: build/metabox.js:2
+msgid "Search for a place"
+msgstr ""
+
+#: build/editor.js:2
+#: build/metabox.js:2
+msgid "At least 2 letters, e.g. \"Jena\"."
+msgstr ""
+
+#. translators: %s: name the search matched, e.g. "The Netherlands"
+#: build/editor.js:3
+#: build/metabox.js:3
+#, js-format
+msgid "found via “%s”"
+msgstr ""
+
+#: build/editor.js:3
+#: build/metabox.js:3
+msgid "The search failed. Please try again."
+msgstr ""
+
+#. translators: %s: accuracy radius in metres, e.g. "35"
+#: build/editor.js:4
+#: build/metabox.js:4
+#, js-format
+msgid "Your location (± %s m)"
+msgstr ""
+
+#: build/editor.js:4
+#: build/metabox.js:4
+msgid "Your location"
+msgstr ""
+
+#. translators: %s: file name of the photo
+#: build/editor.js:5
+#: build/metabox.js:5
+#, js-format
+msgid "Photo: %s"
+msgstr ""
+
+#: build/editor.js:5
+#: build/metabox.js:5
+msgid "Photo"
+msgstr ""
+
+#: build/editor.js:5
+#: build/metabox.js:5
+msgid "Entered by hand"
+msgstr ""
+
+#. translators: %s: source of the location, e.g. "Your location (± 35 m)"
+#: build/editor.js:6
+#: build/metabox.js:6
+#, js-format
+msgid "Source: %s"
+msgstr ""
+
+#. translators: %s: date and time
+#: build/editor.js:7
+#: build/metabox.js:7
+#, js-format
+msgid "Taken: %s"
+msgstr ""
+
+#: build/editor.js:7
+#: build/metabox.js:7
+msgid "Place name"
+msgstr ""
+
+#: build/editor.js:7
+#: build/metabox.js:7
+msgid "Set automatically from the place database."
+msgstr ""
+
+#: build/editor.js:7
+#: build/metabox.js:7
+msgid "Typed by you."
+msgstr ""
+
+#: build/editor.js:7
+#: build/metabox.js:7
+msgid "Restore automatic name"
+msgstr ""
+
+#: build/editor.js:7
+#: build/metabox.js:7
+msgid "How precisely the location may be shown. The exact coordinates are never shown."
+msgstr ""
+
+#: build/editor.js:7
+#: build/metabox.js:7
+msgid "Public"
+msgstr ""
+
+#: build/editor.js:7
+#: build/metabox.js:7
+msgid "The location may be shown."
+msgstr ""
+
+#: build/editor.js:7
+#: build/metabox.js:7
+msgid "The location stays private."
+msgstr ""
+
+#: build/editor.js:7
+#: build/metabox.js:7
+msgid "Unnamed place"
+msgstr ""
+
+#: build/editor.js:7
+#: build/metabox.js:7
+msgid "Visibility"
+msgstr ""
+
+#: build/editor.js:7
+#: build/metabox.js:7
+msgid "Source"
+msgstr ""
+
+#: build/editor.js:7
+#: build/metabox.js:7
+msgid "Change"
+msgstr ""
+
+#: build/editor.js:7
+#: build/metabox.js:7
+msgid "Remove location"
+msgstr ""
+
+#: build/editor.js:7
+#: build/metabox.js:7
+msgid "Only the base data of the place database is loaded, so places are found at most as countries."
+msgstr ""
+
+#: build/editor.js:7
+#: build/metabox.js:7
+msgid "Load the full version"
+msgstr ""
+
+#: build/editor.js:7
+#: build/metabox.js:7
+msgid "An administrator can load the full version."
+msgstr ""
+
+#: build/editor.js:7
+#: build/metabox.js:7
+msgid "Looking up the place …"
+msgstr ""
+
+#: build/editor.js:7
+#: build/metabox.js:7
+msgid "Suggestion ready. Check it before saving."
+msgstr ""
+
+#: build/editor.js:7
+#: build/metabox.js:7
+msgid "No place name found. You can type one."
+msgstr ""
+
+#: build/editor.js:7
+#: build/metabox.js:7
+msgid "The location will be removed when you save the post."
+msgstr ""
+
+#: build/editor.js:7
+#: build/metabox.js:7
+msgid "Suggestion"
+msgstr ""
+
+#: build/editor.js:7
+#: build/metabox.js:7
+msgid "Done"
+msgstr ""
+
+#: build/editor.js:7
+#: build/metabox.js:7
+msgid "Choose another place"
+msgstr ""
+
+#: build/editor.js:7
+#: build/metabox.js:7
+msgid "The location is saved together with the post."
+msgstr ""
+
+#: build/editor.js:7
+#: build/metabox.js:7
+msgid "Add a location"
+msgstr ""
+
+#: build/editor.js:7
+#: build/metabox.js:7
+msgid "Existing location data is invalid (0/0)."
+msgstr ""
+
+#: build/editor.js:7
+#: build/metabox.js:7
+msgid "Existing location data found."
+msgstr ""
+
+#: build/editor.js:7
+#: build/metabox.js:7
+msgid "Adopt"
+msgstr ""
+
+#: build/editor.js:7
+#: build/metabox.js:7
+msgid "Enter coordinates"
+msgstr ""
+
+#: build/editor.js:7
+#: build/metabox.js:7
+msgid "Place data: GeoNames"
+msgstr ""
+
+#. translators: %s: error message
+#: build/editor.js:8
+#, js-format
+msgid "The location could not be saved: %s"
+msgstr ""
+
+#: build/editor.js:8
+msgid "Unknown error."
+msgstr ""
+
+#: build/editor.js:8
+msgid "The location could not be loaded."
 msgstr ""

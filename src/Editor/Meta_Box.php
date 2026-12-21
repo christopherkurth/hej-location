@@ -1,0 +1,220 @@
+<?php
+/**
+ * Classic editor meta box.
+ *
+ * @package HejChris\Location
+ */
+
+declare(strict_types=1);
+
+namespace HejChris\Location\Editor;
+
+use HejChris\Location\Location\Legacy_Geo;
+use HejChris\Location\Location\Location_Input;
+use HejChris\Location\Location\Repository;
+use HejChris\Location\Media\Post_Images;
+use HejChris\Location\Settings\Settings;
+use InvalidArgumentException;
+use WP_Post;
+
+defined( 'ABSPATH' ) || exit;
+
+/**
+ * Location box for the classic editor and post types without block editor.
+ *
+ * The same React components as the block editor panel render into the box
+ * (build/metabox.js). They write their state into two hidden fields, which
+ * are saved with the post on save_post.
+ */
+final class Meta_Box {
+
+	/**
+	 * Meta box ID and container ID.
+	 *
+	 * @var string
+	 */
+	public const string ID = 'hej-location';
+
+	/**
+	 * Nonce action and field name.
+	 *
+	 * @var string
+	 */
+	public const string NONCE = 'hej_location_meta_box';
+
+	/**
+	 * Name of the submitted field group.
+	 *
+	 * @var string
+	 */
+	public const string FIELD = 'hej_location';
+
+	/**
+	 * Settings.
+	 *
+	 * @var Settings
+	 */
+	private Settings $settings;
+
+	/**
+	 * Assets.
+	 *
+	 * @var Assets
+	 */
+	private Assets $assets;
+
+	/**
+	 * Creates the meta box.
+	 *
+	 * @param Settings $settings Settings.
+	 * @param Assets   $assets   Assets.
+	 */
+	public function __construct( Settings $settings, Assets $assets ) {
+		$this->settings = $settings;
+		$this->assets   = $assets;
+	}
+
+	/**
+	 * Registers the hooks.
+	 *
+	 * @return void
+	 */
+	public function register(): void {
+		add_action( 'add_meta_boxes', array( $this, 'add' ), 10, 2 );
+		add_action( 'admin_enqueue_scripts', array( $this, 'enqueue' ) );
+		add_action( 'save_post', array( $this, 'save' ), 10, 2 );
+	}
+
+	/**
+	 * Adds the box for enabled post types.
+	 *
+	 * Not typed: action callback.
+	 *
+	 * @param mixed $post_type Post type.
+	 * @param mixed $post      Post.
+	 * @return void
+	 */
+	public function add( $post_type, $post ): void {
+		if ( ! is_string( $post_type ) || ! $this->settings->is_enabled( $post_type ) || ! $post instanceof WP_Post ) {
+			return;
+		}
+
+		add_meta_box(
+			self::ID,
+			__( 'Location', 'hej-location' ),
+			array( $this, 'render' ),
+			$post_type,
+			'side',
+			'default',
+			// Classic editor only: the block editor has the panel.
+			array( '__back_compat_meta_box' => true )
+		);
+	}
+
+	/**
+	 * Enqueues the script on the classic edit screen of enabled post types.
+	 *
+	 * Not typed: action callback.
+	 *
+	 * @param mixed $hook_suffix Admin page.
+	 * @return void
+	 */
+	public function enqueue( $hook_suffix ): void {
+		global $post;
+
+		if ( ! in_array( $hook_suffix, array( 'post.php', 'post-new.php' ), true ) || ! $post instanceof WP_Post ) {
+			return;
+		}
+
+		$screen = get_current_screen();
+
+		if ( ! $screen instanceof \WP_Screen || $screen->is_block_editor() || ! $this->settings->is_enabled( $post->post_type ) || ! current_user_can( 'edit_post', $post->ID ) ) {
+			return;
+		}
+
+		$location = ( new Repository( $this->settings ) )->get( $post->ID );
+
+		$this->assets->enqueue(
+			'metabox',
+			array(
+				'postId'   => $post->ID,
+				'initial'  => array(
+					'location' => null === $location ? null : Location_Input::to_array( $location ),
+					'legacy'   => null === $location ? ( new Legacy_Geo( $this->settings ) )->find( $post->ID ) : null,
+				),
+				'imageIds' => ( new Post_Images() )->ids( $post->ID ),
+			)
+		);
+	}
+
+	/**
+	 * Renders the container and the hidden fields.
+	 *
+	 * @param WP_Post $post Post.
+	 * @return void
+	 */
+	public function render( WP_Post $post ): void {
+		unset( $post );
+
+		wp_nonce_field( self::NONCE, self::NONCE );
+		?>
+		<input type="hidden" name="<?php echo esc_attr( self::FIELD ); ?>[action]" id="hej-location-action" value="keep">
+		<input type="hidden" name="<?php echo esc_attr( self::FIELD ); ?>[data]" id="hej-location-data" value="">
+		<div id="<?php echo esc_attr( self::ID ); ?>-root" class="hej-location-meta-box">
+			<p class="hide-if-js"><?php esc_html_e( 'The location can only be edited with JavaScript enabled.', 'hej-location' ); ?></p>
+		</div>
+		<?php
+	}
+
+	/**
+	 * Saves the submitted location.
+	 *
+	 * Not typed: action callback.
+	 *
+	 * @param mixed $post_id Post ID.
+	 * @param mixed $post    Post.
+	 * @return void
+	 */
+	public function save( $post_id, $post ): void {
+		if ( ! is_numeric( $post_id ) || ! $post instanceof WP_Post ) {
+			return;
+		}
+
+		$post_id = (int) $post_id;
+
+		if ( ( defined( 'DOING_AUTOSAVE' ) && DOING_AUTOSAVE ) || wp_is_post_revision( $post_id ) || wp_is_post_autosave( $post_id ) ) {
+			return;
+		}
+
+		$nonce = isset( $_POST[ self::NONCE ] ) ? sanitize_text_field( wp_unslash( $_POST[ self::NONCE ] ) ) : '';
+
+		if ( '' === $nonce || ! wp_verify_nonce( $nonce, self::NONCE ) ) {
+			return;
+		}
+
+		if ( ! current_user_can( 'edit_post', $post_id ) || ! $this->settings->is_enabled( $post->post_type ) ) {
+			return;
+		}
+
+		$fields = isset( $_POST[ self::FIELD ] ) && is_array( $_POST[ self::FIELD ] ) ? wp_unslash( $_POST[ self::FIELD ] ) : array(); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Each value is validated below; data is JSON checked by Location_Input.
+		$action = isset( $fields['action'] ) && is_string( $fields['action'] ) ? sanitize_key( $fields['action'] ) : 'keep';
+
+		$repository = new Repository( $this->settings );
+
+		if ( 'delete' === $action ) {
+			$repository->delete( $post_id );
+			return;
+		}
+
+		if ( 'save' !== $action || ! isset( $fields['data'] ) || ! is_string( $fields['data'] ) ) {
+			return;
+		}
+
+		try {
+			$repository->save( $post_id, Location_Input::from_array( json_decode( $fields['data'], true ) ) );
+		} catch ( InvalidArgumentException ) {
+			// Invalid input changes nothing: the old location stays.
+			return;
+		}
+	}
+}
