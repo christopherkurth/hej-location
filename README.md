@@ -28,6 +28,13 @@ wp i18n make-pot . languages/hej-location.pot --exclude=vendor
 wp i18n make-mo languages
 ```
 
+## Repository format
+
+This repository uses the SHA-256 object format. `actions/checkout` cannot fetch from it,
+so the lint workflow checks out with plain git (`git init --object-format=sha256`,
+`git fetch --depth=1`, `git checkout --detach FETCH_HEAD`). GitHub Actions that check out
+the repository themselves need the same workaround.
+
 ## Data model
 
 Settings: one option per site, `hej_location_settings`, plus `hej_location_version`.

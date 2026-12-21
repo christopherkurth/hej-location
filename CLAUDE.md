@@ -56,6 +56,13 @@ PHP: Homebrew CLI PHP works for Composer. WP-CLI needs MAMP's PHP:
 After every change to PHP files run `composer lint` and `composer analyse`
 and fix everything before reporting a task as done.
 
+## Repository format
+
+The repository uses the SHA-256 object format. `actions/checkout` cannot
+fetch from it, so `.github/workflows/lint.yml` checks out with plain git
+(`git init --object-format=sha256`, fetch, `checkout --detach FETCH_HEAD`).
+Any other action that checks out the repository itself needs the same workaround.
+
 ## Coding rules
 
 - WPCS 3: tabs, Yoda conditions, long `array()`, full docblocks.

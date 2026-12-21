@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- Lint workflow: check out with plain git instead of `actions/checkout`, which cannot fetch
+  from repositories in the SHA-256 object format.
+
 ## [0.1.0] - 2026-12-21
 
 ### Added

@@ -17,8 +17,17 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      - name: Check out
-        uses: actions/checkout@v4
+      # This repository uses the SHA-256 object format. actions/checkout
+      # cannot fetch from such repositories ("couldn't find remote ref",
+      # exit 128), so the checkout is done with plain git instead.
+      - name: Checkout (SHA-256)
+        run: |
+          git --version
+          git init --object-format=sha256 "$GITHUB_WORKSPACE"
+          cd "$GITHUB_WORKSPACE"
+          git remote add origin "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git"
+          git fetch --depth=1 origin "${{ github.ref }}"
+          git checkout --detach FETCH_HEAD
 
       - name: Set up PHP
         uses: shivammathur/setup-php@v2
