@@ -1,0 +1,219 @@
+# Copyright (C) 2026 Christopher Kurth
+# This file is distributed under the GPL-2.0-or-later.
+msgid ""
+msgstr ""
+"Content-Transfer-Encoding: 8bit\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Language-Team: LANGUAGE <LL@li.org>\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"MIME-Version: 1.0\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"POT-Creation-Date: 2026-12-21T14:33:44+00:00\n"
+"Project-Id-Version: HEJ Location 0.1.0\n"
+"Report-Msgid-Bugs-To: https://github.com/christopherkurth/hej-location/issues\n"
+"X-Domain: hej-location\n"
+"X-Generator: WP-CLI 3.0.1\n"
+
+#. Plugin Name of the plugin
+#: hej-location.php:3
+#: src/Settings/Settings_Page.php:87
+msgid "HEJ Location"
+msgstr ""
+
+#. Plugin URI of the plugin
+#: hej-location.php:4
+msgid "https://github.com/christopherkurth/hej-location"
+msgstr ""
+
+#. Description of the plugin
+#: hej-location.php:5
+msgid "Attaches locations to posts of any post type, with privacy-first precision settings."
+msgstr ""
+
+#. Author of the plugin
+#: hej-location.php:9
+msgid "Christopher Kurth"
+msgstr ""
+
+#. Author URI of the plugin
+#: hej-location.php:10
+msgid "https://christopherkurth.com"
+msgstr ""
+
+#: src/Location/Precision.php:77
+msgid "Exact"
+msgstr ""
+
+#: src/Location/Precision.php:78
+msgid "Locality"
+msgstr ""
+
+#: src/Location/Precision.php:79
+msgid "Region"
+msgstr ""
+
+#: src/Location/Precision.php:80
+msgid "Country"
+msgstr ""
+
+#: src/Location/Precision.php:91
+msgid "about 0.1 m"
+msgstr ""
+
+#: src/Location/Precision.php:92
+msgid "about 1 km"
+msgstr ""
+
+#: src/Location/Precision.php:93
+msgid "about 10 km"
+msgstr ""
+
+#: src/Location/Precision.php:94
+msgid "about 100 km"
+msgstr ""
+
+#: src/Settings/Settings_Page.php:88
+msgid "Location"
+msgstr ""
+
+#: src/Settings/Settings_Page.php:112
+msgid "Settings"
+msgstr ""
+
+#: src/Settings/Settings_Page.php:135
+msgid "Post types"
+msgstr ""
+
+#: src/Settings/Settings_Page.php:136
+#: src/Settings/Settings_Page.php:218
+msgid "Enabled post types"
+msgstr ""
+
+#: src/Settings/Settings_Page.php:138
+msgid "Precision"
+msgstr ""
+
+#: src/Settings/Settings_Page.php:141
+msgid "Storage precision"
+msgstr ""
+
+#: src/Settings/Settings_Page.php:148
+msgid "How precise coordinates are saved. Anything finer is discarded on save."
+msgstr ""
+
+#: src/Settings/Settings_Page.php:153
+msgid "Default output precision"
+msgstr ""
+
+#: src/Settings/Settings_Page.php:160
+msgid "How precise a location is shown, unless a post sets its own. It is never finer than the storage precision."
+msgstr ""
+
+#: src/Settings/Settings_Page.php:164
+msgid "Output"
+msgstr ""
+
+#: src/Settings/Settings_Page.php:165
+#: src/Settings/Settings_Page.php:294
+msgid "Place name format"
+msgstr ""
+
+#: src/Settings/Settings_Page.php:166
+#: src/Settings/Settings_Page.php:314
+msgid "Schema.org"
+msgstr ""
+
+#: src/Settings/Settings_Page.php:168
+msgid "Uninstall"
+msgstr ""
+
+#: src/Settings/Settings_Page.php:169
+#: src/Settings/Settings_Page.php:332
+msgid "Location data"
+msgstr ""
+
+#: src/Settings/Settings_Page.php:171
+msgid "System status"
+msgstr ""
+
+#: src/Settings/Settings_Page.php:205
+msgid "Choose the post types that can have a location."
+msgstr ""
+
+#: src/Settings/Settings_Page.php:234
+msgid "(recommended)"
+msgstr ""
+
+#: src/Settings/Settings_Page.php:248
+msgid "Coarser levels protect your privacy: they show where you were, but not exactly where."
+msgstr ""
+
+#. translators: 1: precision level, e.g. "Locality", 2: approximate accuracy, e.g. "about 1 km"
+#: src/Settings/Settings_Page.php:268
+#, php-format
+msgid "%1$s (%2$s)"
+msgstr ""
+
+#: src/Settings/Settings_Page.php:289
+msgid "Locality, Country"
+msgstr ""
+
+#: src/Settings/Settings_Page.php:290
+msgid "Locality, Region, Country"
+msgstr ""
+
+#: src/Settings/Settings_Page.php:301
+msgid "How automatic place names are built."
+msgstr ""
+
+#: src/Settings/Settings_Page.php:317
+msgid "Add Schema.org data for public locations"
+msgstr ""
+
+#: src/Settings/Settings_Page.php:319
+msgid "Helps search engines understand where a post was written. Private locations are never included."
+msgstr ""
+
+#: src/Settings/Settings_Page.php:335
+msgid "Also remove all location data when the plugin is deleted"
+msgstr ""
+
+#: src/Settings/Settings_Page.php:338
+msgid "Warning:"
+msgstr ""
+
+#: src/Settings/Settings_Page.php:339
+msgid "The locations of all posts on this site are deleted permanently and cannot be restored. Location fields of other plugins stay untouched. Without this option, only the settings are removed."
+msgstr ""
+
+#: src/Settings/Settings_Page.php:354
+msgid "HTTPS"
+msgstr ""
+
+#: src/Settings/Settings_Page.php:355
+msgid "This site uses HTTPS."
+msgstr ""
+
+#: src/Settings/Settings_Page.php:356
+msgid "This site does not use HTTPS. Browsers only share the device location over HTTPS."
+msgstr ""
+
+#: src/Settings/Settings_Page.php:360
+msgid "PHP extension exif"
+msgstr ""
+
+#: src/Settings/Settings_Page.php:361
+msgid "Available. Locations can be read from photos."
+msgstr ""
+
+#: src/Settings/Settings_Page.php:362
+msgid "Not available. Locations cannot be read from photos."
+msgstr ""
+
+#: src/Settings/Settings_Page.php:372
+msgid "OK"
+msgstr ""
+
+#: src/Settings/Settings_Page.php:372
+msgid "Notice"
+msgstr ""

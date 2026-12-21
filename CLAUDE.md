@@ -1,0 +1,83 @@
+# HEJ Location
+
+WordPress plugin that attaches locations to posts of any post type, later
+keeps a current location and shows places as a point map. Target: release
+on WordPress.org. Works per site; may be network-activated on multisite.
+
+## Concept
+
+- A post has a location only if `_hej_location_exact` exists.
+- Two precisions:
+  - Storage precision (setting `storage_precision`, default exact) applies to
+    `_hej_location_exact`. Anything finer is discarded on save.
+  - Output precision (per post `_hej_location_precision`, default setting
+    `output_precision`) applies to `geo_latitude` / `geo_longitude`.
+  - The output precision is never finer than the storage precision:
+    `Precision::coarser()` wins. It compares the fixed order `rank()`
+    (exact < locality < region < country), never the filterable `decimals()`.
+- Privacy first: missing `geo_public` means private. Exact coordinates are
+  never output anywhere (REST, front end, Schema.org).
+- `geo_*` follow the WordPress Geodata convention and are shared with other
+  code (HEJ Microblog in the theme module `hej-microblog`, Simple Location).
+  `Meta_Registry` registers them on `init` priority 25 only where no one else
+  did, because HEJ Microblog registers them (priority 20) with REST access for
+  its editor. Types as in Microblog: strings, `geo_public` integer 0/1.
+- Uninstall deletes `geo_*` only on posts with `_hej_location_exact`, so
+  Geodata of other plugins stays.
+- All meta keys are constants in `Meta\Meta_Registry`; `Repository` is the
+  only class that maps a `Location` to meta.
+- Options per site: `hej_location_settings` (array, `Settings`),
+  `hej_location_version` (data version for later migrations).
+- No REST exposure in 0.1.0 (`show_in_rest => false`).
+
+## Tech constraints
+
+- PHP 8.3+, WordPress 6.7+. `declare(strict_types=1);` in every PHP file.
+- Namespace `HejChris\Location\`, PSR-4 from `src/` via `src/Autoloader.php`
+  (no Composer autoloader at runtime, no runtime dependencies).
+- Prefix `hej_location_` for options and meta, hooks `hej_location/…`,
+  constants `HEJ_LOCATION_*`. Exception: `geo_*`.
+- Slug and text domain `hej-location`. Display name "HEJ Location".
+- Class names in WordPress style (`Settings_Page`), file name = class name;
+  methods and variables snake_case.
+- License GPL-2.0-or-later. No external requests.
+
+## Commands
+
+PHP: Homebrew CLI PHP works for Composer. WP-CLI needs MAMP's PHP:
+`/Applications/MAMP/bin/php/php8.4.27/bin/php /opt/homebrew/bin/wp --url=https://wpmu-ckx.local:8890/chku/`
+(Site 2 = DE, Site 3 = EN).
+
+- `composer lint` / `composer lint:fix` — PHPCS (WPCS 3 + PHPCompatibility)
+- `composer analyse` — PHPStan level 6
+- `wp i18n make-pot . languages/hej-location.pot --exclude=vendor`,
+  then update `languages/hej-location-de_DE.po` and run `wp i18n make-mo languages`
+
+After every change to PHP files run `composer lint` and `composer analyse`
+and fix everything before reporting a task as done.
+
+## Coding rules
+
+- WPCS 3: tabs, Yoda conditions, long `array()`, full docblocks.
+- Strict return types. No parameter types on hook callbacks (other plugins
+  may pass anything); validate inside.
+- Small classes with one job; extensible via filters and actions.
+- Comment the WHY, not the WHAT.
+- Strings, code and docs in English; German translation in Du-Form
+  (Ort, Standort, Genauigkeit, Inhaltstypen, Ortsdatenbank).
+
+## Security rules
+
+- Capability checks (`manage_options` for settings, `edit_post` for meta).
+- Settings API for nonces and saving, with `Settings::sanitize()`.
+- Sanitize on input (whitelists for enums and post types), escape late on output.
+- Database only via WordPress APIs or `$wpdb->prepare()`; phpcs ignores only
+  per line with a reason.
+- `defined( 'ABSPATH' ) || exit;` in every file (`WP_UNINSTALL_PLUGIN` in uninstall.php).
+
+## Workflow
+
+- Git is done by the user: no commits, branches or pushes.
+- Do not edit `vendor/`. Do not add dependencies without asking.
+- Never run the uninstaller against Site 2: it has real `geo_*` data.
+- Commit messages: Conventional Commits, no Co-Authored-By trailer.
