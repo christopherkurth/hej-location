@@ -10,7 +10,7 @@ Privacy comes first: precise coordinates are never shown, and a location is priv
 > dashboard widget, a follow model for multisite and the shortcode `[hej_location_current]`.
 > 0.5.0 adds the dot map (`[hej_location_map]`, `hej_location_map()`). 0.6.0 adds blocks,
 > Bricks elements and dynamic tags, classic widgets, the post location, map colours, a legend
-> and the live current location on maps.
+> and the live current location on maps; 0.6.1 copes with a checkout without JS build.
 
 ## Requirements
 

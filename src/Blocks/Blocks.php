@@ -11,6 +11,7 @@ namespace HejChris\Location\Blocks;
 
 use HejChris\Location\Current\Renderer as Current_Renderer;
 use HejChris\Location\Current\Store;
+use HejChris\Location\Editor\Build;
 use HejChris\Location\Location\Post_Renderer;
 use HejChris\Location\Map\Map_Data;
 use HejChris\Location\Map\Region;
@@ -101,16 +102,16 @@ final class Blocks {
 	 * @return void
 	 */
 	public function register_blocks(): void {
-		$asset_file = HEJ_LOCATION_PATH . 'build/blocks.asset.php';
+		$asset = Build::asset( 'blocks' );
 
-		if ( is_readable( $asset_file ) ) {
-			$asset = require $asset_file;
-			$deps  = is_array( $asset ) && isset( $asset['dependencies'] ) && is_array( $asset['dependencies'] ) ? $asset['dependencies'] : array();
-			$ver   = is_array( $asset ) && isset( $asset['version'] ) && is_string( $asset['version'] ) ? $asset['version'] : HEJ_LOCATION_VERSION;
-
-			wp_register_script( self::EDITOR_HANDLE, HEJ_LOCATION_URL . 'build/blocks.js', $deps, $ver, array( 'in_footer' => true ) );
-			wp_set_script_translations( self::EDITOR_HANDLE, 'hej-location', HEJ_LOCATION_PATH . 'languages' );
+		// Without the editor script the editor could not edit the blocks; the
+		// release ZIP always has it, a checkout gets Admin\Build_Notice instead.
+		if ( null === $asset ) {
+			return;
 		}
+
+		wp_register_script( self::EDITOR_HANDLE, Build::url( 'blocks.js' ), $asset['dependencies'], $asset['version'], array( 'in_footer' => true ) );
+		wp_set_script_translations( self::EDITOR_HANDLE, 'hej-location', HEJ_LOCATION_PATH . 'languages' );
 
 		register_block_type( HEJ_LOCATION_PATH . 'blocks/map', array( 'render_callback' => array( $this, 'render_map' ) ) );
 		register_block_type( HEJ_LOCATION_PATH . 'blocks/current', array( 'render_callback' => array( $this, 'render_current' ) ) );

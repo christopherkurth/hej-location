@@ -9,6 +9,7 @@ declare(strict_types=1);
 
 namespace HejChris\Location;
 
+use HejChris\Location\Admin\Build_Notice;
 use HejChris\Location\Admin\Database_Notice;
 use HejChris\Location\Admin\Database_Section;
 use HejChris\Location\Admin\List_Filter;
@@ -121,6 +122,7 @@ final class Plugin {
 			( new Gps_Notice( $gps ) )->register();
 			( new Settings_Page( $settings, new Database_Section() ) )->register();
 			( new Database_Notice() )->register();
+			( new Build_Notice() )->register();
 
 			$list_screen = new List_Screen( $settings );
 			( new List_State( $list_screen, $repository ) )->register();
