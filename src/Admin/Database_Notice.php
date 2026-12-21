@@ -62,7 +62,7 @@ final class Database_Notice {
 			return;
 		}
 
-		$section = admin_url( 'options-general.php?page=' . Settings_Page::SLUG ) . '#' . Database_Section::ANCHOR;
+		$section = Settings_Page::url( 'database' );
 		$dismiss = wp_nonce_url( admin_url( 'admin-post.php?action=' . self::ACTION ), self::ACTION );
 		?>
 		<div class="notice notice-info">

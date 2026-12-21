@@ -101,7 +101,7 @@ final class Meta_Box {
 
 		add_meta_box(
 			self::ID,
-			__( 'Location', 'hej-location' ),
+			_x( 'Location', 'editor panel title', 'hej-location' ),
 			array( $this, 'render' ),
 			$post_type,
 			'side',
@@ -132,17 +132,23 @@ final class Meta_Box {
 			return;
 		}
 
-		$location = ( new Repository( $this->settings ) )->get( $post->ID );
+		$repository = new Repository( $this->settings );
+		$location   = $repository->get( $post->ID );
 
 		$this->assets->enqueue(
 			'metabox',
 			array(
 				'postId'   => $post->ID,
 				'initial'  => array(
-					'location' => null === $location ? null : Location_Input::to_array( $location ),
+					'location' => null === $location ? null : Location_Input::to_array( $location ) + array( 'use_current' => $repository->use_current( $post->ID ) ),
 					'legacy'   => null === $location ? ( new Legacy_Geo( $this->settings ) )->find( $post->ID ) : null,
 				),
 				'imageIds' => ( new Post_Images() )->ids( $post->ID ),
+				// For the preview of the checkbox; the server decides on publish.
+				'post'     => array(
+					'status'  => $post->post_status,
+					'dateGmt' => '0000-00-00 00:00:00' === $post->post_date_gmt ? '' : mysql_to_rfc3339( $post->post_date_gmt ) . 'Z',
+				),
 			)
 		);
 	}
@@ -210,11 +216,20 @@ final class Meta_Box {
 			return;
 		}
 
+		$data = json_decode( $fields['data'], true );
+
 		try {
-			$repository->save( $post_id, Location_Input::from_array( json_decode( $fields['data'], true ) ) );
+			$location = Location_Input::from_array( $data );
 		} catch ( InvalidArgumentException ) {
 			// Invalid input changes nothing: the old location stays.
 			return;
 		}
+
+		// Before save(): the current location is decided on location_saved.
+		if ( is_array( $data ) && isset( $data['use_current'] ) && is_string( $data['use_current'] ) ) {
+			$repository->set_use_current( $post_id, $data['use_current'] );
+		}
+
+		$repository->save( $post_id, $location );
 	}
 }

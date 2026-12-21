@@ -28,6 +28,9 @@ on WordPress.org. Works per site; may be network-activated on multisite.
   only class that maps a `Location` to meta.
 - Options per site: `hej_location_settings` (array, `Settings`),
   `hej_location_version` (data version for later migrations).
+- The settings page has tabs, each its own form. A form sends `_tab`; `Settings::sanitize()` then
+  takes only that tab's fields (`Settings::TAB_FIELDS`) and keeps the stored rest. Without `_tab`
+  (code calling `update_option()`) the input must be complete.
 - No location meta in the REST API (`show_in_rest => false`). Only exception:
   `_hej_location_rev` (counter, `edit` context) so the block editor can mark the post
   dirty. Locations go through `hej-location/v1/posts/<id>/location` (editors only, exact
@@ -39,6 +42,15 @@ on WordPress.org. Works per site; may be network-activated on multisite.
   a lost status is rebuilt (`Status::reconstruct()`). When faking the status in tests, still
   set the upgrade lock (`pre_site_transient_hej_location_db_upgrade_lock`).
 - Precision follows a region/country reverse answer (`Place::limit()`), never the other way.
+- Current location: option `hej_location_current` (`{ rev, location }`, last state only) on sites
+  with their own one. `Current\Store` is the only access point and resolves "follow"
+  (`current_source_site`; no chains, `Network::is_valid_source()`). Main switch `current_enabled`
+  (default off) on the showing site and on the source. Coordinates never leave the server: public
+  REST, editor REST and shortcode carry names only. "Newest wins" by `event_at`, except updates
+  from the same post. `_hej_location_use_current` is tri-state (missing = automatic by
+  `Current\Freshness`) and is written before `Repository::save()` so `location_saved` sees it.
+  The cached name (`Current\Resolver`) is keyed by revision and `set_at`, so following sites never
+  show an old name.
 
 ## Tech constraints
 
@@ -60,7 +72,7 @@ PHP: Homebrew CLI PHP works for Composer. WP-CLI needs MAMP's PHP:
 
 - `composer lint` / `composer lint:fix` — PHPCS (WPCS 3 + PHPCompatibility)
 - `composer analyse` — PHPStan level 6
-- `npm ci`, `npm run build` (src-js/ → build/, wp-scripts), `npm run start`,
+- `npm ci`, `npm run build` (src-js/ → build/, wp-scripts; entry points editor, metabox, dashboard), `npm run start`,
   `npm run lint:js`, `npm run lint:css`. Node version in `.nvmrc`. `build/` is gitignored
   but goes into the release ZIP. `@wordpress/*` imports are WordPress externals, not
   npm dependencies (see `eslint.config.cjs`).
@@ -70,6 +82,9 @@ PHP: Homebrew CLI PHP works for Composer. WP-CLI needs MAMP's PHP:
   then `wp i18n update-po languages/hej-location.pot languages/`, translate, and run
   `wp i18n make-mo languages` and `wp i18n make-json languages` (WP-CLI 3 has no `--no-purge`)
 - `wp eval-file tests/search-ranking.php --use-include` — search order cases (full database)
+- `wp hej-location current get|set|clear` — current location per site (`--url`)
+- Test posts on Site 2 only as `post` (ActivityPub federates `hej_micro` there); Site 7 has SEOPress
+  instant indexing automation enabled, so do not publish test posts there.
 - `composer build-data` — rebuilds `data/` from GeoNames (dev only, cache in `.cache/geonames/`)
 
 After every change to PHP files run `composer lint` and `composer analyse`

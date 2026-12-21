@@ -14,7 +14,7 @@ defined( 'ABSPATH' ) || exit;
 /**
  * What is loaded in the place database (site option, network-wide).
  *
- * @phpstan-type Status_Data array{dataset: string, data_date: string, places: int, imported_at: int, imported_by: array{user_id: int, site_id: int}, data_hash: string, names_hash: string}
+ * @phpstan-type Status_Data array{dataset: string, data_date: string, places: int, imported_at: int, imported_by: array{user_id: int, site_id: int, via: string}, data_hash: string, names_hash: string}
  */
 final class Status {
 
@@ -51,6 +51,15 @@ final class Status {
 	public const array FULL_DATASETS = array( 'cities500', 'cities1000' );
 
 	/**
+	 * How an import was started: WP-CLI, a user in the admin, or the plugin
+	 * itself (base data on activation and upgrade). Empty: stored before
+	 * 0.4.0, unknown.
+	 *
+	 * @var string[]
+	 */
+	public const array VIA = array( 'cli', 'user', 'auto' );
+
+	/**
 	 * Returns the status; null if none is stored or it is invalid.
 	 *
 	 * An unknown dataset value is invalid, not "base": reading it as base
@@ -82,6 +91,7 @@ final class Status {
 			'imported_by' => array(
 				'user_id' => isset( $by['user_id'] ) ? (int) $by['user_id'] : 0,
 				'site_id' => isset( $by['site_id'] ) ? (int) $by['site_id'] : 0,
+				'via'     => isset( $by['via'] ) && in_array( $by['via'], self::VIA, true ) ? (string) $by['via'] : '',
 			),
 			'data_hash'   => isset( $stored['data_hash'] ) ? (string) $stored['data_hash'] : '',
 			'names_hash'  => isset( $stored['names_hash'] ) ? (string) $stored['names_hash'] : '',
@@ -109,11 +119,25 @@ final class Status {
 				'imported_by' => array(
 					'user_id' => get_current_user_id(),
 					'site_id' => get_current_blog_id(),
+					'via'     => self::via(),
 				),
 				'data_hash'   => $info['base_hash'],
 				'names_hash'  => self::BASE === $dataset ? '' : $info['names_hash'],
 			)
 		);
+	}
+
+	/**
+	 * How the running import was started.
+	 *
+	 * @return string One of VIA.
+	 */
+	private static function via(): string {
+		if ( defined( 'WP_CLI' ) && WP_CLI ) {
+			return 'cli';
+		}
+
+		return get_current_user_id() > 0 ? 'user' : 'auto';
 	}
 
 	/**
@@ -139,6 +163,7 @@ final class Status {
 				'imported_by' => array(
 					'user_id' => 0,
 					'site_id' => 0,
+					'via'     => '',
 				),
 				'data_hash'   => '',
 				'names_hash'  => '',

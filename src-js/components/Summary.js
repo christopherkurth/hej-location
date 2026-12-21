@@ -40,7 +40,7 @@ const SOURCE_ICONS = {
  * @param {string} precision Precision value.
  * @return {string} Text.
  */
-function precisionHint( precision ) {
+export function precisionHint( precision ) {
 	const about = description( precision );
 
 	return about
@@ -86,11 +86,19 @@ function sourceHint( location ) {
 /**
  * "Remove location" with a short confirmation in place.
  *
- * @param {Object}     props          Props.
- * @param {() => void} props.onRemove Removes the location.
+ * @param {Object}     props            Props.
+ * @param {() => void} props.onRemove   Removes the location.
+ * @param {string}     [props.label]    Name of the trash button.
+ * @param {string}     [props.question] Question of the confirmation.
+ * @param {boolean}    [props.disabled] Whether another step is running.
  * @return {Element} Element.
  */
-function RemoveAction( { onRemove } ) {
+export function RemoveAction( {
+	onRemove,
+	label: buttonLabel = __( 'Remove location', 'hej-location' ),
+	question = __( 'Remove location?', 'hej-location' ),
+	disabled = false,
+} ) {
 	const id = useId();
 	const [ confirming, setConfirming ] = useState( false );
 	const confirm = useRef( null );
@@ -114,11 +122,13 @@ function RemoveAction( { onRemove } ) {
 			<Button
 				ref={ trigger }
 				icon={ trash }
-				label={ __( 'Remove location', 'hej-location' ) }
+				label={ buttonLabel }
 				showTooltip
 				isDestructive
 				size="small"
 				onClick={ () => setConfirming( true ) }
+				disabled={ disabled }
+				accessibleWhenDisabled
 			/>
 		);
 	}
@@ -129,15 +139,15 @@ function RemoveAction( { onRemove } ) {
 			role="group"
 			aria-labelledby={ `${ id }-question` }
 		>
-			<span id={ `${ id }-question` }>
-				{ __( 'Remove location?', 'hej-location' ) }
-			</span>
+			<span id={ `${ id }-question` }>{ question }</span>
 			<Button
 				ref={ confirm }
 				variant="secondary"
 				isDestructive
 				size="small"
 				onClick={ onRemove }
+				disabled={ disabled }
+				accessibleWhenDisabled
 			>
 				{ __( 'Remove', 'hej-location' ) }
 			</Button>

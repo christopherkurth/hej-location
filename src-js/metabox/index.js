@@ -7,12 +7,22 @@
 import { createRoot, useState } from '@wordpress/element';
 
 import LocationEditor from '../components/LocationEditor';
+import UseAsCurrent from '../components/UseAsCurrent';
 import config from '../lib/config';
 import { imagesWithGps, toPayload } from '../lib/api';
-import { sameLocation } from '../lib/location';
+import { keepChoice, sameLocation } from '../lib/location';
 
 const initial = ( config.initial && config.initial.location ) || null;
 const legacy = ( config.initial && config.initial.legacy ) || null;
+
+// Status and date as saved; the server decides again on publish.
+const post = {
+	status: ( config.post && config.post.status ) || '',
+	date:
+		config.post && config.post.dateGmt
+			? new Date( config.post.dateGmt )
+			: null,
+};
 
 /**
  * Writes the state into the hidden fields.
@@ -57,19 +67,28 @@ function loadImages( refresh ) {
 function MetaBox() {
 	const [ location, setLocation ] = useState( initial );
 
-	function onChange( next ) {
+	function onChange( value ) {
+		const next = keepChoice( value, location );
+
 		setLocation( next );
 		writeFields( next );
 	}
 
 	return (
-		<LocationEditor
-			value={ location }
-			legacy={ legacy }
-			onChange={ onChange }
-			loadImages={ loadImages }
-			canRefresh
-		/>
+		<>
+			<LocationEditor
+				value={ location }
+				legacy={ legacy }
+				onChange={ onChange }
+				loadImages={ loadImages }
+				canRefresh
+			/>
+			<UseAsCurrent
+				location={ location }
+				post={ post }
+				onChange={ onChange }
+			/>
+		</>
 	);
 }
 

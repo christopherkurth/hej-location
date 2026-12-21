@@ -1,0 +1,190 @@
+<?php
+/**
+ * Dashboard widget "Update location".
+ *
+ * @package HejChris\Location
+ */
+
+declare(strict_types=1);
+
+namespace HejChris\Location\Current;
+
+use HejChris\Location\Editor\Assets;
+use HejChris\Location\Places\Language;
+use HejChris\Location\Settings\Settings_Page;
+
+defined( 'ABSPATH' ) || exit;
+
+/**
+ * Sets the current location from the dashboard, also on a phone.
+ *
+ * Only for users with the capability (on the source site when following),
+ * and only while the current location is switched on here. If the source
+ * has switched it off, the widget says so instead of showing nothing. The
+ * React app
+ * (build/dashboard.js) uses the same components as the editor panel and
+ * talks to hej-location/v1/current, which writes into the source site.
+ */
+final class Dashboard_Widget {
+
+	/**
+	 * Widget ID and container ID prefix.
+	 *
+	 * @var string
+	 */
+	public const string ID = 'hej_location_current';
+
+	/**
+	 * Assets.
+	 *
+	 * @var Assets
+	 */
+	private Assets $assets;
+
+	/**
+	 * Store.
+	 *
+	 * @var Store
+	 */
+	private Store $store;
+
+	/**
+	 * Creates the widget.
+	 *
+	 * @param Assets $assets Assets.
+	 * @param Store  $store  Store.
+	 */
+	public function __construct( Assets $assets, Store $store ) {
+		$this->assets = $assets;
+		$this->store  = $store;
+	}
+
+	/**
+	 * Registers the hooks.
+	 *
+	 * @return void
+	 */
+	public function register(): void {
+		add_action( 'wp_dashboard_setup', array( $this, 'add' ) );
+		add_action( 'admin_enqueue_scripts', array( $this, 'enqueue' ) );
+	}
+
+	/**
+	 * Whether the current user gets the widget.
+	 *
+	 * @return bool
+	 */
+	public function is_available(): bool {
+		return $this->store->settings()->current_enabled() && $this->store->can_set( get_current_user_id() );
+	}
+
+	/**
+	 * Settings tab of the current location, for users who may change it.
+	 *
+	 * @return string Empty without the capability.
+	 */
+	private function settings_url(): string {
+		return current_user_can( Settings_Page::CAPABILITY ) ? Settings_Page::url( 'current' ) : '';
+	}
+
+	/**
+	 * Adds the widget.
+	 *
+	 * @return void
+	 */
+	public function add(): void {
+		if ( $this->is_available() ) {
+			wp_add_dashboard_widget( self::ID, __( 'Update location', 'hej-location' ), array( $this, 'render' ) );
+		}
+	}
+
+	/**
+	 * Enqueues the app on the dashboard.
+	 *
+	 * Not typed: action callback.
+	 *
+	 * @param mixed $hook_suffix Admin page.
+	 * @return void
+	 */
+	public function enqueue( $hook_suffix ): void {
+		if ( 'index.php' !== $hook_suffix || ! $this->is_available() || ! $this->store->is_active() ) {
+			return;
+		}
+
+		$source = $this->store->source_settings();
+
+		$this->assets->enqueue(
+			'dashboard',
+			array(
+				// Levels as the source site stores them: it keeps the location.
+				'storagePrecision'   => $source->storage_precision()->value,
+				'defaultPrecision'   => $source->current_precision()->value,
+				'lang'               => Language::current(),
+				'initialCurrent'     => ( new Editor_State() )->build(),
+				'currentSettingsUrl' => $this->settings_url(),
+			)
+		);
+	}
+
+	/**
+	 * Container with the state as text for the moment before the app runs.
+	 *
+	 * @return void
+	 */
+	public function render(): void {
+		if ( ! $this->store->is_active() ) {
+			$this->render_source_off();
+			return;
+		}
+
+		$details = ( new Public_State( $this->store ) )->details();
+		?>
+		<div id="hej-location-current-root" class="hej-location-current-widget">
+			<p>
+				<?php
+				echo esc_html(
+					null === $details
+						? __( 'No current location is set.', 'hej-location' )
+						: sprintf(
+							/* translators: %s: place name, e.g. "Jena, Germany" */
+							__( 'Current location: %s', 'hej-location' ),
+							$details['name']
+						)
+				);
+				?>
+			</p>
+			<p class="hide-if-js"><?php esc_html_e( 'The current location can only be updated with JavaScript enabled.', 'hej-location' ); ?></p>
+		</div>
+		<?php
+	}
+
+	/**
+	 * Hint while the followed site has switched the current location off.
+	 *
+	 * @return void
+	 */
+	private function render_source_off(): void {
+		$url  = $this->settings_url();
+		$name = ( new Network() )->site_label( $this->store->source_site_id() );
+		?>
+		<div class="hej-location-current-widget">
+			<p class="hej-location-current-widget__hint">
+				<?php
+				echo esc_html(
+					sprintf(
+						/* translators: %s: site name */
+						__( 'This site follows the current location of %s, which has switched it off. Nothing is shown until it is switched on there again.', 'hej-location' ),
+						$name
+					)
+				);
+				?>
+			</p>
+			<?php if ( '' !== $url ) : ?>
+				<p class="textright">
+					<a class="hej-location-current-widget__settings" href="<?php echo esc_url( $url ); ?>"><?php esc_html_e( 'Settings', 'hej-location' ); ?></a>
+				</p>
+			<?php endif; ?>
+		</div>
+		<?php
+	}
+}

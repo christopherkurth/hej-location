@@ -148,3 +148,23 @@ export function imageIds( blocks ) {
 
 	return [ ...new Set( ids.filter( Boolean ) ) ];
 }
+
+/**
+ * Carries the choice "use as current location" over to a new location.
+ *
+ * A location picked anew has no use_current; without this, the server
+ * would keep the old choice while the checkbox showed the automatic one.
+ *
+ * @param {Object|null} next     New location.
+ * @param {Object|null} previous Previous location.
+ * @return {Object|null} New location with the previous choice.
+ */
+export function keepChoice( next, previous ) {
+	if ( ! next || ! previous || undefined !== next.use_current ) {
+		return next;
+	}
+
+	return undefined === previous.use_current
+		? next
+		: { ...next, use_current: previous.use_current };
+}

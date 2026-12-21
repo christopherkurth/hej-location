@@ -23,10 +23,12 @@ export const FIELDS = [
 	'source',
 	'public',
 	'captured_at',
+	'use_current',
 ];
 
 /**
  * A location without the editor-only fields (accuracy, autoAddress …).
+ * use_current is left out while it is undefined, so the server keeps it.
  *
  * @param {Object} location Location.
  * @return {Object} Payload.
@@ -137,4 +139,45 @@ export function imagesWithGps( ids, refresh = false ) {
 	return apiFetch( {
 		path: addQueryArgs( `${ NAMESPACE }/attachments/gps`, args ),
 	} );
+}
+
+/**
+ * The current location with source and times (users who may set it).
+ *
+ * @return {Promise<Object>} Editor state.
+ */
+export function getCurrent() {
+	return apiFetch( {
+		path: addQueryArgs( `${ NAMESPACE }/current`, { context: 'edit' } ),
+	} );
+}
+
+/**
+ * Sets the current location; the server takes now as its time.
+ *
+ * @param {Object} location Location (lat, lng, precision, address, name_origin, source).
+ * @return {Promise<Object>} Editor state.
+ */
+export function saveCurrent( location ) {
+	return apiFetch( {
+		path: `${ NAMESPACE }/current`,
+		method: 'PUT',
+		data: {
+			lat: location.lat,
+			lng: location.lng,
+			precision: location.precision,
+			address: location.address,
+			name_origin: location.name_origin,
+			source: 'device' === location.source ? 'device' : 'manual',
+		},
+	} );
+}
+
+/**
+ * Empties the current location.
+ *
+ * @return {Promise<Object>} Editor state.
+ */
+export function deleteCurrent() {
+	return apiFetch( { path: `${ NAMESPACE }/current`, method: 'DELETE' } );
 }

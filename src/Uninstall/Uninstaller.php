@@ -10,6 +10,8 @@ declare(strict_types=1);
 namespace HejChris\Location\Uninstall;
 
 use HejChris\Location\Admin\Database_Notice;
+use HejChris\Location\Current\Resolver;
+use HejChris\Location\Current\Store;
 use HejChris\Location\Database\Import_Job;
 use HejChris\Location\Database\Schema;
 use HejChris\Location\Database\Status;
@@ -25,7 +27,8 @@ defined( 'ABSPATH' ) || exit;
 /**
  * Removes the plugin's data when it is deleted.
  *
- * Per site, always: the settings and the version option.
+ * Per site, always: the settings, the version option, the current location
+ * and its cached name.
  * Per site, always: the GPS cache of attachments (_hej_location_gps), which
  * is only a copy of what the image files hold.
  * Per site, only if "delete_data" is set there: all location meta.
@@ -83,6 +86,8 @@ final class Uninstaller {
 
 		delete_option( Settings::OPTION );
 		delete_option( Plugin::VERSION_OPTION );
+		delete_option( Store::OPTION );
+		delete_transient( Resolver::CACHE );
 		delete_option( Recalculate_Job::DONE_OPTION );
 		delete_option( Job_Runner::STATE_PREFIX . Recalculate_Job::ID );
 		delete_transient( Job_Runner::LOCK_PREFIX . Recalculate_Job::ID );

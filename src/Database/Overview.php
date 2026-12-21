@@ -39,6 +39,7 @@ final class Overview {
 			'imported_by'     => $status['imported_by'] ?? array(
 				'user_id' => 0,
 				'site_id' => 0,
+				'via'     => '',
 			),
 			'size_mb'         => Schema::size(),
 			'bundled_date'    => $info['geonames_date'],

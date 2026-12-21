@@ -9,6 +9,7 @@ declare(strict_types=1);
 
 namespace HejChris\Location\Settings;
 
+use HejChris\Location\Admin\Current_Section;
 use HejChris\Location\Admin\Database_Section;
 use HejChris\Location\Database\Temp_Dir;
 use HejChris\Location\Location\Precision;
@@ -16,7 +17,8 @@ use HejChris\Location\Location\Precision;
 defined( 'ABSPATH' ) || exit;
 
 /**
- * Settings → Location.
+ * Settings → HEJ Location, in tabs: General, Current location, Place
+ * database (no form), Advanced.
  *
  * Built on the Settings API, which handles the nonce (settings_fields()),
  * the capability check on options.php (option_page_capability_*) and calls
@@ -44,6 +46,20 @@ final class Settings_Page {
 	 * @var string
 	 */
 	public const string CAPABILITY = 'manage_options';
+
+	/**
+	 * Tabs of the page, the first is the default.
+	 *
+	 * @var string[]
+	 */
+	public const array TABS = array( 'general', 'current', 'database', 'advanced' );
+
+	/**
+	 * Handle of the page's own script and style.
+	 *
+	 * @var string
+	 */
+	private const string ASSET = 'hej-location-settings';
 
 	/**
 	 * Post type of HEJ Microblog, recommended when present.
@@ -98,9 +114,54 @@ final class Settings_Page {
 	 * @return void
 	 */
 	public function enqueue( $hook_suffix ): void {
-		if ( is_string( $hook_suffix ) ) {
+		if ( 'settings_page_' . self::SLUG !== $hook_suffix ) {
+			return;
+		}
+
+		wp_enqueue_style( self::ASSET, HEJ_LOCATION_URL . 'assets/css/settings.css', array(), HEJ_LOCATION_VERSION );
+
+		// Only where it is used: the database overview measures the tables.
+		if ( 'database' === self::current_tab() ) {
 			$this->database->enqueue( $hook_suffix );
 		}
+
+		if ( 'current' === self::current_tab() ) {
+			wp_enqueue_script( self::ASSET, HEJ_LOCATION_URL . 'assets/js/settings.js', array(), HEJ_LOCATION_VERSION, array( 'in_footer' => true ) );
+		}
+	}
+
+	/**
+	 * The tab shown.
+	 *
+	 * @return string One of TABS.
+	 */
+	public static function current_tab(): string {
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Only chooses the tab to show; nothing is changed.
+		$tab = isset( $_GET['tab'] ) && is_string( $_GET['tab'] ) ? sanitize_key( wp_unslash( $_GET['tab'] ) ) : '';
+
+		return in_array( $tab, self::TABS, true ) ? $tab : self::TABS[0];
+	}
+
+	/**
+	 * Address of a tab.
+	 *
+	 * @param string $tab One of TABS.
+	 * @return string
+	 */
+	public static function url( string $tab = 'general' ): string {
+		$url = admin_url( 'options-general.php?page=' . self::SLUG );
+
+		return self::TABS[0] === $tab ? $url : add_query_arg( 'tab', $tab, $url );
+	}
+
+	/**
+	 * Page slug of a tab's settings sections.
+	 *
+	 * @param string $tab Tab.
+	 * @return string
+	 */
+	private static function page( string $tab ): string {
+		return self::SLUG . '-' . $tab;
 	}
 
 	/**
@@ -109,9 +170,11 @@ final class Settings_Page {
 	 * @return void
 	 */
 	public function add_page(): void {
+		// The product name, not translated: "Location" alone would share its
+		// translation with the editor panel.
 		add_options_page(
-			__( 'HEJ Location', 'hej-location' ),
-			__( 'Location', 'hej-location' ),
+			'HEJ Location',
+			'HEJ Location',
 			self::CAPABILITY,
 			self::SLUG,
 			array( $this, 'render' )
@@ -131,7 +194,7 @@ final class Settings_Page {
 			return $links;
 		}
 
-		$url = admin_url( 'options-general.php?page=' . self::SLUG );
+		$url = self::url();
 
 		array_unshift(
 			$links,
@@ -158,15 +221,15 @@ final class Settings_Page {
 			)
 		);
 
-		add_settings_section( 'hej_location_post_types', __( 'Post types', 'hej-location' ), array( $this, 'render_post_types_intro' ), self::SLUG );
-		add_settings_field( 'hej_location_post_types', __( 'Enabled post types', 'hej-location' ), array( $this, 'render_post_types' ), self::SLUG, 'hej_location_post_types' );
+		add_settings_section( 'hej_location_post_types', __( 'Post types', 'hej-location' ), array( $this, 'render_post_types_intro' ), self::page( 'general' ) );
+		add_settings_field( 'hej_location_post_types', __( 'Enabled post types', 'hej-location' ), array( $this, 'render_post_types' ), self::page( 'general' ), 'hej_location_post_types' );
 
-		add_settings_section( 'hej_location_precision', __( 'Precision', 'hej-location' ), array( $this, 'render_precision_intro' ), self::SLUG );
+		add_settings_section( 'hej_location_precision', __( 'Precision', 'hej-location' ), array( $this, 'render_precision_intro' ), self::page( 'general' ) );
 		add_settings_field(
 			'hej_location_storage_precision',
 			__( 'Storage precision', 'hej-location' ),
 			array( $this, 'render_precision_field' ),
-			self::SLUG,
+			self::page( 'general' ),
 			'hej_location_precision',
 			array(
 				'key'         => 'storage_precision',
@@ -178,7 +241,7 @@ final class Settings_Page {
 			'hej_location_output_precision',
 			__( 'Default output precision', 'hej-location' ),
 			array( $this, 'render_precision_field' ),
-			self::SLUG,
+			self::page( 'general' ),
 			'hej_location_precision',
 			array(
 				'key'         => 'output_precision',
@@ -187,16 +250,57 @@ final class Settings_Page {
 			)
 		);
 
-		add_settings_section( 'hej_location_output', __( 'Output', 'hej-location' ), '__return_false', self::SLUG );
-		add_settings_field( 'hej_location_name_format', __( 'Place name format', 'hej-location' ), array( $this, 'render_name_format' ), self::SLUG, 'hej_location_output' );
-		add_settings_field( 'hej_location_schema', __( 'Schema.org', 'hej-location' ), array( $this, 'render_schema' ), self::SLUG, 'hej_location_output' );
+		add_settings_section( 'hej_location_output', __( 'Output', 'hej-location' ), '__return_false', self::page( 'general' ) );
+		add_settings_field( 'hej_location_name_format', __( 'Place name format', 'hej-location' ), array( $this, 'render_name_format' ), self::page( 'general' ), 'hej_location_output' );
+		add_settings_field( 'hej_location_schema', __( 'Schema.org', 'hej-location' ), array( $this, 'render_schema' ), self::page( 'general' ), 'hej_location_output' );
 
-		add_settings_section( 'hej_location_database', __( 'Place database', 'hej-location' ), array( $this->database, 'render' ), self::SLUG );
+		$current   = new Current_Section( $this->settings );
+		$page      = self::page( 'current' );
+		$dependent = Current_Section::DEPENDENT;
+		add_settings_section( Current_Section::SECTION, '', array( $current, 'render_intro' ), $page );
+		add_settings_field( 'hej_location_current_enabled', __( 'Use current location', 'hej-location' ), array( $current, 'render_enabled' ), $page, Current_Section::SECTION );
+		if ( is_multisite() ) {
+			add_settings_field(
+				'hej_location_current_source',
+				__( 'Source', 'hej-location' ),
+				array( $current, 'render_source' ),
+				$page,
+				Current_Section::SECTION,
+				array(
+					// A locked source is text, not a field.
+					'label_for' => $current->is_source_locked() ? '' : 'hej-location-current-source',
+					'class'     => $dependent,
+				)
+			);
+		}
+		add_settings_field(
+			'hej_location_current_precision',
+			__( 'Precision of the current location', 'hej-location' ),
+			array( $this, 'render_precision_field' ),
+			$page,
+			Current_Section::SECTION,
+			array(
+				'key'         => 'current_precision',
+				'label_for'   => 'hej-location-current-precision',
+				'class'       => $dependent,
+				'description' => __( 'How precise the current location is shown. It is never finer than the level stored when it was set.', 'hej-location' ),
+			)
+		);
+		add_settings_field(
+			'hej_location_current_ttl',
+			__( 'Period', 'hej-location' ),
+			array( $current, 'render_ttl' ),
+			$page,
+			Current_Section::SECTION,
+			array(
+				'label_for' => 'hej-location-current-ttl',
+				'class'     => $dependent,
+			)
+		);
+		add_settings_field( 'hej_location_current_stale_mode', __( 'After the period', 'hej-location' ), array( $current, 'render_stale_mode' ), $page, Current_Section::SECTION, array( 'class' => $dependent ) );
 
-		add_settings_section( 'hej_location_uninstall', __( 'Uninstall', 'hej-location' ), '__return_false', self::SLUG );
-		add_settings_field( 'hej_location_delete_data', __( 'Location data', 'hej-location' ), array( $this, 'render_delete_data' ), self::SLUG, 'hej_location_uninstall' );
-
-		add_settings_section( 'hej_location_status', __( 'System status', 'hej-location' ), array( $this, 'render_status' ), self::SLUG );
+		add_settings_section( 'hej_location_uninstall', __( 'Uninstall', 'hej-location' ), '__return_false', self::page( 'advanced' ) );
+		add_settings_field( 'hej_location_delete_data', __( 'Location data', 'hej-location' ), array( $this, 'render_delete_data' ), self::page( 'advanced' ), 'hej_location_uninstall' );
 	}
 
 	/**
@@ -210,17 +314,60 @@ final class Settings_Page {
 		if ( ! current_user_can( self::CAPABILITY ) ) {
 			return;
 		}
+
+		$active = self::current_tab();
+		$labels = array(
+			'general'  => __( 'General', 'hej-location' ),
+			'current'  => __( 'Current location', 'hej-location' ),
+			'database' => __( 'Place database', 'hej-location' ),
+			'advanced' => __( 'Advanced', 'hej-location' ),
+		);
 		?>
-		<div class="wrap">
+		<div class="wrap hej-location-settings">
 			<h1><?php echo esc_html( get_admin_page_title() ); ?></h1>
-			<form action="<?php echo esc_url( admin_url( 'options.php' ) ); ?>" method="post">
-				<?php
-				settings_fields( self::GROUP );
-				do_settings_sections( self::SLUG );
-				submit_button();
-				?>
-			</form>
+			<nav class="nav-tab-wrapper" aria-label="<?php esc_attr_e( 'Settings sections', 'hej-location' ); ?>">
+				<?php foreach ( $labels as $tab => $label ) : ?>
+					<a href="<?php echo esc_url( self::url( $tab ) ); ?>" class="nav-tab<?php echo $active === $tab ? ' nav-tab-active' : ''; ?>"<?php echo $active === $tab ? ' aria-current="page"' : ''; ?>><?php echo esc_html( $label ); ?></a>
+				<?php endforeach; ?>
+			</nav>
+			<?php
+			if ( 'database' === $active ) {
+				// Nothing to save: the database is changed through REST.
+				$this->database->render();
+			} else {
+				$this->render_form( $active );
+			}
+
+			if ( 'advanced' === $active ) {
+				echo '<h2>' . esc_html__( 'System status', 'hej-location' ) . '</h2>';
+				$this->render_status();
+			}
+			?>
 		</div>
+		<?php
+	}
+
+	/**
+	 * Form of one tab.
+	 *
+	 * The Settings API sends the user back to the referer, which carries the
+	 * tab, so the tab stays open after saving.
+	 *
+	 * @param string $tab Tab.
+	 * @return void
+	 */
+	private function render_form( string $tab ): void {
+		?>
+		<form action="<?php echo esc_url( admin_url( 'options.php' ) ); ?>" method="post">
+			<?php
+			settings_fields( self::GROUP );
+			?>
+			<input type="hidden" name="<?php echo esc_attr( Settings::OPTION . '[' . Settings::TAB_KEY . ']' ); ?>" value="<?php echo esc_attr( $tab ); ?>">
+			<?php
+			do_settings_sections( self::page( $tab ) );
+			submit_button();
+			?>
+		</form>
 		<?php
 	}
 
@@ -257,7 +404,7 @@ final class Settings_Page {
 				<label for="<?php echo esc_attr( $id ); ?>">
 					<input type="checkbox" id="<?php echo esc_attr( $id ); ?>" name="<?php echo esc_attr( Settings::OPTION ); ?>[post_types][]" value="<?php echo esc_attr( $name ); ?>" <?php checked( $checked ); ?>>
 					<?php echo esc_html( $post_type->labels->name ); ?>
-					<code><?php echo esc_html( $name ); ?></code>
+					<span class="hej-location-slug"><?php echo esc_html( $name ); ?></span>
 					<?php if ( $recommended ) : ?>
 						<strong><?php esc_html_e( '(recommended)', 'hej-location' ); ?></strong>
 					<?php endif; ?>
@@ -279,7 +426,7 @@ final class Settings_Page {
 	/**
 	 * Precision select.
 	 *
-	 * @param array{key: string, label_for: string, description: string} $args Field arguments.
+	 * @param array{key: string, label_for: string, description: string, class?: string} $args Field arguments.
 	 * @return void
 	 */
 	public function render_precision_field( array $args ): void {

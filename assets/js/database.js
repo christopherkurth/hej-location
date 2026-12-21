@@ -1,9 +1,18 @@
 /**
- * HEJ Location: place database section on the settings page.
+ * HEJ Location: tab "Place database" on the settings page.
  *
  * Drives the import and the name recalculation step by step through the
  * REST endpoints hej-location/v1/database/* and hej-location/v1/names/*.
  * wp.apiFetch adds the wp_rest nonce.
+ *
+ * The import area is always in exactly one state, and only that state's
+ * controls are visible:
+ * - idle:        the closed or open "Update" box with the consent.
+ * - running:     progress bar and "Cancel".
+ * - interrupted: progress bar, "Resume" and "Cancel" (job left running by a
+ *                closed tab, found when the page loads).
+ * - failed:      error notice, with "Load the smaller version" if offered.
+ * - done:        short success notice, no progress bar.
  */
 ( function () {
 	'use strict';
@@ -17,74 +26,148 @@
 	const { __, sprintf } = window.wp.i18n;
 	const apiFetch = window.wp.apiFetch;
 
+	const area = ( name ) => root.querySelector( '[data-hej-area="' + name + '"]' );
+	const action = ( name ) => root.querySelector( '[data-hej-action="' + name + '"]' );
+
 	const consent = root.querySelector( '#hej-location-db-consent' );
 	const startButtons = root.querySelectorAll( '[data-hej-action="start"]' );
-	const progressBox = root.querySelector( '[data-hej-show="progress"]' );
+	const mainStart = root.querySelector( '[data-hej-dataset="cities500"]' );
+	const fallbackItems = root.querySelectorAll( '[data-hej-show="fallback"]' );
+	const notice = area( 'notice' );
+	const noticeText = root.querySelector( '[data-hej-text="notice"]' );
+	const progressBox = area( 'progress' );
 	const progress = progressBox.querySelector( 'progress' );
 	const message = root.querySelector( '#hej-location-db-message' );
-	const resumeButton = root.querySelector( '[data-hej-action="resume"]' );
-	const cancelButton = root.querySelector( '[data-hej-action="cancel"]' );
-	const resetButton = root.querySelector( '[data-hej-action="reset"]' );
-	const namesButton = root.querySelector( '[data-hej-action="names"]' );
-	// The cities1000 button and its size note.
-	const fallbackItems = root.querySelectorAll( '[data-hej-show="fallback"]' );
+	const updateBox = area( 'update' );
+	const resumeButton = action( 'resume' );
+	const cancelButton = action( 'cancel' );
+	const resetRow = root.querySelector( '[data-hej-show="reset"]' );
+	const resetButton = action( 'reset' );
+	const namesButton = action( 'names' );
+	const namesCancel = action( 'names-cancel' );
+	const namesProgressBox = area( 'names-progress' );
+	const namesProgress = namesProgressBox.querySelector( 'progress' );
+	const namesMessage = root.querySelector( '[data-hej-text="names"]' );
+	const namesHint = root.querySelector( '[data-hej-show="names_suggested"]' );
 
-	let busy = false;
+	// What runs in this tab: '', 'import' or 'names'.
+	let running = '';
 	let cancelRequested = false;
 
 	/**
-	 * Enables or disables all controls while a task runs.
+	 * Shows a notice below the table, or hides it with an empty text.
 	 *
-	 * @param {boolean} running Whether a task runs.
+	 * @param {string}  type     success, error, warning or info.
+	 * @param {string}  text     Text.
+	 * @param {boolean} fallback Whether to offer the smaller dataset.
 	 */
-	function setBusy( running ) {
-		busy = running;
-		startButtons.forEach( ( button ) => {
-			button.disabled = running || ! consent.checked;
-		} );
-		consent.disabled = running;
-		namesButton.disabled = running;
-		resetButton.disabled = running;
-		resumeButton.hidden = true;
-		cancelButton.hidden = ! running;
-		cancelButton.disabled = false;
-	}
-
-	/**
-	 * Shows or hides the offer of the smaller dataset.
-	 *
-	 * @param {boolean} show Whether to show it.
-	 */
-	function showFallback( show ) {
+	function showNotice( type, text, fallback = false ) {
+		notice.hidden = '' === text;
+		notice.className = 'notice inline hej-location-db-notice notice-' + type;
+		noticeText.textContent = text;
 		fallbackItems.forEach( ( item ) => {
-			item.hidden = ! show;
+			item.hidden = ! fallback;
 		} );
 	}
 
 	/**
-	 * Shows a job state.
+	 * Sets a progress bar.
 	 *
-	 * @param {Object|null} job Public job state from the REST overview.
+	 * @param {HTMLProgressElement} bar   Bar.
+	 * @param {number}              share 0 to 1.
 	 */
-	function showJob( job ) {
-		if ( ! job ) {
+	function setProgress( bar, share ) {
+		bar.value = Math.round( 100 * ( share || 0 ) );
+		bar.textContent = bar.value + ' %';
+	}
+
+	/**
+	 * Shows one state of the import area.
+	 *
+	 * @param {string}      state idle, running, interrupted, failed or done.
+	 * @param {Object|null} job   Public job state.
+	 */
+	function showImport( state, job ) {
+		const active = 'running' === state || 'interrupted' === state;
+
+		progressBox.hidden = ! active;
+		updateBox.hidden = active;
+		resumeButton.hidden = 'interrupted' !== state;
+		cancelButton.hidden = ! active;
+		cancelButton.disabled = false;
+
+		if ( job ) {
+			setProgress( progress, job.progress );
+		}
+
+		if ( 'running' === state ) {
+			showNotice( 'info', '' );
+			message.textContent = job ? job.message : __( 'Starting …', 'hej-location' );
+		} else if ( 'interrupted' === state ) {
+			showNotice( 'info', '' );
+			message.textContent = sprintf(
+				/* translators: %s: last status message */
+				__( 'The import was interrupted (%s). You can resume or cancel it.', 'hej-location' ),
+				job ? job.message : ''
+			);
+		} else if ( 'failed' === state ) {
+			showNotice(
+				'error',
+				sprintf(
+					/* translators: %s: error message */
+					__( 'Error: %s', 'hej-location' ),
+					job ? job.error : ''
+				),
+				!! job && 'cities1000' === job.fallback
+			);
+		} else if ( 'done' === state ) {
+			showNotice( 'success', job ? job.message : __( 'Done.', 'hej-location' ) );
+		}
+
+		updateControls();
+	}
+
+	/**
+	 * Enables the controls that may be used right now.
+	 */
+	function updateControls() {
+		const free = '' === running;
+
+		startButtons.forEach( ( button ) => {
+			button.disabled = ! free || ! consent.checked;
+		} );
+		consent.disabled = ! free;
+		resetButton.disabled = ! free;
+		resumeButton.disabled = ! free;
+		namesButton.disabled = ! free || ! progressBox.hidden;
+		namesButton.hidden = 'names' === running;
+		namesCancel.hidden = 'names' !== running;
+	}
+
+	/**
+	 * Updates the table after an import.
+	 *
+	 * @param {Object} overview REST overview with "display".
+	 */
+	function showOverview( overview ) {
+		const display = overview && overview.display;
+
+		if ( ! display ) {
 			return;
 		}
 
-		progressBox.hidden = false;
-		progress.value = Math.round( 100 * job.progress );
-		progress.textContent = progress.value + ' %';
+		root.querySelectorAll( '[data-hej-field]' ).forEach( ( cell ) => {
+			const value = display[ cell.dataset.hejField ];
+			if ( 'string' === typeof value ) {
+				cell.textContent = value;
+			}
+		} );
 
-		if ( 'failed' === job.status ) {
-			message.textContent = sprintf(
-				/* translators: %s: error message */
-				__( 'Error: %s', 'hej-location' ),
-				job.error
-			);
-			showFallback( 'cities1000' === job.fallback );
-		} else {
-			message.textContent = job.message;
-		}
+		resetRow.hidden = ! display.is_full;
+		mainStart.textContent = display.is_full
+			? __( 'Update', 'hej-location' )
+			: __( 'Load full place database', 'hej-location' );
+		namesHint.hidden = ! overview.names_suggested;
 	}
 
 	/**
@@ -110,14 +193,14 @@
 	/**
 	 * Steps a job until it is done, failed or cancelled.
 	 *
-	 * @param {string} base REST base: "database" or "names".
-	 * @param {string} key  Key of the job in the overview: "import" or "names".
-	 * @return {Promise<Object|null>} Final job state.
+	 * @param {string}   base   REST base: "database" or "names".
+	 * @param {string}   key    Key of the job in the overview: "import" or "names".
+	 * @param {Function} onStep Receives each job state.
+	 * @return {Promise<Object>} { job, overview, error, cancelled }.
 	 */
-	async function drive( base, key ) {
-		setBusy( true );
+	async function drive( base, key, onStep ) {
 		cancelRequested = false;
-		let job = null;
+		let result = { job: null, overview: null, error: '', cancelled: false };
 
 		while ( ! cancelRequested ) {
 			try {
@@ -125,36 +208,58 @@
 					path: '/hej-location/v1/' + base + '/step',
 					method: 'POST',
 				} );
-				job = overview[ key ];
-				showJob( job );
+				result = { ...result, job: overview[ key ], overview };
+				onStep( result.job );
 			} catch ( error ) {
 				// Another step still holds the lock (e.g. a second tab).
 				if ( error && 'hej_location_job' === error.code && /wait/i.test( error.message || '' ) ) {
 					await wait( 3000 );
 					continue;
 				}
-				message.textContent = errorText( error );
-				job = null;
-				break;
+				return { ...result, error: errorText( error ) };
 			}
 
-			if ( ! job || 'running' !== job.status ) {
-				break;
+			if ( ! result.job || 'running' !== result.job.status ) {
+				return result;
 			}
 		}
 
-		if ( cancelRequested ) {
-			try {
-				await apiFetch( { path: '/hej-location/v1/' + base + '/cancel', method: 'POST' } );
-				progress.value = 0;
-				message.textContent = __( 'Cancelled. Nothing was changed.', 'hej-location' );
-			} catch ( error ) {
-				message.textContent = errorText( error );
-			}
+		try {
+			await apiFetch( { path: '/hej-location/v1/' + base + '/cancel', method: 'POST' } );
+			return { ...result, cancelled: true };
+		} catch ( error ) {
+			return { ...result, error: errorText( error ) };
 		}
+	}
 
-		setBusy( false );
-		return job;
+	/**
+	 * Runs the import until it ends and shows the final state.
+	 *
+	 * @param {Object|null} start Response of database/start, if just started.
+	 */
+	async function runImport( start = null ) {
+		running = 'import';
+		showImport( 'running', start ? start.import : null );
+
+		const result = await drive( 'database', 'import', ( job ) => showImport( 'running', job ) );
+
+		running = '';
+
+		if ( result.cancelled ) {
+			showImport( 'idle', null );
+			showNotice( 'info', __( 'Cancelled. Nothing was changed.', 'hej-location' ) );
+		} else if ( result.error ) {
+			showImport( 'failed', { error: result.error, fallback: '' } );
+		} else if ( result.job && 'failed' === result.job.status ) {
+			showImport( 'failed', result.job );
+		} else if ( result.job && 'done' === result.job.status ) {
+			showOverview( result.overview );
+			consent.checked = false;
+			updateBox.open = false;
+			showImport( 'done', result.job );
+		} else {
+			showImport( 'idle', null );
+		}
 	}
 
 	/**
@@ -163,140 +268,150 @@
 	 * @param {string} dataset cities500 or cities1000.
 	 */
 	async function startImport( dataset ) {
-		setBusy( true );
-		showFallback( false );
-		progressBox.hidden = false;
-		message.textContent = __( 'Starting …', 'hej-location' );
+		running = 'import';
+		showImport( 'running', null );
 
+		let overview;
 		try {
-			const overview = await apiFetch( {
+			overview = await apiFetch( {
 				path: '/hej-location/v1/database/start',
 				method: 'POST',
 				data: { dataset },
 			} );
-			showJob( overview.import );
 		} catch ( error ) {
-			message.textContent = errorText( error );
-			setBusy( false );
+			running = '';
+			showImport( 'failed', { error: errorText( error ), fallback: '' } );
 			return;
 		}
 
-		finishImport( await drive( 'database', 'import' ) );
+		runImport( overview );
 	}
 
-	/**
-	 * Reloads the page after a successful import, so all figures are fresh.
-	 *
-	 * @param {Object|null} job Final job state.
-	 */
-	function finishImport( job ) {
-		if ( job && 'done' === job.status ) {
-			message.textContent = job.message + ' ' + __( 'The page is reloaded …', 'hej-location' );
-			setTimeout( () => window.location.reload(), 2000 );
-		}
-	}
-
-	consent.addEventListener( 'change', () => setBusy( busy ) );
+	consent.addEventListener( 'change', updateControls );
 
 	startButtons.forEach( ( button ) => {
 		button.addEventListener( 'click', () => {
-			if ( consent.checked && ! busy ) {
+			if ( consent.checked && '' === running ) {
 				startImport( button.dataset.hejDataset );
+			} else if ( ! consent.checked ) {
+				// The smaller version sits outside the box with the consent.
+				updateBox.open = true;
+				consent.focus();
 			}
 		} );
 	} );
 
-	resumeButton.addEventListener( 'click', async () => {
-		finishImport( await drive( 'database', 'import' ) );
+	resumeButton.addEventListener( 'click', () => {
+		if ( '' === running ) {
+			runImport();
+		}
 	} );
 
-	cancelButton.addEventListener( 'click', () => {
-		cancelRequested = true;
+	cancelButton.addEventListener( 'click', async () => {
+		if ( 'import' === running ) {
+			cancelRequested = true;
+			cancelButton.disabled = true;
+			message.textContent = __( 'Cancelling after the current step …', 'hej-location' );
+			return;
+		}
+
+		// Interrupted: nothing steps, cancel right away.
 		cancelButton.disabled = true;
-		message.textContent = __( 'Cancelling after the current step …', 'hej-location' );
+		try {
+			await apiFetch( { path: '/hej-location/v1/database/cancel', method: 'POST' } );
+			showImport( 'idle', null );
+			showNotice( 'info', __( 'Cancelled. Nothing was changed.', 'hej-location' ) );
+		} catch ( error ) {
+			cancelButton.disabled = false;
+			message.textContent = errorText( error );
+		}
 	} );
 
 	resetButton.addEventListener( 'click', async () => {
 		// eslint-disable-next-line no-alert
-		if ( busy || ! window.confirm( __( 'Reset the place database to the base data? Towns and villages can no longer be found until you load the full version again. On a network, this applies to all sites.', 'hej-location' ) ) ) {
+		if ( '' !== running || ! window.confirm( __( 'Reset the place database to the base data? Towns and villages can no longer be found until you load the full version again. On a network, this applies to all sites.', 'hej-location' ) ) ) {
 			return;
 		}
 
-		setBusy( true );
-		progressBox.hidden = false;
-		message.textContent = __( 'Loading the base data …', 'hej-location' );
+		running = 'import';
+		updateControls();
+		showNotice( 'info', __( 'Loading the base data …', 'hej-location' ) );
 
 		try {
 			await apiFetch( { path: '/hej-location/v1/database/reset', method: 'POST' } );
 			window.location.reload();
 		} catch ( error ) {
-			message.textContent = errorText( error );
-			setBusy( false );
+			running = '';
+			showNotice( 'error', errorText( error ) );
+			updateControls();
 		}
 	} );
 
 	namesButton.addEventListener( 'click', async () => {
-		if ( busy ) {
+		if ( '' !== running ) {
 			return;
 		}
 
-		setBusy( true );
-		progressBox.hidden = false;
-		message.textContent = __( 'Starting …', 'hej-location' );
+		running = 'names';
+		updateControls();
+		namesProgressBox.hidden = false;
+		setProgress( namesProgress, 0 );
+		namesMessage.textContent = __( 'Starting …', 'hej-location' );
 
 		try {
 			await apiFetch( { path: '/hej-location/v1/names/cancel', method: 'POST' } );
-			const overview = await apiFetch( { path: '/hej-location/v1/names/start', method: 'POST' } );
-			showJob( overview.names );
+			await apiFetch( { path: '/hej-location/v1/names/start', method: 'POST' } );
 		} catch ( error ) {
-			message.textContent = errorText( error );
-			setBusy( false );
+			running = '';
+			namesProgressBox.hidden = true;
+			namesMessage.textContent = errorText( error );
+			updateControls();
 			return;
 		}
 
-		const job = await drive( 'names', 'names' );
-
-		if ( job && 'done' === job.status ) {
-			const hint = root.querySelector( '[data-hej-show="names_suggested"]' );
-			if ( hint ) {
-				hint.hidden = true;
+		const result = await drive( 'names', 'names', ( job ) => {
+			if ( job ) {
+				setProgress( namesProgress, job.progress );
+				namesMessage.textContent = job.message;
 			}
+		} );
+
+		running = '';
+		namesProgressBox.hidden = true;
+		namesCancel.disabled = false;
+
+		if ( result.cancelled ) {
+			namesMessage.textContent = __( 'Cancelled.', 'hej-location' );
+		} else if ( result.error ) {
+			namesMessage.textContent = result.error;
+		} else if ( result.job && 'failed' === result.job.status ) {
+			namesMessage.textContent = sprintf(
+				/* translators: %s: error message */
+				__( 'Error: %s', 'hej-location' ),
+				result.job.error
+			);
+		} else if ( result.job && 'done' === result.job.status ) {
+			namesMessage.textContent = result.job.message;
+			namesHint.hidden = true;
 		}
+
+		updateControls();
 	} );
 
-	// Initial state: an import interrupted by a closed tab can be resumed.
-	const initial = window.hejLocationDatabase || {};
-	setBusy( false );
+	namesCancel.addEventListener( 'click', () => {
+		cancelRequested = true;
+		namesCancel.disabled = true;
+		namesMessage.textContent = __( 'Cancelling after the current step …', 'hej-location' );
+	} );
 
-	if ( initial.import ) {
-		showJob( initial.import );
+	// State after loading the page: a finished import is history, not news.
+	const initial = ( window.hejLocationDatabase || {} ).import;
 
-		if ( 'running' === initial.import.status ) {
-			message.textContent = sprintf(
-				/* translators: %s: last status message */
-				__( 'The import was interrupted (%s). You can resume or cancel it.', 'hej-location' ),
-				initial.import.message
-			);
-			resumeButton.hidden = false;
-			cancelButton.hidden = false;
-			cancelButton.addEventListener(
-				'click',
-				async () => {
-					if ( busy ) {
-						return;
-					}
-					try {
-						await apiFetch( { path: '/hej-location/v1/database/cancel', method: 'POST' } );
-						progress.value = 0;
-						message.textContent = __( 'Cancelled. Nothing was changed.', 'hej-location' );
-						resumeButton.hidden = true;
-						cancelButton.hidden = true;
-					} catch ( error ) {
-						message.textContent = errorText( error );
-					}
-				},
-				{ once: true }
-			);
-		}
+	if ( initial && 'running' === initial.status ) {
+		showImport( 'interrupted', initial );
+	} else if ( initial && 'failed' === initial.status ) {
+		showImport( 'failed', initial );
+	} else {
+		showImport( 'idle', null );
 	}
 }() );

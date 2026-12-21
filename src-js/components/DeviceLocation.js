@@ -47,13 +47,19 @@ function hint( code ) {
 /**
  * Button that turns the device position into a location.
  *
- * @param {Object}                                     props          Props.
- * @param {(location: Object, place?: Object) => void} props.onPick   Receives the new location.
- * @param {(message: string) => void}                  props.onStatus Receives status messages for screen readers.
- * @param {boolean}                                    props.disabled Whether another step is running.
+ * @param {Object}                                     props           Props.
+ * @param {(location: Object, place?: Object) => void} props.onPick    Receives the new location.
+ * @param {(message: string) => void}                  props.onStatus  Receives status messages for screen readers.
+ * @param {boolean}                                    props.disabled  Whether another step is running.
+ * @param {string}                                     [props.variant] Button variant.
  * @return {Element} Element.
  */
-export default function DeviceLocation( { onPick, onStatus, disabled } ) {
+export default function DeviceLocation( {
+	onPick,
+	onStatus,
+	disabled,
+	variant = 'secondary',
+} ) {
 	const [ busy, setBusy ] = useState( false );
 	const [ message, setMessage ] = useState( '' );
 
@@ -117,7 +123,7 @@ export default function DeviceLocation( { onPick, onStatus, disabled } ) {
 	return (
 		<div className="hej-location-method">
 			<Button
-				variant="secondary"
+				variant={ variant }
 				onClick={ locate }
 				isBusy={ busy }
 				disabled={ disabled || busy }

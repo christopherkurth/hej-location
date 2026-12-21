@@ -84,7 +84,13 @@ final class Location_Controller {
 					'methods'             => WP_REST_Server::EDITABLE,
 					'callback'            => array( $this, 'put' ),
 					'permission_callback' => array( $this, 'can_edit' ),
-					'args'                => $id + Location_Input::schema(),
+					'args'                => $id + Location_Input::schema() + array(
+						'use_current' => array(
+							'description' => __( 'Use as current location: 1 yes, 0 no, empty automatic.', 'hej-location' ),
+							'type'        => 'string',
+							'enum'        => array( '', '0', '1' ),
+						),
+					),
 				),
 				array(
 					'methods'             => WP_REST_Server::DELETABLE,
@@ -151,7 +157,16 @@ final class Location_Controller {
 			return new WP_Error( 'rest_invalid_param', $message, array( 'status' => 400 ) );
 		}
 
-		( new Repository( $this->settings ) )->save( $post_id, $location );
+		$repository = new Repository( $this->settings );
+		$choice     = $request->get_param( 'use_current' );
+
+		// Before save(): the current location is decided on location_saved
+		// and must see the new choice.
+		if ( is_string( $choice ) ) {
+			$repository->set_use_current( $post_id, $choice );
+		}
+
+		$repository->save( $post_id, $location );
 
 		return new WP_REST_Response( $this->state( $post_id ) );
 	}
@@ -171,16 +186,18 @@ final class Location_Controller {
 	}
 
 	/**
-	 * Response body: location (as stored, with exact coordinates) and legacy Geodata.
+	 * Response body: location (as stored, with exact coordinates and the
+	 * choice "use as current location") and legacy Geodata.
 	 *
 	 * @param int $post_id Post ID.
 	 * @return array{location: array<string, mixed>|null, legacy: array<string, mixed>|null}
 	 */
 	private function state( int $post_id ): array {
-		$location = ( new Repository( $this->settings ) )->get( $post_id );
+		$repository = new Repository( $this->settings );
+		$location   = $repository->get( $post_id );
 
 		return array(
-			'location' => null === $location ? null : Location_Input::to_array( $location ),
+			'location' => null === $location ? null : Location_Input::to_array( $location ) + array( 'use_current' => $repository->use_current( $post_id ) ),
 			'legacy'   => null === $location ? ( new Legacy_Geo( $this->settings ) )->find( $post_id ) : null,
 		);
 	}
