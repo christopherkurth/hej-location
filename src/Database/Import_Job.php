@@ -502,7 +502,7 @@ final class Import_Job implements Job {
 		Status::set( $dataset, (string) $data['data_date'], $count );
 
 		/** This action is documented in src/Database/Base_Importer.php */
-		do_action( 'hej_location/database_updated', $dataset );
+		do_action( 'hej_location_database_updated', $dataset );
 
 		$data['phase'] = 'done';
 

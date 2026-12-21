@@ -60,9 +60,9 @@ final class Post_Listener {
 	public function register(): void {
 		add_action( 'transition_post_status', array( $this, 'on_transition' ), 20, 3 );
 		add_action( 'post_updated', array( $this, 'on_updated' ), 10, 3 );
-		add_action( 'hej_location/location_saved', array( $this, 'on_saved' ), 10, 2 );
-		add_action( 'hej_location/location_deleted', array( $this, 'on_removed' ) );
-		add_action( 'hej_location/use_current_changed', array( $this, 'on_choice' ), 10, 2 );
+		add_action( 'hej_location_location_saved', array( $this, 'on_saved' ), 10, 2 );
+		add_action( 'hej_location_location_deleted', array( $this, 'on_removed' ) );
+		add_action( 'hej_location_use_current_changed', array( $this, 'on_choice' ), 10, 2 );
 		add_action( 'wp_trash_post', array( $this, 'on_removed' ) );
 		add_action( 'before_delete_post', array( $this, 'on_removed' ) );
 	}

@@ -251,7 +251,7 @@ final class Job_Runner {
 		 *
 		 * @param int $seconds Seconds (1 to 60).
 		 */
-		$seconds = apply_filters( 'hej_location/job_time_budget', 10 );
+		$seconds = apply_filters( 'hej_location_job_time_budget', 10 );
 
 		return is_numeric( $seconds ) ? max( 1, min( 60, (int) $seconds ) ) : 10;
 	}

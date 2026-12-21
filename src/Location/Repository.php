@@ -137,7 +137,7 @@ final class Repository {
 		 * @param int      $post_id  Post ID.
 		 * @param Location $location Location as passed to save(), before rounding.
 		 */
-		do_action( 'hej_location/location_saved', $post_id, $location );
+		do_action( 'hej_location_location_saved', $post_id, $location );
 	}
 
 	/**
@@ -162,7 +162,7 @@ final class Repository {
 		 *
 		 * @param int $post_id Post ID.
 		 */
-		do_action( 'hej_location/location_deleted', $post_id );
+		do_action( 'hej_location_location_deleted', $post_id );
 	}
 
 	/**
@@ -182,7 +182,7 @@ final class Repository {
 	/**
 	 * Stores the choice whether the location may become the current location.
 	 *
-	 * Call it before save(): hej_location/location_saved then sees the new
+	 * Call it before save(): hej_location_location_saved then sees the new
 	 * choice.
 	 *
 	 * @param int    $post_id Post ID.
@@ -208,7 +208,7 @@ final class Repository {
 		 * @param int    $post_id Post ID.
 		 * @param string $value   '' automatic, '1' yes, '0' no.
 		 */
-		do_action( 'hej_location/use_current_changed', $post_id, $value );
+		do_action( 'hej_location_use_current_changed', $post_id, $value );
 	}
 
 	/**
@@ -280,7 +280,7 @@ final class Repository {
 		 * @param string $address      New place name.
 		 * @param string $country_code Country code.
 		 */
-		do_action( 'hej_location/name_updated', $post_id, $address, $country_code );
+		do_action( 'hej_location_name_updated', $post_id, $address, $country_code );
 
 		return true;
 	}

@@ -31,9 +31,9 @@ final class Invalidator {
 	 * @return void
 	 */
 	public function register(): void {
-		add_action( 'hej_location/location_saved', array( $this, 'invalidate' ) );
-		add_action( 'hej_location/location_deleted', array( $this, 'invalidate' ) );
-		add_action( 'hej_location/name_updated', array( $this, 'invalidate' ) );
+		add_action( 'hej_location_location_saved', array( $this, 'invalidate' ) );
+		add_action( 'hej_location_location_deleted', array( $this, 'invalidate' ) );
+		add_action( 'hej_location_name_updated', array( $this, 'invalidate' ) );
 		add_action( 'added_post_meta', array( $this, 'on_meta' ), 10, 3 );
 		add_action( 'updated_post_meta', array( $this, 'on_meta' ), 10, 3 );
 		add_action( 'deleted_post_meta', array( $this, 'on_meta' ), 10, 3 );

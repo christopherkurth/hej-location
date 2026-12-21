@@ -8,8 +8,8 @@ msgstr ""
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "MIME-Version: 1.0\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"POT-Creation-Date: 2026-12-21T23:10:28+00:00\n"
-"Project-Id-Version: HEJ Location 0.9.0\n"
+"POT-Creation-Date: 2026-12-21T23:45:39+00:00\n"
+"Project-Id-Version: HEJ Location 0.10.0\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/hej-location\n"
 "X-Domain: hej-location\n"
 "X-Generator: WP-CLI 3.0.1\n"
@@ -393,7 +393,7 @@ msgstr ""
 
 #: src/Admin/List_Filter.php:68
 #: src/Admin/Stats_Section.php:97
-#: src/Admin/Stats_Section.php:261
+#: src/Admin/Stats_Section.php:265
 #: build/dashboard.js:10
 #: build/editor.js:7
 #: build/metabox.js:7
@@ -402,7 +402,7 @@ msgstr ""
 
 #: src/Admin/List_Filter.php:69
 #: src/Admin/Stats_Section.php:98
-#: src/Admin/Stats_Section.php:262
+#: src/Admin/Stats_Section.php:266
 msgid "Private"
 msgstr ""
 
@@ -493,37 +493,37 @@ msgstr ""
 msgid "Map of all post locations, public and private"
 msgstr ""
 
-#: src/Admin/Stats_Section.php:224
+#: src/Admin/Stats_Section.php:228
 msgctxt "map frame"
 msgid "Automatic"
 msgstr ""
 
-#: src/Admin/Stats_Section.php:225
+#: src/Admin/Stats_Section.php:229
 msgctxt "map frame"
 msgid "Europe"
 msgstr ""
 
-#: src/Admin/Stats_Section.php:226
+#: src/Admin/Stats_Section.php:230
 msgctxt "map frame"
 msgid "World"
 msgstr ""
 
-#: src/Admin/Stats_Section.php:230
+#: src/Admin/Stats_Section.php:234
 msgid "Map frame"
 msgstr ""
 
-#: src/Admin/Stats_Section.php:246
+#: src/Admin/Stats_Section.php:250
 #: src/Bricks/Map_Element.php:167
 #: src/Widgets/Map_Widget.php:167
 #: build/blocks.js:2
 msgid "Show country borders"
 msgstr ""
 
-#: src/Admin/Stats_Section.php:271
+#: src/Admin/Stats_Section.php:275
 msgid "None yet."
 msgstr ""
 
-#: src/Admin/Stats_Section.php:278
+#: src/Admin/Stats_Section.php:282
 #: src/Cli/Adopt_Command.php:111
 #: src/Map/Renderer.php:779
 #: build/editor.js:11
@@ -532,7 +532,7 @@ msgid "private"
 msgstr ""
 
 #. translators: %s: number of posts
-#: src/Admin/Stats_Section.php:285
+#: src/Admin/Stats_Section.php:289
 #: src/Map/Renderer.php:951
 #, php-format
 msgid "%s post"

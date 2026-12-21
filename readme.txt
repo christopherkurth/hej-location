@@ -4,7 +4,7 @@ Tags: location, geolocation, map, privacy, geodata
 Requires at least: 6.7
 Tested up to: 7.2
 Requires PHP: 8.3
-Stable tag: 0.9.0
+Stable tag: 0.10.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -108,6 +108,10 @@ There are no other external requests: maps are drawn on your server and no map t
 
 == Changelog ==
 
+= 0.10.0 =
+* Changed: all hooks of the plugin are renamed from hej_location/… to hej_location_… (for example hej_location_current_text). Code that uses the old names must be updated; there are no aliases.
+* Removed: the prepared WordPress.org deploy job; SVN releases are made by hand.
+
 = 0.9.0 =
 * Added: country borders on the dot map: a narrow gap on maps of a few countries, darker dots along the border on continents and the world (chosen by the dot spacing); small countries always keep their dots. One option "Show country borders" (default on) in the shortcode, block, Bricks element, classic widget and statistics map.
 
@@ -147,6 +151,9 @@ There are no other external requests: maps are drawn on your server and no map t
 * First version: data model, settings, uninstall.
 
 == Upgrade Notice ==
+
+= 0.10.0 =
+Hooks are renamed from hej_location/… to hej_location_…; update custom code that uses them. No data changes on update.
 
 = 0.9.0 =
 Dot maps show country borders by default (a gap or a darker line, by scale); turn them off with borders="0" or the new option. No data changes on update.

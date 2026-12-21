@@ -14,6 +14,7 @@ Privacy comes first: precise coordinates are never shown, and a location is priv
 > public locations to the outside: REST field, microformats, Schema.org through SEOPress and
 > ActivityPub, all from one source (`Location\Public_Location`). 0.8.0 adds statistics, cleanup
 > and privacy tools. 0.9.0 draws country borders on the dot map, as a narrow gap or a darker line by scale.
+> 0.10.0 renames all hooks from `hej_location/…` to `hej_location_…`.
 
 ## Requirements
 
@@ -145,10 +146,54 @@ runs `WordPress/plugin-check-action` on the release folder, which needs no check
    difference), `npm ci && npm run build`, `bin/build-release.sh` (files by `.distignore`, folder
    `hej-location/` in the ZIP, stops at 10 MB), and a GitHub release with the ZIP and the
    `CHANGELOG.md` section as text. Versions below 1.0.0 are pre-releases.
-4. WordPress.org: the job `wporg-deploy` is prepared but inactive. It runs only for tags from
-   1.0.0 on **and** with the secrets `SVN_USERNAME` and `SVN_PASSWORD`, and deploys the release
-   folder with `10up/action-wordpress-plugin-deploy` (`BUILD_DIR`, no git inside the action).
-   Banners, icons and screenshots go into `.wordpress-org/` (sizes in its README).
+4. WordPress.org: by hand, see below. No workflow deploys to SVN.
+
+## Releasing to WordPress.org (manual SVN)
+
+The SVN repository gets exactly the release folder `dist/hej-location/` (built by `.distignore`)
+as `trunk/`, and `.wordpress-org/` as `assets/`. Do it after the GitHub release of the same tag.
+
+`bin/check-version.sh <version>` must pass first: header, constant, `Stable tag`, `package.json`
+and the lock file name the same version. Plugin Check on the release folder must show no errors.
+
+```sh
+VER=1.0.0
+PLUGIN="$PWD"                       # this repository
+SVN=~/svn/hej-location               # outside wp-content/plugins
+
+# 1. Check and build
+bin/check-version.sh "$VER"
+composer release                     # npm ci, build, dist/hej-location/ and the ZIP
+wp plugin check "$PLUGIN/dist/hej-location" --slug=hej-location
+
+# 2. Check out (once; later: svn update)
+svn checkout https://plugins.svn.wordpress.org/hej-location/ "$SVN"
+cd "$SVN" && svn update
+
+# 3. Copy the release folder to trunk/ and the assets to assets/
+rsync -a --delete "$PLUGIN/dist/hej-location/" trunk/
+rsync -a --delete --exclude=README.md "$PLUGIN/.wordpress-org/" assets/
+
+# 4. Tell SVN about new and removed files
+svn add --force trunk assets
+svn status | awk '/^!/ { print $2 }' | xargs -r svn rm
+svn propset svn:mime-type image/png assets/*.png
+svn propset svn:mime-type image/svg+xml assets/*.svg
+
+# 5. Tag
+svn cp trunk "tags/$VER"
+
+# 6. Stable tag must name the new tag
+grep -i '^Stable tag:' trunk/readme.txt "tags/$VER/readme.txt"
+
+# 7. Review and commit
+svn status
+svn ci -m "Release $VER"
+```
+
+`rsync --delete` into `trunk/` is safe: SVN keeps its metadata only in `$SVN/.svn`. The README
+of `.wordpress-org/` is for this repository and stays out of `assets/`. Only an existing tag may
+be named in `Stable tag`; WordPress.org serves the version that tag names.
 
 ## Data model
 
@@ -196,7 +241,7 @@ Without a location, there are three ways in; each gives a **suggestion** to adju
 
 1. **Use my location** – the browser's geolocation (`enableHighAccuracy`, 15 s timeout).
    The accuracy (± m) suggests the precision: up to 100 m exact, 5 km locality, 50 km region,
-   else country (filter `hej_location/accuracy_thresholds`). The suggestion is never finer
+   else country (filter `hej_location_accuracy_thresholds`). The suggestion is never finer
    than the default output precision. Without HTTPS or permission, a hint explains why.
 2. **Use location from photo** – the featured image and the images in the post (image and
    gallery blocks, `wp-image-<id>` in the classic editor) that have GPS data, with thumbnail,
@@ -256,7 +301,9 @@ Where `hej_micro` is enabled in HEJ Location:
 - HEJ Location hides HEJ Microblog's own location UI (filter `hej_micro/location_ui`): it
   writes `geo_*` with exact coordinates and without `_hej_location_exact`.
 - **Transitional:** HEJ Microblog removes GPS from the image files and keeps it in
-  `_hej_micro_gps`. Until HEJ Microblog serves `hej_location/attachment_gps` itself,
+  `_hej_micro_gps`. Until HEJ Microblog serves the integration filter
+  `hej_location_attachment_gps` itself (new name since 0.10.0, formerly
+  `hej_location/attachment_gps`; HEJ Microblog does not use it yet),
   HEJ Location reads that meta through the filter (priority 20, only if nobody answered).
 
 ## Current location
@@ -267,7 +314,7 @@ is no dashboard widget, no checkbox in the editor, nothing is taken from posts, 
 renders nothing and the REST answer is `{ "current": null }`.
 
 **Setting it.** The dashboard widget "Update location" (users with `publish_posts`, filter
-`hej_location/current_capability`) has an action bar on top: "My location" and "Search for a
+`hej_location_current_capability`) has an action bar on top: "My location" and "Search for a
 place" (the same components as the editor panel) and the trash with a confirmation; with a
 suggestion open, "Save" and "Cancel". Below it a box shows the place, the chips (current or
 expired, precision, source), where it comes from ("from post '…'", "set by hand", "from your
@@ -278,8 +325,8 @@ find "Settings" in the widget header, as core's "Configure". `wp hej-location cu
 It is preselected when the public location is fresh:
 
 - device or hand-entered, and the post is published now (post date at most one hour back,
-  `hej_location/current_publish_window`), or
-- a photo taken in the last 24 hours (`hej_location/current_photo_window`).
+  `hej_location_current_publish_window`), or
+- a photo taken in the last 24 hours (`hej_location_current_photo_window`).
 
 Scheduled posts are checked when they are actually published. Ticked on a post that is not
 fresh, "newest wins" decides: a state replaces the stored one only if its `event_at` is later
@@ -354,7 +401,7 @@ rounded to its public level first and never drawn at the level country.
 
 **Levels.** Logarithmic and relative to the strongest dot of the map, which always gets
 level 4: `1 + floor(3 · ln(n) / ln(max))`. Return fixed thresholds through
-`hej_location/map_level` if you prefer. A dot with several places is named after the most
+`hej_location_map_level` if you prefer. A dot with several places is named after the most
 frequent one, or "Jena, Weimar and 2 more".
 
 **Markup.** `<figure class="hej-location-map">` with an `<svg>` (`viewBox`, `width: 100%`,
@@ -395,7 +442,7 @@ frame, `Grid::GAP_MAX_KM` = 30 km):
 | `continent:EU` | 73 km | 51 km | 36 km | shade |
 | `world` | 396 km | 280 km | 198 km | shade |
 
-`hej_location/map_border_style` returns `auto` (default), `gap` or `shade` and gets the map
+`hej_location_map_border_style` returns `auto` (default), `gap` or `shade` and gets the map
 arguments. The border colour is `--hej-location-map-border`, by default mixed from the land colour
 (`color-mix`, 20 % black in the light scheme, 20 % white in the dark one, so it always stands out a
 little more from the background; a fixed grey without `color-mix()`).
@@ -554,9 +601,9 @@ post is published without a password and the coordinates are valid and not 0/0, 
 removed. The data itself is never changed, the content of the post neither. Other content types
 stay untouched.
 
-**Filters.** `hej_location/public_location` may only reduce: return `null` to publish nothing, or
+**Filters.** `hej_location_public_location` may only reduce: return `null` to publish nothing, or
 set fields to `null`. Any other change is discarded, so a filter can never publish a finer
-coordinate or another place. `hej_location/schema_place` filters the finished Schema.org Place.
+coordinate or another place. `hej_location_schema_place` filters the finished Schema.org Place.
 
 ## Blocks
 
@@ -613,7 +660,7 @@ other value) on; the frame links keep it and the toggle keeps the frame.
 - The map is the **admin mode** of `Map\Renderer` (`render_admin()`): private places are dashed
   rings, mixed places a dot with a ring, public places filled dots, with a legend for the three
   shapes. It has its own cache prefix (`hej_location_map_admin_`), no live update and no
-  `hej_location/map_svg` filter; no shortcode, block or element can ask for it.
+  `hej_location_map_svg` filter; no shortcode, block or element can ask for it.
 - "At a Glance" on the dashboard: "8 posts with a location" and "4 countries" (public and
   private summed, no place names), for users with `edit_posts`, linked to the tab for users with
   `manage_options`. Setting "Show in “At a Glance”" in the tab General (`glance`, default on).
@@ -712,7 +759,7 @@ or Application Passwords.
 | `/attachments/gps` | GET | `upload_files`, and `edit_post` per image | `ids` (1–50, comma-separated), `refresh` |
 | `/current` | GET | public; `context=edit` needs the capability below | `context` (`view`, `edit`) |
 | `/map/current` | GET | public | `map` (32 hex characters, from `data-map`) |
-| `/current` | PUT, DELETE | `hej_location/current_capability` (default `publish_posts`), on the source site | PUT: `lat`, `lng`, `precision`, `address`, `name_origin`, `source` (`manual`, `device`) |
+| `/current` | PUT, DELETE | `hej_location_current_capability` (default `publish_posts`), on the source site | PUT: `lat`, `lng`, `precision`, `address`, `name_origin`, `source` (`manual`, `device`) |
 
 Search and reverse results contain `address` (the name as it would be stored, in the
 site's name format); a search hit found through another name has it in `matched`. The
@@ -783,41 +830,45 @@ time budget per step).
 
 ## Hooks
 
+Since 0.10.0 every hook of HEJ Location is named `hej_location_…`; up to 0.9.0 they were named
+`hej_location/…` with a slash (same names otherwise, no aliases; the full list is in `CHANGELOG.md`).
+Hooks of other code (`hej_micro/…`, WordPress, Bricks, SEOPress, ActivityPub) keep their names.
+
 | Hook | Type | Parameters |
 |---|---|---|
-| `hej_location/available_post_types` | filter | `string[] $post_types` – post types offered in the settings (default: `public` and `show_ui`, without `bricks_template`, which the filter may add back; never `attachment`) |
-| `hej_location/post_types` | filter | `string[] $post_types` – enabled post types |
-| `hej_location/default_settings` | filter | `array $defaults` |
-| `hej_location/precision_decimals` | filter | `int $decimals`, `Precision $precision` |
-| `hej_location/location_saved` | action | `int $post_id`, `Location $location` |
-| `hej_location/location_deleted` | action | `int $post_id` |
-| `hej_location/name_updated` | action | `int $post_id`, `string $address`, `string $country_code` – an automatic name was recalculated |
-| `hej_location/providers` | filter | `array<string, Provider> $providers` |
-| `hej_location/active_provider` | filter | `string $id` (default `geonames`) |
-| `hej_location/format_address` | filter | `string $address`, `Place $place`, `string $format` |
-| `hej_location/place_language` | filter | `string $lang`, `string $locale` – only `de`, `en`, `''` accepted |
-| `hej_location/database_updated` | action | `string $dataset` – after the place database was replaced |
-| `hej_location/jobs` | filter | `array<string, Job> $jobs` |
-| `hej_location/job_time_budget` | filter | `int $seconds` per job step (1–60, default 10) |
-| `hej_location/uninstalled` | action | – (after the per-site cleanup) |
-| `hej_location/caches_flushed` | action | – (after the caches of the site were reset; since 0.8.0) |
-| `hej_location/accuracy_thresholds` | filter | `array{exact: int, locality: int, region: int}` – GPS accuracy limits in metres for the suggested precision (default 100 / 5,000 / 50,000) |
-| `hej_location/current_capability` | filter | `string $capability` – needed to set the current location (default `publish_posts`), checked on the source site |
-| `hej_location/current_publish_window` | filter | `int $seconds` – how far a post date may lie back for "published now" (default 3600) |
-| `hej_location/current_photo_window` | filter | `int $seconds` – how old a photo may be to count as fresh (default 86400) |
-| `hej_location/current_text` | filter | `string $template`, `string $state` (`current`, `stale`), `array $atts` – text template with `{place}` and `{time}`, used by PHP and the front-end script |
-| `hej_location/current_updated` | action | `Current_Location $location`, `int $site_id` (source) |
-| `hej_location/current_cleared` | action | `int $site_id` (source) |
-| `hej_location/use_current_changed` | action | `int $post_id`, `string $value` (`''`, `0`, `1`) |
-| `hej_location/map_continents` | filter | `array<string, array{float, float, float, float}>` – continent frames (south, west, north, east) by code for `continent:XX` |
-| `hej_location/map_density` | filter | `int $target`, `string $density` – land dots of a density (100–20,000) |
-| `hej_location/map_level` | filter | `int $level`, `int $count`, `int $max` – level 1–4 of a dot |
-| `hej_location/map_points` | filter | `array $rows` – grouped public locations (`type`, `lat`, `lng`, `address`, `precision`, `country`, `count`) before they are cached; never add exact coordinates |
-| `hej_location/map_svg` | filter | `string $markup`, `array $args` – markup of a map |
-| `hej_location/public_location` | filter | `array $package`, `int $post_id` – the public package of a post; may only reduce (return `null`, or set fields to `null`; other changes are discarded) (since 0.7.0) |
-| `hej_location/schema_place` | filter | `array $place`, `int $post_id` – Schema.org Place for `contentLocation`; `null` for none (since 0.7.0) |
-| `hej_location/post_location_html` | filter | `string $markup`, `int $post_id`, `array $args` – markup of a post location (since 0.6.0) |
-| `hej_location/attachment_gps` | filter | `null\|array{lat, lng, captured_at}`, `int $attachment_id` – **integration hook**, runs before the image file is read; return the GPS data of images whose files no longer contain it (e.g. HEJ Microblog), or null. `captured_at`: Unix time or ISO 8601. Not cached. |
+| `hej_location_available_post_types` | filter | `string[] $post_types` – post types offered in the settings (default: `public` and `show_ui`, without `bricks_template`, which the filter may add back; never `attachment`) |
+| `hej_location_post_types` | filter | `string[] $post_types` – enabled post types |
+| `hej_location_default_settings` | filter | `array $defaults` |
+| `hej_location_precision_decimals` | filter | `int $decimals`, `Precision $precision` |
+| `hej_location_location_saved` | action | `int $post_id`, `Location $location` |
+| `hej_location_location_deleted` | action | `int $post_id` |
+| `hej_location_name_updated` | action | `int $post_id`, `string $address`, `string $country_code` – an automatic name was recalculated |
+| `hej_location_providers` | filter | `array<string, Provider> $providers` |
+| `hej_location_active_provider` | filter | `string $id` (default `geonames`) |
+| `hej_location_format_address` | filter | `string $address`, `Place $place`, `string $format` |
+| `hej_location_place_language` | filter | `string $lang`, `string $locale` – only `de`, `en`, `''` accepted |
+| `hej_location_database_updated` | action | `string $dataset` – after the place database was replaced |
+| `hej_location_jobs` | filter | `array<string, Job> $jobs` |
+| `hej_location_job_time_budget` | filter | `int $seconds` per job step (1–60, default 10) |
+| `hej_location_uninstalled` | action | – (after the per-site cleanup) |
+| `hej_location_caches_flushed` | action | – (after the caches of the site were reset; since 0.8.0) |
+| `hej_location_accuracy_thresholds` | filter | `array{exact: int, locality: int, region: int}` – GPS accuracy limits in metres for the suggested precision (default 100 / 5,000 / 50,000) |
+| `hej_location_current_capability` | filter | `string $capability` – needed to set the current location (default `publish_posts`), checked on the source site |
+| `hej_location_current_publish_window` | filter | `int $seconds` – how far a post date may lie back for "published now" (default 3600) |
+| `hej_location_current_photo_window` | filter | `int $seconds` – how old a photo may be to count as fresh (default 86400) |
+| `hej_location_current_text` | filter | `string $template`, `string $state` (`current`, `stale`), `array $atts` – text template with `{place}` and `{time}`, used by PHP and the front-end script |
+| `hej_location_current_updated` | action | `Current_Location $location`, `int $site_id` (source) |
+| `hej_location_current_cleared` | action | `int $site_id` (source) |
+| `hej_location_use_current_changed` | action | `int $post_id`, `string $value` (`''`, `0`, `1`) |
+| `hej_location_map_continents` | filter | `array<string, array{float, float, float, float}>` – continent frames (south, west, north, east) by code for `continent:XX` |
+| `hej_location_map_density` | filter | `int $target`, `string $density` – land dots of a density (100–20,000) |
+| `hej_location_map_level` | filter | `int $level`, `int $count`, `int $max` – level 1–4 of a dot |
+| `hej_location_map_points` | filter | `array $rows` – grouped public locations (`type`, `lat`, `lng`, `address`, `precision`, `country`, `count`) before they are cached; never add exact coordinates |
+| `hej_location_map_svg` | filter | `string $markup`, `array $args` – markup of a map |
+| `hej_location_public_location` | filter | `array $package`, `int $post_id` – the public package of a post; may only reduce (return `null`, or set fields to `null`; other changes are discarded) (since 0.7.0) |
+| `hej_location_schema_place` | filter | `array $place`, `int $post_id` – Schema.org Place for `contentLocation`; `null` for none (since 0.7.0) |
+| `hej_location_post_location_html` | filter | `string $markup`, `int $post_id`, `array $args` – markup of a post location (since 0.6.0) |
+| `hej_location_attachment_gps` | filter | `null\|array{lat, lng, captured_at}`, `int $attachment_id` – **integration hook**, runs before the image file is read; return the GPS data of images whose files no longer contain it (e.g. HEJ Microblog), or null. `captured_at`: Unix time or ISO 8601. Not cached. Named `hej_location/attachment_gps` up to 0.9.0. |
 
 PHP API:
 

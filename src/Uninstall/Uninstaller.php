@@ -187,6 +187,6 @@ final class Uninstaller {
 		 *
 		 * @since 0.1.0
 		 */
-		do_action( 'hej_location/uninstalled' );
+		do_action( 'hej_location_uninstalled' );
 	}
 }

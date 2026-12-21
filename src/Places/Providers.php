@@ -34,7 +34,7 @@ final class Providers {
 		 *
 		 * @param array<string, Provider> $providers Providers keyed by ID.
 		 */
-		$filtered = apply_filters( 'hej_location/providers', $list );
+		$filtered = apply_filters( 'hej_location_providers', $list );
 
 		if ( ! is_array( $filtered ) ) {
 			return $list;
@@ -65,7 +65,7 @@ final class Providers {
 		 *
 		 * @param string $id Provider ID.
 		 */
-		$id = apply_filters( 'hej_location/active_provider', GeoNames_Provider::ID );
+		$id = apply_filters( 'hej_location_active_provider', GeoNames_Provider::ID );
 
 		if ( is_string( $id ) && isset( $all[ $id ] ) ) {
 			return $all[ $id ];

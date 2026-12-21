@@ -42,7 +42,7 @@ final class Settings {
 	 * Post types left out of the offered list by default.
 	 *
 	 * Public post types that are not content a location belongs to. Removed
-	 * before the filter hej_location/available_post_types, so a site can add
+	 * before the filter hej_location_available_post_types, so a site can add
 	 * them back (unlike attachment, which is always removed).
 	 *
 	 * - bricks_template: Bricks Builder templates (registered as public so
@@ -146,7 +146,7 @@ final class Settings {
 		 *
 		 * @param array $defaults Default settings.
 		 */
-		$filtered = apply_filters( 'hej_location/default_settings', $defaults );
+		$filtered = apply_filters( 'hej_location_default_settings', $defaults );
 
 		return is_array( $filtered ) ? self::normalize( $filtered, $defaults ) : $defaults;
 	}
@@ -190,7 +190,7 @@ final class Settings {
 		 *
 		 * @param string[] $post_types Post type names.
 		 */
-		$filtered = apply_filters( 'hej_location/post_types', $post_types );
+		$filtered = apply_filters( 'hej_location_post_types', $post_types );
 
 		if ( ! is_array( $filtered ) ) {
 			return $post_types;
@@ -309,7 +309,7 @@ final class Settings {
 		 *
 		 * @param string[] $post_types Post type names.
 		 */
-		$filtered = apply_filters( 'hej_location/available_post_types', $post_types );
+		$filtered = apply_filters( 'hej_location_available_post_types', $post_types );
 
 		if ( ! is_array( $filtered ) ) {
 			$filtered = $post_types;

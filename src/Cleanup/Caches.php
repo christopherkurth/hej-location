@@ -69,7 +69,7 @@ final class Caches {
 		 *
 		 * @since 0.8.0
 		 */
-		do_action( 'hej_location/caches_flushed' );
+		do_action( 'hej_location_caches_flushed' );
 
 		return $counts;
 	}

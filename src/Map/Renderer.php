@@ -222,7 +222,7 @@ final class Renderer {
 		 * @param array  $args   Normalized arguments (region, post_types, density, show_current, label,
 		 *                       legend, borders, land, accent, current_color).
 		 */
-		$filtered = apply_filters( 'hej_location/map_svg', $markup, $args );
+		$filtered = apply_filters( 'hej_location_map_svg', $markup, $args );
 
 		return is_string( $filtered ) ? $filtered : $markup;
 	}
@@ -370,7 +370,7 @@ final class Renderer {
 		 * @param string $style auto, gap or shade.
 		 * @param array  $args  Normalized arguments of the map.
 		 */
-		$style = apply_filters( 'hej_location/map_border_style', 'auto', $args );
+		$style = apply_filters( 'hej_location_map_border_style', 'auto', $args );
 
 		return in_array( $style, array( 'auto', 'gap', 'shade' ), true ) ? $style : 'auto';
 	}
@@ -613,7 +613,7 @@ final class Renderer {
 		 * @param int $count Posts at the dot.
 		 * @param int $max   Posts at the strongest dot of the map.
 		 */
-		$filtered = apply_filters( 'hej_location/map_level', $level, $count, $max );
+		$filtered = apply_filters( 'hej_location_map_level', $level, $count, $max );
 
 		return is_numeric( $filtered ) ? max( 1, min( 4, (int) $filtered ) ) : $level;
 	}

@@ -59,7 +59,7 @@ final class Map_Command {
 	 *
 	 * [--[no-]borders]
 	 * : Draw country borders (default): a gap of one dot where dots are at most 30 km apart, else
-	 * darker dots along the border (filter hej_location/map_border_style). --no-borders draws without.
+	 * darker dots along the border (filter hej_location_map_border_style). --no-borders draws without.
 	 *
 	 * [--land=<color>]
 	 * : Land colour (hex, rgb(), hsl(), var(--name)).

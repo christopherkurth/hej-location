@@ -206,7 +206,7 @@ final class Region {
 		 *
 		 * @param array $continents Frames.
 		 */
-		$filtered = apply_filters( 'hej_location/map_continents', self::CONTINENTS );
+		$filtered = apply_filters( 'hej_location_map_continents', self::CONTINENTS );
 
 		if ( ! is_array( $filtered ) ) {
 			return self::CONTINENTS;

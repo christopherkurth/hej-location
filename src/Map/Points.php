@@ -225,7 +225,7 @@ final class Points {
 		 *
 		 * @param array $rows Rows.
 		 */
-		$filtered = apply_filters( 'hej_location/map_points', $rows );
+		$filtered = apply_filters( 'hej_location_map_points', $rows );
 
 		return is_array( $filtered ) ? self::clean( $filtered ) : $rows;
 	}

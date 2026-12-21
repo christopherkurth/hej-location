@@ -41,7 +41,7 @@ final class Jobs {
 		 *
 		 * @param array<string, Job> $jobs Jobs keyed by ID.
 		 */
-		$filtered = apply_filters( 'hej_location/jobs', $jobs );
+		$filtered = apply_filters( 'hej_location_jobs', $jobs );
 
 		if ( ! is_array( $filtered ) ) {
 			return $jobs;

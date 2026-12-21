@@ -77,7 +77,7 @@ final class Formatter {
 		 * @param Place  $place   Place.
 		 * @param string $format  Name format setting.
 		 */
-		$filtered = apply_filters( 'hej_location/format_address', $address, $place, $format );
+		$filtered = apply_filters( 'hej_location_format_address', $address, $place, $format );
 
 		return is_string( $filtered ) ? sanitize_text_field( $filtered ) : $address;
 	}

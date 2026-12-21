@@ -22,7 +22,7 @@ defined( 'ABSPATH' ) || exit;
  *   undo the output precision.
  * - Transitional: supplies the GPS data HEJ Microblog keeps in
  *   _hej_micro_gps (it removes GPS from the image files) through
- *   hej_location/attachment_gps, until HEJ Microblog serves that filter
+ *   hej_location_attachment_gps, until HEJ Microblog serves that filter
  *   itself. Runs late and only if nobody answered before.
  *
  * Does nothing while HEJ Microblog is not active: the hooks are then never called.
@@ -66,7 +66,7 @@ final class Microblog {
 	 */
 	public function register(): void {
 		add_filter( 'hej_micro/location_ui', array( $this, 'location_ui' ), 20 );
-		add_filter( 'hej_location/attachment_gps', array( $this, 'attachment_gps' ), 20, 2 );
+		add_filter( 'hej_location_attachment_gps', array( $this, 'attachment_gps' ), 20, 2 );
 	}
 
 	/**
