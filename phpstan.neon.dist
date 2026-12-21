@@ -1,0 +1,14 @@
+includes:
+	- vendor/szepeviktor/phpstan-wordpress/extension.neon
+
+parameters:
+	level: 6
+	phpVersion: 80300
+	paths:
+		- hej-location.php
+		- src
+		- uninstall.php
+	# Filter results are untrusted: other plugins can return anything, whatever
+	# the hook's docblock says. The defensive type checks after apply_filters()
+	# are intended, so PHPDoc types must not count as certain.
+	treatPhpDocTypesAsCertain: false

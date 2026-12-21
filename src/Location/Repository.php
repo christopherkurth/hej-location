@@ -1,0 +1,192 @@
+<?php
+/**
+ * Location repository.
+ *
+ * @package HejChris\Location
+ */
+
+declare(strict_types=1);
+
+namespace HejChris\Location\Location;
+
+use HejChris\Location\Meta\Meta_Registry;
+use HejChris\Location\Settings\Settings;
+use InvalidArgumentException;
+
+defined( 'ABSPATH' ) || exit;
+
+/**
+ * Reads, writes and deletes the location of a post.
+ *
+ * The only place that knows how a Location maps to meta fields. Works only
+ * for enabled post types; for any other post it does nothing and returns
+ * null or false, so callers need no extra check.
+ *
+ * Precision rules:
+ * - _hej_location_exact is rounded to the storage precision (setting).
+ * - geo_* are rounded to the output precision of the post, which is never
+ *   finer than the storage precision (the coarser level wins).
+ */
+final class Repository {
+
+	/**
+	 * Settings.
+	 *
+	 * @var Settings
+	 */
+	private Settings $settings;
+
+	/**
+	 * Creates the repository.
+	 *
+	 * @param Settings|null $settings Settings; a new instance if omitted.
+	 */
+	public function __construct( ?Settings $settings = null ) {
+		$this->settings = $settings ?? new Settings();
+	}
+
+	/**
+	 * Returns the location of a post.
+	 *
+	 * @param int $post_id Post ID.
+	 * @return Location|null Null without a location, for disabled post types or invalid data.
+	 */
+	public function get( int $post_id ): ?Location {
+		if ( ! $this->supports( $post_id ) ) {
+			return null;
+		}
+
+		$exact = get_post_meta( $post_id, Meta_Registry::EXACT, true );
+
+		if ( ! is_array( $exact ) || ! isset( $exact['lat'], $exact['lng'] ) ) {
+			return null;
+		}
+
+		$precision   = Precision::tryFrom( (string) get_post_meta( $post_id, Meta_Registry::PRECISION, true ) ) ?? $this->settings->output_precision();
+		$name_origin = Name_Origin::tryFrom( (string) get_post_meta( $post_id, Meta_Registry::NAME_ORIGIN, true ) ) ?? Name_Origin::MANUAL;
+		$source      = Source::tryFrom( (string) get_post_meta( $post_id, Meta_Registry::SOURCE, true ) ) ?? Source::MANUAL;
+
+		// Privacy first: only an explicit 1 makes a location public. A missing
+		// or unreadable geo_public means private.
+		$is_public = '1' === (string) get_post_meta( $post_id, Meta_Registry::GEO_PUBLIC, true );
+
+		try {
+			return new Location(
+				latitude: (float) $exact['lat'],
+				longitude: (float) $exact['lng'],
+				address: (string) get_post_meta( $post_id, Meta_Registry::GEO_ADDRESS, true ),
+				country_code: (string) get_post_meta( $post_id, Meta_Registry::COUNTRY, true ),
+				precision: $precision,
+				name_origin: $name_origin,
+				source: $source,
+				is_public: $is_public,
+			);
+		} catch ( InvalidArgumentException ) {
+			// Stored data was changed outside this plugin. Treat it as no
+			// location instead of breaking the page.
+			return null;
+		}
+	}
+
+	/**
+	 * Saves the location of a post.
+	 *
+	 * @param int      $post_id  Post ID.
+	 * @param Location $location Location.
+	 * @return void
+	 */
+	public function save( int $post_id, Location $location ): void {
+		if ( ! $this->supports( $post_id ) ) {
+			return;
+		}
+
+		$storage = $this->settings->storage_precision();
+		$output  = Precision::coarser( $location->precision, $storage );
+
+		update_post_meta(
+			$post_id,
+			Meta_Registry::EXACT,
+			array(
+				'lat' => $storage->round( $location->latitude ),
+				'lng' => $storage->round( $location->longitude ),
+			)
+		);
+		update_post_meta( $post_id, Meta_Registry::GEO_LATITUDE, (string) $output->round( $location->latitude ) );
+		update_post_meta( $post_id, Meta_Registry::GEO_LONGITUDE, (string) $output->round( $location->longitude ) );
+		update_post_meta( $post_id, Meta_Registry::GEO_ADDRESS, $location->address );
+		update_post_meta( $post_id, Meta_Registry::GEO_PUBLIC, $location->is_public ? 1 : 0 );
+		update_post_meta( $post_id, Meta_Registry::COUNTRY, $location->country_code );
+		update_post_meta( $post_id, Meta_Registry::PRECISION, $output->value );
+		update_post_meta( $post_id, Meta_Registry::NAME_ORIGIN, $location->name_origin->value );
+		update_post_meta( $post_id, Meta_Registry::SOURCE, $location->source->value );
+
+		/**
+		 * Fires after a location was saved.
+		 *
+		 * @since 0.1.0
+		 *
+		 * @param int      $post_id  Post ID.
+		 * @param Location $location Location as passed to save(), before rounding.
+		 */
+		do_action( 'hej_location/location_saved', $post_id, $location );
+	}
+
+	/**
+	 * Deletes the location of a post.
+	 *
+	 * @param int $post_id Post ID.
+	 * @return void
+	 */
+	public function delete( int $post_id ): void {
+		if ( ! $this->supports( $post_id ) ) {
+			return;
+		}
+
+		foreach ( Meta_Registry::all_keys() as $key ) {
+			delete_post_meta( $post_id, $key );
+		}
+
+		/**
+		 * Fires after a location was deleted.
+		 *
+		 * @since 0.1.0
+		 *
+		 * @param int $post_id Post ID.
+		 */
+		do_action( 'hej_location/location_deleted', $post_id );
+	}
+
+	/**
+	 * Whether a post has a location.
+	 *
+	 * @param int $post_id Post ID.
+	 * @return bool
+	 */
+	public function has_location( int $post_id ): bool {
+		return $this->supports( $post_id ) && metadata_exists( 'post', $post_id, Meta_Registry::EXACT );
+	}
+
+	/**
+	 * Whether the place name may be recalculated.
+	 *
+	 * @param int $post_id Post ID.
+	 * @return bool True only for an automatic name.
+	 */
+	public function can_overwrite_name( int $post_id ): bool {
+		$location = $this->get( $post_id );
+
+		return null !== $location && Name_Origin::AUTO === $location->name_origin;
+	}
+
+	/**
+	 * Whether the post exists and its post type is enabled.
+	 *
+	 * @param int $post_id Post ID.
+	 * @return bool
+	 */
+	private function supports( int $post_id ): bool {
+		$post_type = $post_id > 0 ? get_post_type( $post_id ) : false;
+
+		return is_string( $post_type ) && $this->settings->is_enabled( $post_type );
+	}
+}

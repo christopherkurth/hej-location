@@ -1,0 +1,55 @@
+<?xml version="1.0"?>
+<ruleset name="HEJ Location">
+	<description>Coding standards for the HEJ Location plugin.</description>
+
+	<!-- What to check -->
+	<file>.</file>
+	<exclude-pattern>/vendor/*</exclude-pattern>
+	<exclude-pattern>/node_modules/*</exclude-pattern>
+
+	<!-- How to run -->
+	<arg name="extensions" value="php"/>
+	<arg name="colors"/>
+	<arg name="parallel" value="8"/>
+	<arg name="cache" value=".phpcs-cache"/>
+	<arg value="sp"/>
+
+	<!-- Targets -->
+	<config name="testVersion" value="8.3-"/>
+	<config name="minimum_wp_version" value="6.7"/>
+
+	<!-- Standards -->
+	<rule ref="WordPress"/>
+	<rule ref="PHPCompatibilityWP"/>
+
+	<!-- Text domain for translations -->
+	<rule ref="WordPress.WP.I18n">
+		<properties>
+			<property name="text_domain" type="array">
+				<element value="hej-location"/>
+			</property>
+		</properties>
+	</rule>
+
+	<!-- Everything global must be prefixed -->
+	<rule ref="WordPress.NamingConventions.PrefixAllGlobals">
+		<properties>
+			<property name="prefixes" type="array">
+				<element value="hej_location"/>
+				<element value="HejChris\Location"/>
+			</property>
+		</properties>
+	</rule>
+
+	<!-- Hooks are named hej_location/… -->
+	<rule ref="WordPress.NamingConventions.ValidHookName">
+		<properties>
+			<property name="additionalWordDelimiters" value="/"/>
+		</properties>
+	</rule>
+
+	<!-- PSR-4: class files in src/ are named like their class (Settings_Page.php) -->
+	<rule ref="WordPress.Files.FileName">
+		<exclude-pattern>/src/*</exclude-pattern>
+	</rule>
+</ruleset>

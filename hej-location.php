@@ -1,0 +1,40 @@
+<?php
+/**
+ * Plugin Name:       HEJ Location
+ * Plugin URI:        https://github.com/christopherkurth/hej-location
+ * Description:       Attaches locations to posts of any post type, with privacy-first precision settings.
+ * Version:           0.1.0
+ * Requires at least: 6.7
+ * Requires PHP:      8.3
+ * Author:            Christopher Kurth
+ * Author URI:        https://christopherkurth.com
+ * License:           GPL-2.0-or-later
+ * License URI:       https://www.gnu.org/licenses/gpl-2.0.html
+ * Text Domain:       hej-location
+ * Domain Path:       /languages
+ *
+ * @package HejChris\Location
+ */
+
+declare(strict_types=1);
+
+// Refuse direct requests to this file; it only makes sense inside WordPress.
+defined( 'ABSPATH' ) || exit;
+
+define( 'HEJ_LOCATION_VERSION', '0.1.0' );
+define( 'HEJ_LOCATION_FILE', __FILE__ );
+define( 'HEJ_LOCATION_PATH', plugin_dir_path( __FILE__ ) );
+define( 'HEJ_LOCATION_URL', plugin_dir_url( __FILE__ ) );
+
+require_once __DIR__ . '/src/Autoloader.php';
+
+\HejChris\Location\Autoloader::register();
+
+// Boot on plugins_loaded instead of at include time: every plugin is loaded
+// by then, so other plugins can still remove or wrap our hooks.
+add_action(
+	'plugins_loaded',
+	static function (): void {
+		( new \HejChris\Location\Plugin() )->register();
+	}
+);

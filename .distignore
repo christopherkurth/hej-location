@@ -1,0 +1,19 @@
+# Files left out of the release ZIP (wp dist-archive).
+/.git
+/.github
+/vendor
+/node_modules
+.editorconfig
+.gitattributes
+.gitignore
+.distignore
+.phpcs-cache
+.phpunit.cache
+.DS_Store
+CLAUDE.md
+README.md
+composer.json
+composer.lock
+phpcs.xml.dist
+phpstan.neon.dist
+*.zip
