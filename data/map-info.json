@@ -1,0 +1,3345 @@
+{
+    "source": "Natural Earth, Admin 0 – Countries, 1:50m (https://www.naturalearthdata.com/)",
+    "license": "Public domain. Made with Natural Earth.",
+    "version": "5.1.1",
+    "built_at": "2026-12-21T19:43:18Z",
+    "resolution": 0.1,
+    "width": 3600,
+    "height": 1800,
+    "file": "map-countries.bin.gz",
+    "sha256": "3ad68143f89e598ce0a8534c0bcfd0d98f1a6b7b933618ed6793e2db61999f0d",
+    "countries": [
+        {
+            "index": 1,
+            "iso": "AD",
+            "continent": "EU",
+            "name": "Andorra",
+            "name_de": "Andorra",
+            "name_en": "Andorra",
+            "bbox": [
+                42.43,
+                1.41,
+                42.64,
+                1.74
+            ]
+        },
+        {
+            "index": 2,
+            "iso": "AE",
+            "continent": "AS",
+            "name": "United Arab Emirates",
+            "name_de": "Vereinigte Arabische Emirate",
+            "name_en": "United Arab Emirates",
+            "bbox": [
+                22.62,
+                51.57,
+                26.07,
+                56.39
+            ]
+        },
+        {
+            "index": 3,
+            "iso": "AF",
+            "continent": "AS",
+            "name": "Afghanistan",
+            "name_de": "Afghanistan",
+            "name_en": "Afghanistan",
+            "bbox": [
+                29.39,
+                60.49,
+                38.46,
+                74.89
+            ]
+        },
+        {
+            "index": 4,
+            "iso": "AG",
+            "continent": "NA",
+            "name": "Antigua and Barbuda",
+            "name_de": "Antigua und Barbuda",
+            "name_en": "Antigua and Barbuda",
+            "bbox": [
+                17,
+                -61.89,
+                17.71,
+                -61.69
+            ]
+        },
+        {
+            "index": 5,
+            "iso": "AI",
+            "continent": "NA",
+            "name": "Anguilla",
+            "name_de": "Anguilla",
+            "name_en": "Anguilla",
+            "bbox": [
+                18.17,
+                -63.16,
+                18.27,
+                -62.98
+            ]
+        },
+        {
+            "index": 6,
+            "iso": "AL",
+            "continent": "EU",
+            "name": "Albania",
+            "name_de": "Albanien",
+            "name_en": "Albania",
+            "bbox": [
+                39.65,
+                19.28,
+                42.65,
+                21.03
+            ]
+        },
+        {
+            "index": 7,
+            "iso": "AM",
+            "continent": "AS",
+            "name": "Armenia",
+            "name_de": "Armenien",
+            "name_en": "Armenia",
+            "bbox": [
+                38.87,
+                43.44,
+                41.29,
+                46.58
+            ]
+        },
+        {
+            "index": 8,
+            "iso": "AO",
+            "continent": "AF",
+            "name": "Angola",
+            "name_de": "Angola",
+            "name_en": "Angola",
+            "bbox": [
+                -18.02,
+                11.74,
+                -4.43,
+                24.05
+            ]
+        },
+        {
+            "index": 9,
+            "iso": "AQ",
+            "continent": "AN",
+            "name": "Antarctica",
+            "name_de": "Antarktis",
+            "name_en": "Antarctica",
+            "bbox": [
+                -90,
+                -180,
+                -60.52,
+                180
+            ]
+        },
+        {
+            "index": 10,
+            "iso": "AR",
+            "continent": "SA",
+            "name": "Argentina",
+            "name_de": "Argentinien",
+            "name_en": "Argentina",
+            "bbox": [
+                -55.03,
+                -73.58,
+                -21.8,
+                -53.67
+            ]
+        },
+        {
+            "index": 11,
+            "iso": "AS",
+            "continent": "OC",
+            "name": "American Samoa",
+            "name_de": "Amerikanisch-Samoa",
+            "name_en": "American Samoa",
+            "bbox": [
+                -14.36,
+                -170.82,
+                -14.26,
+                -170.57
+            ]
+        },
+        {
+            "index": 12,
+            "iso": "AT",
+            "continent": "EU",
+            "name": "Austria",
+            "name_de": "Österreich",
+            "name_en": "Austria",
+            "bbox": [
+                46.4,
+                9.52,
+                49,
+                17.15
+            ]
+        },
+        {
+            "index": 13,
+            "iso": "AU",
+            "continent": "OC",
+            "name": "Australia",
+            "name_de": "Australien",
+            "name_en": "Australia",
+            "bbox": [
+                -43.62,
+                112.91,
+                -10.05,
+                153.62
+            ]
+        },
+        {
+            "index": 14,
+            "iso": "AW",
+            "continent": "NA",
+            "name": "Aruba",
+            "name_de": "Aruba",
+            "name_en": "Aruba",
+            "bbox": [
+                12.42,
+                -70.07,
+                12.61,
+                -69.9
+            ]
+        },
+        {
+            "index": 15,
+            "iso": "AX",
+            "continent": "EU",
+            "name": "Aland Islands",
+            "name_de": "Åland",
+            "name_en": "Åland Islands",
+            "bbox": [
+                60.01,
+                19.52,
+                60.41,
+                20.61
+            ]
+        },
+        {
+            "index": 16,
+            "iso": "AZ",
+            "continent": "AS",
+            "name": "Azerbaijan",
+            "name_de": "Aserbaidschan",
+            "name_en": "Azerbaijan",
+            "bbox": [
+                38.4,
+                44.77,
+                41.89,
+                50.37
+            ]
+        },
+        {
+            "index": 17,
+            "iso": "BA",
+            "continent": "EU",
+            "name": "Bosnia and Herzegovina",
+            "name_de": "Bosnien und Herzegowina",
+            "name_en": "Bosnia and Herzegovina",
+            "bbox": [
+                42.56,
+                15.74,
+                45.28,
+                19.58
+            ]
+        },
+        {
+            "index": 18,
+            "iso": "BB",
+            "continent": "NA",
+            "name": "Barbados",
+            "name_de": "Barbados",
+            "name_en": "Barbados",
+            "bbox": [
+                13.06,
+                -59.65,
+                13.32,
+                -59.43
+            ]
+        },
+        {
+            "index": 19,
+            "iso": "BD",
+            "continent": "AS",
+            "name": "Bangladesh",
+            "name_de": "Bangladesch",
+            "name_en": "Bangladesh",
+            "bbox": [
+                20.79,
+                88.02,
+                26.57,
+                92.63
+            ]
+        },
+        {
+            "index": 20,
+            "iso": "BE",
+            "continent": "EU",
+            "name": "Belgium",
+            "name_de": "Belgien",
+            "name_en": "Belgium",
+            "bbox": [
+                49.51,
+                2.52,
+                51.49,
+                6.36
+            ]
+        },
+        {
+            "index": 21,
+            "iso": "BF",
+            "continent": "AF",
+            "name": "Burkina Faso",
+            "name_de": "Burkina Faso",
+            "name_en": "Burkina Faso",
+            "bbox": [
+                9.42,
+                -5.52,
+                15.08,
+                2.39
+            ]
+        },
+        {
+            "index": 22,
+            "iso": "BG",
+            "continent": "EU",
+            "name": "Bulgaria",
+            "name_de": "Bulgarien",
+            "name_en": "Bulgaria",
+            "bbox": [
+                41.24,
+                22.34,
+                44.24,
+                28.59
+            ]
+        },
+        {
+            "index": 23,
+            "iso": "BH",
+            "continent": "AS",
+            "name": "Bahrain",
+            "name_de": "Bahrain",
+            "name_en": "Bahrain",
+            "bbox": [
+                25.81,
+                50.45,
+                26.25,
+                50.62
+            ]
+        },
+        {
+            "index": 24,
+            "iso": "BI",
+            "continent": "AF",
+            "name": "Burundi",
+            "name_de": "Burundi",
+            "name_en": "Burundi",
+            "bbox": [
+                -4.46,
+                29.01,
+                -2.31,
+                30.81
+            ]
+        },
+        {
+            "index": 25,
+            "iso": "BJ",
+            "continent": "AF",
+            "name": "Benin",
+            "name_de": "Benin",
+            "name_en": "Benin",
+            "bbox": [
+                6.22,
+                0.76,
+                12.38,
+                3.83
+            ]
+        },
+        {
+            "index": 26,
+            "iso": "BL",
+            "continent": "NA",
+            "name": "Saint Barthelemy",
+            "name_de": "Saint-Barthélemy",
+            "name_en": "Saint Barthélemy",
+            "bbox": [
+                17.88,
+                -62.88,
+                17.92,
+                -62.8
+            ]
+        },
+        {
+            "index": 27,
+            "iso": "BM",
+            "continent": "NA",
+            "name": "Bermuda",
+            "name_de": "Bermuda",
+            "name_en": "Bermuda",
+            "bbox": [
+                32.26,
+                -64.86,
+                32.39,
+                -64.67
+            ]
+        },
+        {
+            "index": 28,
+            "iso": "BN",
+            "continent": "AS",
+            "name": "Brunei",
+            "name_de": "Brunei",
+            "name_en": "Brunei",
+            "bbox": [
+                4.02,
+                114.06,
+                5.02,
+                115.33
+            ]
+        },
+        {
+            "index": 29,
+            "iso": "BO",
+            "continent": "SA",
+            "name": "Bolivia",
+            "name_de": "Bolivien",
+            "name_en": "Bolivia",
+            "bbox": [
+                -22.89,
+                -69.65,
+                -9.71,
+                -57.5
+            ]
+        },
+        {
+            "index": 30,
+            "iso": "BR",
+            "continent": "SA",
+            "name": "Brazil",
+            "name_de": "Brasilien",
+            "name_en": "Brazil",
+            "bbox": [
+                -33.74,
+                -74,
+                5.26,
+                -34.81
+            ]
+        },
+        {
+            "index": 31,
+            "iso": "BS",
+            "continent": "NA",
+            "name": "Bahamas",
+            "name_de": "Bahamas",
+            "name_en": "Bahamas",
+            "bbox": [
+                20.94,
+                -78.99,
+                26.94,
+                -72.75
+            ]
+        },
+        {
+            "index": 32,
+            "iso": "BT",
+            "continent": "AS",
+            "name": "Bhutan",
+            "name_de": "Bhutan",
+            "name_en": "Bhutan",
+            "bbox": [
+                26.7,
+                88.74,
+                28.31,
+                92.08
+            ]
+        },
+        {
+            "index": 33,
+            "iso": "BW",
+            "continent": "AF",
+            "name": "Botswana",
+            "name_de": "Botswana",
+            "name_en": "Botswana",
+            "bbox": [
+                -26.85,
+                19.98,
+                -17.79,
+                29.36
+            ]
+        },
+        {
+            "index": 34,
+            "iso": "BY",
+            "continent": "EU",
+            "name": "Belarus",
+            "name_de": "Belarus",
+            "name_en": "Belarus",
+            "bbox": [
+                51.27,
+                23.18,
+                56.15,
+                32.71
+            ]
+        },
+        {
+            "index": 35,
+            "iso": "BZ",
+            "continent": "NA",
+            "name": "Belize",
+            "name_de": "Belize",
+            "name_en": "Belize",
+            "bbox": [
+                15.89,
+                -89.24,
+                18.48,
+                -87.79
+            ]
+        },
+        {
+            "index": 36,
+            "iso": "CA",
+            "continent": "NA",
+            "name": "Canada",
+            "name_de": "Kanada",
+            "name_en": "Canada",
+            "bbox": [
+                41.67,
+                -141,
+                83.12,
+                -52.65
+            ]
+        },
+        {
+            "index": 37,
+            "iso": "CD",
+            "continent": "AF",
+            "name": "Democratic Republic of the Congo",
+            "name_de": "Demokratische Republik Kongo",
+            "name_en": "Democratic Republic of Congo",
+            "bbox": [
+                -13.45,
+                12.21,
+                5.31,
+                31.27
+            ]
+        },
+        {
+            "index": 38,
+            "iso": "CF",
+            "continent": "AF",
+            "name": "Central African Republic",
+            "name_de": "Zentralafrikanische Republik",
+            "name_en": "Central African Republic",
+            "bbox": [
+                2.27,
+                14.43,
+                11,
+                27.4
+            ]
+        },
+        {
+            "index": 39,
+            "iso": "CG",
+            "continent": "AF",
+            "name": "Republic of the Congo",
+            "name_de": "Republik Kongo",
+            "name_en": "Congo Republic",
+            "bbox": [
+                -5,
+                11.13,
+                3.69,
+                18.62
+            ]
+        },
+        {
+            "index": 40,
+            "iso": "CH",
+            "continent": "EU",
+            "name": "Switzerland",
+            "name_de": "Schweiz",
+            "name_en": "Switzerland",
+            "bbox": [
+                45.83,
+                5.97,
+                47.78,
+                10.45
+            ]
+        },
+        {
+            "index": 41,
+            "iso": "CI",
+            "continent": "AF",
+            "name": "Ivory Coast",
+            "name_de": "Elfenbeinküste",
+            "name_en": "Ivory Coast",
+            "bbox": [
+                4.35,
+                -8.6,
+                10.72,
+                -2.51
+            ]
+        },
+        {
+            "index": 42,
+            "iso": "CK",
+            "continent": "OC",
+            "name": "Cook Islands",
+            "name_de": "Cook-Inseln",
+            "name_en": "Cook Islands",
+            "bbox": [
+                -21.25,
+                -159.84,
+                -21.19,
+                -159.74
+            ]
+        },
+        {
+            "index": 43,
+            "iso": "CL",
+            "continent": "SA",
+            "name": "Chile",
+            "name_de": "Chile",
+            "name_en": "Chile",
+            "bbox": [
+                -55.89,
+                -78.99,
+                -17.51,
+                -66.44
+            ]
+        },
+        {
+            "index": 44,
+            "iso": "CM",
+            "continent": "AF",
+            "name": "Cameroon",
+            "name_de": "Kamerun",
+            "name_en": "Cameroon",
+            "bbox": [
+                1.68,
+                8.53,
+                13.08,
+                16.18
+            ]
+        },
+        {
+            "index": 45,
+            "iso": "CN",
+            "continent": "AS",
+            "name": "China",
+            "name_de": "China",
+            "name_en": "China",
+            "bbox": [
+                18.22,
+                73.61,
+                53.56,
+                134.75
+            ]
+        },
+        {
+            "index": 46,
+            "iso": "CO",
+            "continent": "SA",
+            "name": "Colombia",
+            "name_de": "Kolumbien",
+            "name_en": "Colombia",
+            "bbox": [
+                -4.24,
+                -79.03,
+                12.43,
+                -66.88
+            ]
+        },
+        {
+            "index": 47,
+            "iso": "CR",
+            "continent": "NA",
+            "name": "Costa Rica",
+            "name_de": "Costa Rica",
+            "name_en": "Costa Rica",
+            "bbox": [
+                8.07,
+                -85.91,
+                11.19,
+                -82.56
+            ]
+        },
+        {
+            "index": 48,
+            "iso": "CU",
+            "continent": "NA",
+            "name": "Cuba",
+            "name_de": "Kuba",
+            "name_en": "Cuba",
+            "bbox": [
+                19.86,
+                -84.89,
+                23.19,
+                -74.14
+            ]
+        },
+        {
+            "index": 49,
+            "iso": "CV",
+            "continent": "AF",
+            "name": "Cabo Verde",
+            "name_de": "Kap Verde",
+            "name_en": "Cabo Verde",
+            "bbox": [
+                14.82,
+                -25.34,
+                17.19,
+                -22.68
+            ]
+        },
+        {
+            "index": 50,
+            "iso": "CW",
+            "continent": "NA",
+            "name": "Curacao",
+            "name_de": "Curaçao",
+            "name_en": "Curaçao",
+            "bbox": [
+                12.05,
+                -69.16,
+                12.38,
+                -68.75
+            ]
+        },
+        {
+            "index": 51,
+            "iso": "CY",
+            "continent": "EU",
+            "name": "Cyprus",
+            "name_de": "Zypern",
+            "name_en": "Cyprus",
+            "bbox": [
+                34.57,
+                32.3,
+                35.66,
+                34.56
+            ]
+        },
+        {
+            "index": 52,
+            "iso": "CZ",
+            "continent": "EU",
+            "name": "Czechia",
+            "name_de": "Tschechien",
+            "name_en": "Czechia",
+            "bbox": [
+                48.58,
+                12.09,
+                51.04,
+                18.83
+            ]
+        },
+        {
+            "index": 53,
+            "iso": "DE",
+            "continent": "EU",
+            "name": "Germany",
+            "name_de": "Deutschland",
+            "name_en": "Germany",
+            "bbox": [
+                47.28,
+                5.86,
+                55.06,
+                15.02
+            ]
+        },
+        {
+            "index": 54,
+            "iso": "DJ",
+            "continent": "AF",
+            "name": "Djibouti",
+            "name_de": "Dschibuti",
+            "name_en": "Djibouti",
+            "bbox": [
+                10.94,
+                41.76,
+                12.71,
+                43.41
+            ]
+        },
+        {
+            "index": 55,
+            "iso": "DK",
+            "continent": "EU",
+            "name": "Denmark",
+            "name_de": "Dänemark",
+            "name_en": "Denmark",
+            "bbox": [
+                54.63,
+                8.12,
+                57.74,
+                15.14
+            ]
+        },
+        {
+            "index": 56,
+            "iso": "DM",
+            "continent": "NA",
+            "name": "Dominica",
+            "name_de": "Dominica",
+            "name_en": "Dominica",
+            "bbox": [
+                15.23,
+                -61.48,
+                15.63,
+                -61.25
+            ]
+        },
+        {
+            "index": 57,
+            "iso": "DO",
+            "continent": "NA",
+            "name": "Dominican Republic",
+            "name_de": "Dominikanische Republik",
+            "name_en": "Dominican Republic",
+            "bbox": [
+                17.64,
+                -72,
+                19.91,
+                -68.34
+            ]
+        },
+        {
+            "index": 58,
+            "iso": "DZ",
+            "continent": "AF",
+            "name": "Algeria",
+            "name_de": "Algerien",
+            "name_en": "Algeria",
+            "bbox": [
+                18.99,
+                -8.68,
+                37.09,
+                11.97
+            ]
+        },
+        {
+            "index": 59,
+            "iso": "EC",
+            "continent": "SA",
+            "name": "Ecuador",
+            "name_de": "Ecuador",
+            "name_en": "Ecuador",
+            "bbox": [
+                -4.99,
+                -80.96,
+                1.46,
+                -75.25
+            ]
+        },
+        {
+            "index": 60,
+            "iso": "EE",
+            "continent": "EU",
+            "name": "Estonia",
+            "name_de": "Estland",
+            "name_en": "Estonia",
+            "bbox": [
+                57.53,
+                21.85,
+                59.64,
+                28.15
+            ]
+        },
+        {
+            "index": 61,
+            "iso": "EG",
+            "continent": "AF",
+            "name": "Egypt",
+            "name_de": "Ägypten",
+            "name_en": "Egypt",
+            "bbox": [
+                21.99,
+                24.7,
+                31.65,
+                36.87
+            ]
+        },
+        {
+            "index": 62,
+            "iso": "EH",
+            "continent": "AF",
+            "name": "Western Sahara",
+            "name_de": "Westsahara",
+            "name_en": "Western Sahara",
+            "bbox": [
+                20.81,
+                -17.1,
+                27.66,
+                -8.68
+            ]
+        },
+        {
+            "index": 63,
+            "iso": "ER",
+            "continent": "AF",
+            "name": "Eritrea",
+            "name_de": "Eritrea",
+            "name_en": "Eritrea",
+            "bbox": [
+                12.38,
+                36.43,
+                18.01,
+                43.12
+            ]
+        },
+        {
+            "index": 64,
+            "iso": "ES",
+            "continent": "EU",
+            "name": "Spain",
+            "name_de": "Spanien",
+            "name_en": "Spain",
+            "bbox": [
+                36.03,
+                -9.24,
+                43.76,
+                4.32
+            ]
+        },
+        {
+            "index": 65,
+            "iso": "ET",
+            "continent": "AF",
+            "name": "Ethiopia",
+            "name_de": "Äthiopien",
+            "name_en": "Ethiopia",
+            "bbox": [
+                3.46,
+                33,
+                14.85,
+                47.98
+            ]
+        },
+        {
+            "index": 66,
+            "iso": "FI",
+            "continent": "EU",
+            "name": "Finland",
+            "name_de": "Finnland",
+            "name_en": "Finland",
+            "bbox": [
+                59.82,
+                20.62,
+                70.06,
+                31.54
+            ]
+        },
+        {
+            "index": 67,
+            "iso": "FJ",
+            "continent": "OC",
+            "name": "Fiji",
+            "name_de": "Fidschi",
+            "name_en": "Fiji",
+            "bbox": [
+                -21.71,
+                174.59,
+                -12.48,
+                180
+            ]
+        },
+        {
+            "index": 68,
+            "iso": "FK",
+            "continent": "SA",
+            "name": "Falkland Islands",
+            "name_de": "Falkland-Inseln",
+            "name_en": "Falkland Islands",
+            "bbox": [
+                -52.31,
+                -61.15,
+                -51.27,
+                -57.79
+            ]
+        },
+        {
+            "index": 69,
+            "iso": "FM",
+            "continent": "OC",
+            "name": "Micronesia",
+            "name_de": "Mikronesien",
+            "name_en": "Federated States of Micronesia",
+            "bbox": [
+                5.28,
+                158.13,
+                6.98,
+                162.99
+            ]
+        },
+        {
+            "index": 70,
+            "iso": "FO",
+            "continent": "EU",
+            "name": "Faroe Islands",
+            "name_de": "Färöer",
+            "name_en": "Faroe Islands",
+            "bbox": [
+                61.41,
+                -7.42,
+                62.36,
+                -6.41
+            ]
+        },
+        {
+            "index": 71,
+            "iso": "FR",
+            "continent": "EU",
+            "name": "France",
+            "name_de": "Frankreich",
+            "name_en": "France",
+            "bbox": [
+                41.38,
+                -4.76,
+                51.1,
+                9.56
+            ]
+        },
+        {
+            "index": 72,
+            "iso": "GA",
+            "continent": "AF",
+            "name": "Gabon",
+            "name_de": "Gabun",
+            "name_en": "Gabon",
+            "bbox": [
+                -3.92,
+                8.7,
+                2.3,
+                14.48
+            ]
+        },
+        {
+            "index": 73,
+            "iso": "GB",
+            "continent": "EU",
+            "name": "United Kingdom",
+            "name_de": "Vereinigtes Königreich",
+            "name_en": "United Kingdom",
+            "bbox": [
+                50.02,
+                -8.14,
+                60.83,
+                1.75
+            ]
+        },
+        {
+            "index": 74,
+            "iso": "GD",
+            "continent": "NA",
+            "name": "Grenada",
+            "name_de": "Grenada",
+            "name_en": "Grenada",
+            "bbox": [
+                12.01,
+                -61.78,
+                12.24,
+                -61.61
+            ]
+        },
+        {
+            "index": 75,
+            "iso": "GE",
+            "continent": "AS",
+            "name": "Georgia",
+            "name_de": "Georgien",
+            "name_en": "Georgia",
+            "bbox": [
+                41.07,
+                39.98,
+                43.57,
+                46.67
+            ]
+        },
+        {
+            "index": 76,
+            "iso": "GG",
+            "continent": "EU",
+            "name": "Guernsey",
+            "name_de": "Guernsey",
+            "name_en": "Guernsey",
+            "bbox": [
+                49.43,
+                -2.65,
+                49.51,
+                -2.51
+            ]
+        },
+        {
+            "index": 77,
+            "iso": "GH",
+            "continent": "AF",
+            "name": "Ghana",
+            "name_de": "Ghana",
+            "name_en": "Ghana",
+            "bbox": [
+                4.76,
+                -3.24,
+                11.17,
+                1.19
+            ]
+        },
+        {
+            "index": 78,
+            "iso": "GL",
+            "continent": "NA",
+            "name": "Greenland",
+            "name_de": "Grönland",
+            "name_en": "Greenland",
+            "bbox": [
+                59.82,
+                -72.82,
+                83.6,
+                -11.43
+            ]
+        },
+        {
+            "index": 79,
+            "iso": "GM",
+            "continent": "AF",
+            "name": "Gambia",
+            "name_de": "Gambia",
+            "name_en": "The Gambia",
+            "bbox": [
+                13.06,
+                -16.82,
+                13.81,
+                -13.83
+            ]
+        },
+        {
+            "index": 80,
+            "iso": "GN",
+            "continent": "AF",
+            "name": "Guinea",
+            "name_de": "Guinea",
+            "name_en": "Guinea",
+            "bbox": [
+                7.22,
+                -15.05,
+                12.67,
+                -7.68
+            ]
+        },
+        {
+            "index": 81,
+            "iso": "GQ",
+            "continent": "AF",
+            "name": "Equatorial Guinea",
+            "name_de": "Äquatorialguinea",
+            "name_en": "Equatorial Guinea",
+            "bbox": [
+                0.96,
+                8.43,
+                3.76,
+                11.34
+            ]
+        },
+        {
+            "index": 82,
+            "iso": "GR",
+            "continent": "EU",
+            "name": "Greece",
+            "name_de": "Griechenland",
+            "name_en": "Greece",
+            "bbox": [
+                34.93,
+                19.65,
+                41.74,
+                28.23
+            ]
+        },
+        {
+            "index": 83,
+            "iso": "GS",
+            "continent": "AN",
+            "name": "South Georgia and the South Sandwich Islands",
+            "name_de": "Südgeorgien und die Südlichen Sandwichinseln",
+            "name_en": "South Georgia and the South Sandwich Islands",
+            "bbox": [
+                -54.87,
+                -38.02,
+                -53.98,
+                -35.8
+            ]
+        },
+        {
+            "index": 84,
+            "iso": "GT",
+            "continent": "NA",
+            "name": "Guatemala",
+            "name_de": "Guatemala",
+            "name_en": "Guatemala",
+            "bbox": [
+                13.74,
+                -92.24,
+                17.82,
+                -88.23
+            ]
+        },
+        {
+            "index": 85,
+            "iso": "GU",
+            "continent": "OC",
+            "name": "Guam",
+            "name_de": "Guam",
+            "name_en": "Guam",
+            "bbox": [
+                13.26,
+                144.65,
+                13.62,
+                144.94
+            ]
+        },
+        {
+            "index": 86,
+            "iso": "GW",
+            "continent": "AF",
+            "name": "Guinea-Bissau",
+            "name_de": "Guinea-Bissau",
+            "name_en": "Guinea-Bissau",
+            "bbox": [
+                10.94,
+                -16.71,
+                12.68,
+                -13.67
+            ]
+        },
+        {
+            "index": 87,
+            "iso": "GY",
+            "continent": "SA",
+            "name": "Guyana",
+            "name_de": "Guyana",
+            "name_en": "Guyana",
+            "bbox": [
+                1.2,
+                -61.39,
+                8.55,
+                -56.48
+            ]
+        },
+        {
+            "index": 88,
+            "iso": "HK",
+            "continent": "AS",
+            "name": "Hong Kong",
+            "name_de": "Hong Kong",
+            "name_en": "Hong Kong",
+            "bbox": [
+                22.2,
+                113.84,
+                22.56,
+                114.34
+            ]
+        },
+        {
+            "index": 89,
+            "iso": "HM",
+            "continent": "AN",
+            "name": "Heard Island and McDonald Islands",
+            "name_de": "Heard und McDonaldinseln",
+            "name_en": "Heard and McDonald Islands",
+            "bbox": [
+                -53.18,
+                73.25,
+                -52.97,
+                73.84
+            ]
+        },
+        {
+            "index": 90,
+            "iso": "HN",
+            "continent": "NA",
+            "name": "Honduras",
+            "name_de": "Honduras",
+            "name_en": "Honduras",
+            "bbox": [
+                12.98,
+                -89.36,
+                16.51,
+                -83.16
+            ]
+        },
+        {
+            "index": 91,
+            "iso": "HR",
+            "continent": "EU",
+            "name": "Croatia",
+            "name_de": "Kroatien",
+            "name_en": "Republic of Croatia",
+            "bbox": [
+                42.43,
+                13.52,
+                46.53,
+                19.4
+            ]
+        },
+        {
+            "index": 92,
+            "iso": "HT",
+            "continent": "NA",
+            "name": "Haiti",
+            "name_de": "Haiti",
+            "name_en": "Haiti",
+            "bbox": [
+                18.04,
+                -74.48,
+                20.09,
+                -71.65
+            ]
+        },
+        {
+            "index": 93,
+            "iso": "HU",
+            "continent": "EU",
+            "name": "Hungary",
+            "name_de": "Ungarn",
+            "name_en": "Hungary",
+            "bbox": [
+                45.75,
+                16.09,
+                48.55,
+                22.88
+            ]
+        },
+        {
+            "index": 94,
+            "iso": "ID",
+            "continent": "AS",
+            "name": "Indonesia",
+            "name_de": "Indonesien",
+            "name_en": "Indonesia",
+            "bbox": [
+                -10.91,
+                95.21,
+                5.91,
+                140.98
+            ]
+        },
+        {
+            "index": 95,
+            "iso": "IE",
+            "continent": "EU",
+            "name": "Ireland",
+            "name_de": "Irland",
+            "name_en": "Ireland",
+            "bbox": [
+                51.47,
+                -10.39,
+                55.37,
+                -6.03
+            ]
+        },
+        {
+            "index": 96,
+            "iso": "IL",
+            "continent": "AS",
+            "name": "Israel",
+            "name_de": "Israel",
+            "name_en": "Israel",
+            "bbox": [
+                29.48,
+                34.25,
+                33.42,
+                35.89
+            ]
+        },
+        {
+            "index": 97,
+            "iso": "IM",
+            "continent": "EU",
+            "name": "Isle of Man",
+            "name_de": "Isle of Man",
+            "name_en": "Isle of Man",
+            "bbox": [
+                54.06,
+                -4.79,
+                54.41,
+                -4.34
+            ]
+        },
+        {
+            "index": 98,
+            "iso": "IN",
+            "continent": "AS",
+            "name": "India",
+            "name_de": "Indien",
+            "name_en": "India",
+            "bbox": [
+                6.75,
+                68.17,
+                35.5,
+                97.34
+            ]
+        },
+        {
+            "index": 99,
+            "iso": "IO",
+            "continent": "AS",
+            "name": "British Indian Ocean Territory",
+            "name_de": "Britisches Territorium im Indischen Ozean",
+            "name_en": "British Indian Ocean Territory",
+            "bbox": [
+                -7.44,
+                72.35,
+                -7.22,
+                72.5
+            ]
+        },
+        {
+            "index": 100,
+            "iso": "IQ",
+            "continent": "AS",
+            "name": "Iraq",
+            "name_de": "Irak",
+            "name_en": "Iraq",
+            "bbox": [
+                29.06,
+                38.77,
+                37.37,
+                48.55
+            ]
+        },
+        {
+            "index": 101,
+            "iso": "IR",
+            "continent": "AS",
+            "name": "Iran",
+            "name_de": "Iran",
+            "name_en": "Iran",
+            "bbox": [
+                25.1,
+                44.02,
+                39.77,
+                63.31
+            ]
+        },
+        {
+            "index": 102,
+            "iso": "IS",
+            "continent": "EU",
+            "name": "Iceland",
+            "name_de": "Island",
+            "name_en": "Iceland",
+            "bbox": [
+                63.41,
+                -24.48,
+                66.53,
+                -13.56
+            ]
+        },
+        {
+            "index": 103,
+            "iso": "IT",
+            "continent": "EU",
+            "name": "Italy",
+            "name_de": "Italien",
+            "name_en": "Italy",
+            "bbox": [
+                36.69,
+                6.63,
+                47.08,
+                18.49
+            ]
+        },
+        {
+            "index": 104,
+            "iso": "JE",
+            "continent": "EU",
+            "name": "Jersey",
+            "name_de": "Jersey",
+            "name_en": "Jersey",
+            "bbox": [
+                49.17,
+                -2.24,
+                49.27,
+                -2.01
+            ]
+        },
+        {
+            "index": 105,
+            "iso": "JM",
+            "continent": "NA",
+            "name": "Jamaica",
+            "name_de": "Jamaika",
+            "name_en": "Jamaica",
+            "bbox": [
+                17.71,
+                -78.34,
+                18.52,
+                -76.21
+            ]
+        },
+        {
+            "index": 106,
+            "iso": "JO",
+            "continent": "AS",
+            "name": "Jordan",
+            "name_de": "Jordanien",
+            "name_en": "Jordan",
+            "bbox": [
+                29.19,
+                34.95,
+                33.37,
+                39.29
+            ]
+        },
+        {
+            "index": 107,
+            "iso": "JP",
+            "continent": "AS",
+            "name": "Japan",
+            "name_de": "Japan",
+            "name_en": "Japan",
+            "bbox": [
+                24.27,
+                123.68,
+                45.51,
+                145.83
+            ]
+        },
+        {
+            "index": 108,
+            "iso": "KE",
+            "continent": "AF",
+            "name": "Kenya",
+            "name_de": "Kenia",
+            "name_en": "Kenya",
+            "bbox": [
+                -4.69,
+                33.9,
+                5.49,
+                41.88
+            ]
+        },
+        {
+            "index": 109,
+            "iso": "KG",
+            "continent": "AS",
+            "name": "Kyrgyzstan",
+            "name_de": "Kirgisistan",
+            "name_en": "Kyrgyzstan",
+            "bbox": [
+                39.21,
+                69.23,
+                43.24,
+                80.25
+            ]
+        },
+        {
+            "index": 110,
+            "iso": "KH",
+            "continent": "AS",
+            "name": "Cambodia",
+            "name_de": "Kambodscha",
+            "name_en": "Cambodia",
+            "bbox": [
+                10.41,
+                102.32,
+                14.71,
+                107.61
+            ]
+        },
+        {
+            "index": 111,
+            "iso": "KI",
+            "continent": "OC",
+            "name": "Kiribati",
+            "name_de": "Kiribati",
+            "name_en": "Kiribati",
+            "bbox": [
+                1.73,
+                -159.41,
+                3.92,
+                -157.18
+            ]
+        },
+        {
+            "index": 112,
+            "iso": "KM",
+            "continent": "AF",
+            "name": "Comoros",
+            "name_de": "Komoren",
+            "name_en": "Comoros",
+            "bbox": [
+                -12.37,
+                43.23,
+                -11.37,
+                44.53
+            ]
+        },
+        {
+            "index": 113,
+            "iso": "KN",
+            "continent": "NA",
+            "name": "Saint Kitts and Nevis",
+            "name_de": "St. Kitts und Nevis",
+            "name_en": "Saint Kitts and Nevis",
+            "bbox": [
+                17.1,
+                -62.84,
+                17.4,
+                -62.53
+            ]
+        },
+        {
+            "index": 114,
+            "iso": "KP",
+            "continent": "AS",
+            "name": "North Korea",
+            "name_de": "Nordkorea",
+            "name_en": "North Korea",
+            "bbox": [
+                37.72,
+                124.35,
+                43,
+                130.69
+            ]
+        },
+        {
+            "index": 115,
+            "iso": "KR",
+            "continent": "AS",
+            "name": "South Korea",
+            "name_de": "Südkorea",
+            "name_en": "South Korea",
+            "bbox": [
+                33.2,
+                126.01,
+                38.62,
+                130.93
+            ]
+        },
+        {
+            "index": 116,
+            "iso": "KW",
+            "continent": "AS",
+            "name": "Kuwait",
+            "name_de": "Kuwait",
+            "name_en": "Kuwait",
+            "bbox": [
+                28.53,
+                46.53,
+                30.1,
+                48.44
+            ]
+        },
+        {
+            "index": 117,
+            "iso": "KY",
+            "continent": "NA",
+            "name": "Cayman Islands",
+            "name_de": "Kaimaninseln",
+            "name_en": "Cayman Islands",
+            "bbox": [
+                19.27,
+                -81.42,
+                19.77,
+                -79.74
+            ]
+        },
+        {
+            "index": 118,
+            "iso": "KZ",
+            "continent": "AS",
+            "name": "Kazakhstan",
+            "name_de": "Kasachstan",
+            "name_en": "Kazakhstan",
+            "bbox": [
+                40.61,
+                46.61,
+                55.39,
+                87.32
+            ]
+        },
+        {
+            "index": 119,
+            "iso": "LA",
+            "continent": "AS",
+            "name": "Laos",
+            "name_de": "Laos",
+            "name_en": "Laos",
+            "bbox": [
+                13.92,
+                100.11,
+                22.5,
+                107.65
+            ]
+        },
+        {
+            "index": 120,
+            "iso": "LB",
+            "continent": "AS",
+            "name": "Lebanon",
+            "name_de": "Libanon",
+            "name_en": "Lebanon",
+            "bbox": [
+                33.08,
+                35.11,
+                34.68,
+                36.58
+            ]
+        },
+        {
+            "index": 121,
+            "iso": "LC",
+            "continent": "NA",
+            "name": "Saint Lucia",
+            "name_de": "Saint Lucia",
+            "name_en": "Saint Lucia",
+            "bbox": [
+                13.72,
+                -61.07,
+                14.09,
+                -60.89
+            ]
+        },
+        {
+            "index": 122,
+            "iso": "LI",
+            "continent": "EU",
+            "name": "Liechtenstein",
+            "name_de": "Liechtenstein",
+            "name_en": "Liechtenstein",
+            "bbox": [
+                47.06,
+                9.48,
+                47.27,
+                9.61
+            ]
+        },
+        {
+            "index": 123,
+            "iso": "LK",
+            "continent": "AS",
+            "name": "Sri Lanka",
+            "name_de": "Sri Lanka",
+            "name_en": "Sri Lanka",
+            "bbox": [
+                5.95,
+                79.71,
+                9.81,
+                81.88
+            ]
+        },
+        {
+            "index": 124,
+            "iso": "LR",
+            "continent": "AF",
+            "name": "Liberia",
+            "name_de": "Liberia",
+            "name_en": "Liberia",
+            "bbox": [
+                4.35,
+                -11.51,
+                8.54,
+                -7.4
+            ]
+        },
+        {
+            "index": 125,
+            "iso": "LS",
+            "continent": "AF",
+            "name": "Lesotho",
+            "name_de": "Lesotho",
+            "name_en": "Lesotho",
+            "bbox": [
+                -30.64,
+                27.05,
+                -28.58,
+                29.39
+            ]
+        },
+        {
+            "index": 126,
+            "iso": "LT",
+            "continent": "EU",
+            "name": "Lithuania",
+            "name_de": "Litauen",
+            "name_en": "Lithuania",
+            "bbox": [
+                53.89,
+                20.9,
+                56.41,
+                26.78
+            ]
+        },
+        {
+            "index": 127,
+            "iso": "LU",
+            "continent": "EU",
+            "name": "Luxembourg",
+            "name_de": "Luxemburg",
+            "name_en": "Luxembourg",
+            "bbox": [
+                49.45,
+                5.73,
+                50.17,
+                6.49
+            ]
+        },
+        {
+            "index": 128,
+            "iso": "LV",
+            "continent": "EU",
+            "name": "Latvia",
+            "name_de": "Lettland",
+            "name_en": "Latvia",
+            "bbox": [
+                55.67,
+                21.01,
+                58.06,
+                28.2
+            ]
+        },
+        {
+            "index": 129,
+            "iso": "LY",
+            "continent": "AF",
+            "name": "Libya",
+            "name_de": "Libyen",
+            "name_en": "Libya",
+            "bbox": [
+                19.5,
+                9.31,
+                33.18,
+                25.15
+            ]
+        },
+        {
+            "index": 130,
+            "iso": "MA",
+            "continent": "AF",
+            "name": "Morocco",
+            "name_de": "Marokko",
+            "name_en": "Morocco",
+            "bbox": [
+                21.42,
+                -17,
+                35.93,
+                -1.07
+            ]
+        },
+        {
+            "index": 131,
+            "iso": "MC",
+            "continent": "EU",
+            "name": "Monaco",
+            "name_de": "Monaco",
+            "name_en": "Monaco",
+            "bbox": [
+                43.73,
+                7.38,
+                43.77,
+                7.44
+            ]
+        },
+        {
+            "index": 132,
+            "iso": "MD",
+            "continent": "EU",
+            "name": "Moldova",
+            "name_de": "Republik Moldau",
+            "name_en": "Moldova",
+            "bbox": [
+                45.45,
+                26.62,
+                48.48,
+                30.13
+            ]
+        },
+        {
+            "index": 133,
+            "iso": "ME",
+            "continent": "EU",
+            "name": "Montenegro",
+            "name_de": "Montenegro",
+            "name_en": "Montenegro",
+            "bbox": [
+                41.87,
+                18.44,
+                43.54,
+                20.35
+            ]
+        },
+        {
+            "index": 134,
+            "iso": "MF",
+            "continent": "NA",
+            "name": "Saint Martin",
+            "name_de": "Saint-Martin",
+            "name_en": "Saint Martin",
+            "bbox": [
+                18.07,
+                -63.12,
+                18.12,
+                -63.01
+            ]
+        },
+        {
+            "index": 135,
+            "iso": "MG",
+            "continent": "AF",
+            "name": "Madagascar",
+            "name_de": "Madagaskar",
+            "name_en": "Madagascar",
+            "bbox": [
+                -25.57,
+                43.26,
+                -12.08,
+                50.48
+            ]
+        },
+        {
+            "index": 136,
+            "iso": "MH",
+            "continent": "OC",
+            "name": "Marshall Islands",
+            "name_de": "Marshallinseln",
+            "name_en": "Marshall Islands",
+            "bbox": [
+                5.8,
+                166.84,
+                11.17,
+                171.76
+            ]
+        },
+        {
+            "index": 137,
+            "iso": "MK",
+            "continent": "EU",
+            "name": "North Macedonia",
+            "name_de": "Nordmazedonien",
+            "name_en": "North Macedonia",
+            "bbox": [
+                40.85,
+                20.45,
+                42.36,
+                23.01
+            ]
+        },
+        {
+            "index": 138,
+            "iso": "ML",
+            "continent": "AF",
+            "name": "Mali",
+            "name_de": "Mali",
+            "name_en": "Mali",
+            "bbox": [
+                10.14,
+                -12.28,
+                25,
+                4.23
+            ]
+        },
+        {
+            "index": 139,
+            "iso": "MM",
+            "continent": "AS",
+            "name": "Myanmar",
+            "name_de": "Myanmar",
+            "name_en": "Myanmar",
+            "bbox": [
+                9.88,
+                92.18,
+                28.52,
+                101.15
+            ]
+        },
+        {
+            "index": 140,
+            "iso": "MN",
+            "continent": "AS",
+            "name": "Mongolia",
+            "name_de": "Mongolei",
+            "name_en": "Mongolia",
+            "bbox": [
+                41.6,
+                87.74,
+                52.12,
+                119.9
+            ]
+        },
+        {
+            "index": 141,
+            "iso": "MO",
+            "continent": "AS",
+            "name": "Macao",
+            "name_de": "Macau",
+            "name_en": "Macao",
+            "bbox": [
+                22.2,
+                113.48,
+                22.25,
+                113.55
+            ]
+        },
+        {
+            "index": 142,
+            "iso": "MP",
+            "continent": "OC",
+            "name": "Northern Mariana Islands",
+            "name_de": "Nördliche Marianen",
+            "name_en": "Northern Mariana Islands",
+            "bbox": [
+                14.11,
+                145.15,
+                18.81,
+                145.84
+            ]
+        },
+        {
+            "index": 143,
+            "iso": "MR",
+            "continent": "AF",
+            "name": "Mauritania",
+            "name_de": "Mauretanien",
+            "name_en": "Mauritania",
+            "bbox": [
+                14.75,
+                -17.06,
+                27.29,
+                -4.82
+            ]
+        },
+        {
+            "index": 144,
+            "iso": "MS",
+            "continent": "NA",
+            "name": "Montserrat",
+            "name_de": "Montserrat",
+            "name_en": "Montserrat",
+            "bbox": [
+                16.68,
+                -62.22,
+                16.81,
+                -62.15
+            ]
+        },
+        {
+            "index": 145,
+            "iso": "MT",
+            "continent": "EU",
+            "name": "Malta",
+            "name_de": "Malta",
+            "name_en": "Malta",
+            "bbox": [
+                35.82,
+                14.18,
+                36.08,
+                14.57
+            ]
+        },
+        {
+            "index": 146,
+            "iso": "MU",
+            "continent": "AF",
+            "name": "Mauritius",
+            "name_de": "Mauritius",
+            "name_en": "Mauritius",
+            "bbox": [
+                -20.51,
+                57.32,
+                -19.99,
+                57.79
+            ]
+        },
+        {
+            "index": 147,
+            "iso": "MV",
+            "continent": "AS",
+            "name": "Maldives",
+            "name_de": "Malediven",
+            "name_en": "Maldives",
+            "bbox": [
+                3.23,
+                73.38,
+                4.25,
+                73.53
+            ]
+        },
+        {
+            "index": 148,
+            "iso": "MW",
+            "continent": "AF",
+            "name": "Malawi",
+            "name_de": "Malawi",
+            "name_en": "Malawi",
+            "bbox": [
+                -17.13,
+                32.67,
+                -9.4,
+                35.89
+            ]
+        },
+        {
+            "index": 149,
+            "iso": "MX",
+            "continent": "NA",
+            "name": "Mexico",
+            "name_de": "Mexiko",
+            "name_en": "Mexico",
+            "bbox": [
+                14.55,
+                -118.4,
+                32.72,
+                -86.7
+            ]
+        },
+        {
+            "index": 150,
+            "iso": "MY",
+            "continent": "AS",
+            "name": "Malaysia",
+            "name_de": "Malaysia",
+            "name_en": "Malaysia",
+            "bbox": [
+                0.86,
+                109.54,
+                7.35,
+                119.27
+            ]
+        },
+        {
+            "index": 151,
+            "iso": "MZ",
+            "continent": "AF",
+            "name": "Mozambique",
+            "name_de": "Mosambik",
+            "name_en": "Mozambique",
+            "bbox": [
+                -26.86,
+                30.22,
+                -10.46,
+                40.84
+            ]
+        },
+        {
+            "index": 152,
+            "iso": "NA",
+            "continent": "AF",
+            "name": "Namibia",
+            "name_de": "Namibia",
+            "name_en": "Namibia",
+            "bbox": [
+                -28.94,
+                11.72,
+                -16.97,
+                25.26
+            ]
+        },
+        {
+            "index": 153,
+            "iso": "NC",
+            "continent": "OC",
+            "name": "New Caledonia",
+            "name_de": "Neukaledonien",
+            "name_en": "New Caledonia",
+            "bbox": [
+                -22.66,
+                159.93,
+                -19.11,
+                168.14
+            ]
+        },
+        {
+            "index": 154,
+            "iso": "NE",
+            "continent": "AF",
+            "name": "Niger",
+            "name_de": "Niger",
+            "name_en": "Niger",
+            "bbox": [
+                11.7,
+                0.16,
+                23.52,
+                15.96
+            ]
+        },
+        {
+            "index": 155,
+            "iso": "NF",
+            "continent": "OC",
+            "name": "Norfolk Island",
+            "name_de": "Norfolkinsel",
+            "name_en": "Norfolk Island",
+            "bbox": [
+                -29.1,
+                167.91,
+                -29.01,
+                167.99
+            ]
+        },
+        {
+            "index": 156,
+            "iso": "NG",
+            "continent": "AF",
+            "name": "Nigeria",
+            "name_de": "Nigeria",
+            "name_en": "Nigeria",
+            "bbox": [
+                4.28,
+                2.69,
+                13.87,
+                14.63
+            ]
+        },
+        {
+            "index": 157,
+            "iso": "NI",
+            "continent": "NA",
+            "name": "Nicaragua",
+            "name_de": "Nicaragua",
+            "name_en": "Nicaragua",
+            "bbox": [
+                10.74,
+                -87.67,
+                15.01,
+                -83.16
+            ]
+        },
+        {
+            "index": 158,
+            "iso": "NL",
+            "continent": "EU",
+            "name": "The Netherlands",
+            "name_de": "Niederlande",
+            "name_en": "The Netherlands",
+            "bbox": [
+                50.75,
+                3.35,
+                53.63,
+                7.2
+            ]
+        },
+        {
+            "index": 159,
+            "iso": "NO",
+            "continent": "EU",
+            "name": "Norway",
+            "name_de": "Norwegen",
+            "name_en": "Norway",
+            "bbox": [
+                58.02,
+                4.8,
+                80.48,
+                33.63
+            ]
+        },
+        {
+            "index": 160,
+            "iso": "NP",
+            "continent": "AS",
+            "name": "Nepal",
+            "name_de": "Nepal",
+            "name_en": "Nepal",
+            "bbox": [
+                26.36,
+                80.05,
+                30.39,
+                88.16
+            ]
+        },
+        {
+            "index": 161,
+            "iso": "NR",
+            "continent": "OC",
+            "name": "Nauru",
+            "name_de": "Nauru",
+            "name_en": "Republic of Naoero",
+            "bbox": [
+                -0.55,
+                166.91,
+                -0.49,
+                166.96
+            ]
+        },
+        {
+            "index": 162,
+            "iso": "NU",
+            "continent": "OC",
+            "name": "Niue",
+            "name_de": "Niue",
+            "name_en": "Niue",
+            "bbox": [
+                -19.14,
+                -169.95,
+                -18.97,
+                -169.79
+            ]
+        },
+        {
+            "index": 163,
+            "iso": "NZ",
+            "continent": "OC",
+            "name": "New Zealand",
+            "name_de": "Neuseeland",
+            "name_en": "New Zealand",
+            "bbox": [
+                -52.57,
+                165.89,
+                -34.43,
+                178.54
+            ]
+        },
+        {
+            "index": 164,
+            "iso": "OM",
+            "continent": "AS",
+            "name": "Oman",
+            "name_de": "Oman",
+            "name_en": "Oman",
+            "bbox": [
+                16.65,
+                51.98,
+                26.36,
+                59.84
+            ]
+        },
+        {
+            "index": 165,
+            "iso": "PA",
+            "continent": "NA",
+            "name": "Panama",
+            "name_de": "Panama",
+            "name_en": "Panama",
+            "bbox": [
+                7.22,
+                -83.03,
+                9.6,
+                -77.2
+            ]
+        },
+        {
+            "index": 166,
+            "iso": "PE",
+            "continent": "SA",
+            "name": "Peru",
+            "name_de": "Peru",
+            "name_en": "Peru",
+            "bbox": [
+                -18.35,
+                -81.34,
+                -0.04,
+                -68.69
+            ]
+        },
+        {
+            "index": 167,
+            "iso": "PF",
+            "continent": "OC",
+            "name": "French Polynesia",
+            "name_de": "Französisch-Polynesien",
+            "name_en": "French Polynesia",
+            "bbox": [
+                -20.88,
+                -151.51,
+                -15.76,
+                -136.29
+            ]
+        },
+        {
+            "index": 168,
+            "iso": "PG",
+            "continent": "OC",
+            "name": "Papua New Guinea",
+            "name_de": "Papua-Neuguinea",
+            "name_en": "Papua New Guinea",
+            "bbox": [
+                -11.63,
+                140.86,
+                -1.35,
+                155.96
+            ]
+        },
+        {
+            "index": 169,
+            "iso": "PH",
+            "continent": "AS",
+            "name": "Philippines",
+            "name_de": "Philippinen",
+            "name_en": "Philippines",
+            "bbox": [
+                5.06,
+                116.97,
+                20.84,
+                126.59
+            ]
+        },
+        {
+            "index": 170,
+            "iso": "PK",
+            "continent": "AS",
+            "name": "Pakistan",
+            "name_de": "Pakistan",
+            "name_en": "Pakistan",
+            "bbox": [
+                23.75,
+                60.84,
+                37.04,
+                77.05
+            ]
+        },
+        {
+            "index": 171,
+            "iso": "PL",
+            "continent": "EU",
+            "name": "Poland",
+            "name_de": "Polen",
+            "name_en": "Poland",
+            "bbox": [
+                49.02,
+                14.13,
+                54.84,
+                24.11
+            ]
+        },
+        {
+            "index": 172,
+            "iso": "PM",
+            "continent": "NA",
+            "name": "Saint Pierre and Miquelon",
+            "name_de": "St. Pierre und Miquelon",
+            "name_en": "Saint Pierre and Miquelon",
+            "bbox": [
+                46.75,
+                -56.39,
+                47.1,
+                -56.14
+            ]
+        },
+        {
+            "index": 173,
+            "iso": "PN",
+            "continent": "OC",
+            "name": "Pitcairn",
+            "name_de": "Pitcairninseln",
+            "name_en": "Pitcairn Islands",
+            "bbox": [
+                -24.41,
+                -128.35,
+                -24.32,
+                -128.29
+            ]
+        },
+        {
+            "index": 174,
+            "iso": "PR",
+            "continent": "NA",
+            "name": "Puerto Rico",
+            "name_de": "Puerto Rico",
+            "name_en": "Puerto Rico",
+            "bbox": [
+                17.95,
+                -67.94,
+                18.52,
+                -65.29
+            ]
+        },
+        {
+            "index": 175,
+            "iso": "PS",
+            "continent": "AS",
+            "name": "Palestinian Territory",
+            "name_de": "Palästina",
+            "name_en": "Palestine",
+            "bbox": [
+                31.21,
+                34.2,
+                32.53,
+                35.57
+            ]
+        },
+        {
+            "index": 176,
+            "iso": "PT",
+            "continent": "EU",
+            "name": "Portugal",
+            "name_de": "Portugal",
+            "name_en": "Portugal",
+            "bbox": [
+                37.01,
+                -9.48,
+                42.14,
+                -6.21
+            ]
+        },
+        {
+            "index": 177,
+            "iso": "PW",
+            "continent": "OC",
+            "name": "Palau",
+            "name_de": "Palau",
+            "name_en": "Palau",
+            "bbox": [
+                3.02,
+                131.13,
+                7.71,
+                134.66
+            ]
+        },
+        {
+            "index": 178,
+            "iso": "PY",
+            "continent": "SA",
+            "name": "Paraguay",
+            "name_de": "Paraguay",
+            "name_en": "Paraguay",
+            "bbox": [
+                -27.55,
+                -62.65,
+                -19.29,
+                -54.24
+            ]
+        },
+        {
+            "index": 179,
+            "iso": "QA",
+            "continent": "AS",
+            "name": "Qatar",
+            "name_de": "Katar",
+            "name_en": "Qatar",
+            "bbox": [
+                24.56,
+                50.75,
+                26.15,
+                51.61
+            ]
+        },
+        {
+            "index": 180,
+            "iso": "RO",
+            "continent": "EU",
+            "name": "Romania",
+            "name_de": "Rumänien",
+            "name_en": "Romania",
+            "bbox": [
+                43.67,
+                20.24,
+                48.26,
+                29.71
+            ]
+        },
+        {
+            "index": 181,
+            "iso": "RS",
+            "continent": "EU",
+            "name": "Serbia",
+            "name_de": "Serbien",
+            "name_en": "Serbia",
+            "bbox": [
+                42.24,
+                18.84,
+                46.17,
+                22.98
+            ]
+        },
+        {
+            "index": 182,
+            "iso": "RU",
+            "continent": "EU",
+            "name": "Russia",
+            "name_de": "Russland",
+            "name_en": "Russia",
+            "bbox": [
+                41.2,
+                19.6,
+                81.85,
+                180
+            ]
+        },
+        {
+            "index": 183,
+            "iso": "RW",
+            "continent": "AF",
+            "name": "Rwanda",
+            "name_de": "Ruanda",
+            "name_en": "Rwanda",
+            "bbox": [
+                -2.81,
+                28.86,
+                -1.06,
+                30.88
+            ]
+        },
+        {
+            "index": 184,
+            "iso": "SA",
+            "continent": "AS",
+            "name": "Saudi Arabia",
+            "name_de": "Saudi-Arabien",
+            "name_en": "Saudi Arabia",
+            "bbox": [
+                16.37,
+                34.62,
+                32.12,
+                55.64
+            ]
+        },
+        {
+            "index": 185,
+            "iso": "SB",
+            "continent": "OC",
+            "name": "Solomon Islands",
+            "name_de": "Salomonen",
+            "name_en": "Solomon Islands",
+            "bbox": [
+                -11.83,
+                155.68,
+                -6.61,
+                166.93
+            ]
+        },
+        {
+            "index": 186,
+            "iso": "SC",
+            "continent": "AF",
+            "name": "Seychelles",
+            "name_de": "Seychellen",
+            "name_en": "Seychelles",
+            "bbox": [
+                -4.79,
+                55.38,
+                -4.56,
+                55.54
+            ]
+        },
+        {
+            "index": 187,
+            "iso": "SD",
+            "continent": "AF",
+            "name": "Sudan",
+            "name_de": "Sudan",
+            "name_en": "Sudan",
+            "bbox": [
+                8.67,
+                21.83,
+                22.2,
+                38.61
+            ]
+        },
+        {
+            "index": 188,
+            "iso": "SE",
+            "continent": "EU",
+            "name": "Sweden",
+            "name_de": "Schweden",
+            "name_en": "Sweden",
+            "bbox": [
+                55.35,
+                11.15,
+                69.04,
+                24.16
+            ]
+        },
+        {
+            "index": 189,
+            "iso": "SG",
+            "continent": "AS",
+            "name": "Singapore",
+            "name_de": "Singapur",
+            "name_en": "Singapore",
+            "bbox": [
+                1.27,
+                103.65,
+                1.45,
+                104
+            ]
+        },
+        {
+            "index": 190,
+            "iso": "SH",
+            "continent": "AF",
+            "name": "Saint Helena",
+            "name_de": "St. Helena, Ascension und Tristan da Cunha",
+            "name_en": "St. Helena",
+            "bbox": [
+                -16,
+                -5.78,
+                -15.91,
+                -5.66
+            ]
+        },
+        {
+            "index": 191,
+            "iso": "SI",
+            "continent": "EU",
+            "name": "Slovenia",
+            "name_de": "Slowenien",
+            "name_en": "Slovenia",
+            "bbox": [
+                45.43,
+                13.38,
+                46.86,
+                16.52
+            ]
+        },
+        {
+            "index": 192,
+            "iso": "SK",
+            "continent": "EU",
+            "name": "Slovakia",
+            "name_de": "Slowakei",
+            "name_en": "Slovakia",
+            "bbox": [
+                47.76,
+                16.86,
+                49.6,
+                22.54
+            ]
+        },
+        {
+            "index": 193,
+            "iso": "SL",
+            "continent": "AF",
+            "name": "Sierra Leone",
+            "name_de": "Sierra Leone",
+            "name_en": "Sierra Leone",
+            "bbox": [
+                6.91,
+                -13.29,
+                10,
+                -10.28
+            ]
+        },
+        {
+            "index": 194,
+            "iso": "SM",
+            "continent": "EU",
+            "name": "San Marino",
+            "name_de": "San Marino",
+            "name_en": "San Marino",
+            "bbox": [
+                43.89,
+                12.4,
+                43.99,
+                12.51
+            ]
+        },
+        {
+            "index": 195,
+            "iso": "SN",
+            "continent": "AF",
+            "name": "Senegal",
+            "name_de": "Senegal",
+            "name_en": "Senegal",
+            "bbox": [
+                12.33,
+                -17.54,
+                16.68,
+                -11.38
+            ]
+        },
+        {
+            "index": 196,
+            "iso": "SO",
+            "continent": "AF",
+            "name": "Somalia",
+            "name_de": "Somalia",
+            "name_en": "Somalia",
+            "bbox": [
+                -1.7,
+                40.96,
+                11.98,
+                51.39
+            ]
+        },
+        {
+            "index": 197,
+            "iso": "SR",
+            "continent": "SA",
+            "name": "Suriname",
+            "name_de": "Suriname",
+            "name_en": "Suriname",
+            "bbox": [
+                1.84,
+                -58.05,
+                5.99,
+                -53.99
+            ]
+        },
+        {
+            "index": 198,
+            "iso": "SS",
+            "continent": "AF",
+            "name": "South Sudan",
+            "name_de": "Südsudan",
+            "name_en": "South Sudan",
+            "bbox": [
+                3.49,
+                24.15,
+                12.22,
+                35.27
+            ]
+        },
+        {
+            "index": 199,
+            "iso": "ST",
+            "continent": "AF",
+            "name": "Sao Tome and Principe",
+            "name_de": "São Tomé und Príncipe",
+            "name_en": "São Tomé and Príncipe",
+            "bbox": [
+                0.05,
+                6.47,
+                1.7,
+                7.45
+            ]
+        },
+        {
+            "index": 200,
+            "iso": "SV",
+            "continent": "NA",
+            "name": "El Salvador",
+            "name_de": "El Salvador",
+            "name_en": "El Salvador",
+            "bbox": [
+                13.16,
+                -90.11,
+                14.43,
+                -87.72
+            ]
+        },
+        {
+            "index": 201,
+            "iso": "SX",
+            "continent": "NA",
+            "name": "Sint Maarten",
+            "name_de": "Sint Maarten",
+            "name_en": "Sint Maarten",
+            "bbox": [
+                18.02,
+                -63.12,
+                18.07,
+                -63.01
+            ]
+        },
+        {
+            "index": 202,
+            "iso": "SY",
+            "continent": "AS",
+            "name": "Syria",
+            "name_de": "Syrien",
+            "name_en": "Syria",
+            "bbox": [
+                32.32,
+                35.76,
+                37.3,
+                42.36
+            ]
+        },
+        {
+            "index": 203,
+            "iso": "SZ",
+            "continent": "AF",
+            "name": "Eswatini",
+            "name_de": "Eswatini",
+            "name_en": "Eswatini",
+            "bbox": [
+                -27.31,
+                30.79,
+                -25.74,
+                32.11
+            ]
+        },
+        {
+            "index": 204,
+            "iso": "TC",
+            "continent": "NA",
+            "name": "Turks and Caicos Islands",
+            "name_de": "Turks- und Caicosinseln",
+            "name_en": "Turks and Caicos Islands",
+            "bbox": [
+                21.75,
+                -72.34,
+                21.95,
+                -71.64
+            ]
+        },
+        {
+            "index": 205,
+            "iso": "TD",
+            "continent": "AF",
+            "name": "Chad",
+            "name_de": "Tschad",
+            "name_en": "Chad",
+            "bbox": [
+                7.48,
+                13.45,
+                23.45,
+                23.98
+            ]
+        },
+        {
+            "index": 206,
+            "iso": "TF",
+            "continent": "AN",
+            "name": "French Southern Territories",
+            "name_de": "Französische Süd- und Antarktisgebiete",
+            "name_en": "French Southern Territories",
+            "bbox": [
+                -49.71,
+                68.77,
+                -48.66,
+                70.56
+            ]
+        },
+        {
+            "index": 207,
+            "iso": "TG",
+            "continent": "AF",
+            "name": "Togo",
+            "name_de": "Togo",
+            "name_en": "Togo",
+            "bbox": [
+                6.09,
+                -0.09,
+                11.12,
+                1.78
+            ]
+        },
+        {
+            "index": 208,
+            "iso": "TH",
+            "continent": "AS",
+            "name": "Thailand",
+            "name_de": "Thailand",
+            "name_en": "Thailand",
+            "bbox": [
+                5.64,
+                97.37,
+                20.42,
+                105.64
+            ]
+        },
+        {
+            "index": 209,
+            "iso": "TJ",
+            "continent": "AS",
+            "name": "Tajikistan",
+            "name_de": "Tadschikistan",
+            "name_en": "Tajikistan",
+            "bbox": [
+                36.68,
+                67.35,
+                41.04,
+                75.12
+            ]
+        },
+        {
+            "index": 210,
+            "iso": "TL",
+            "continent": "OC",
+            "name": "Timor Leste",
+            "name_de": "Timor-Leste",
+            "name_en": "Timor-Leste",
+            "bbox": [
+                -9.51,
+                124.04,
+                -8.14,
+                127.3
+            ]
+        },
+        {
+            "index": 211,
+            "iso": "TM",
+            "continent": "AS",
+            "name": "Turkmenistan",
+            "name_de": "Turkmenistan",
+            "name_en": "Turkmenistan",
+            "bbox": [
+                35.17,
+                52.49,
+                42.78,
+                66.63
+            ]
+        },
+        {
+            "index": 212,
+            "iso": "TN",
+            "continent": "AF",
+            "name": "Tunisia",
+            "name_de": "Tunesien",
+            "name_en": "Tunisia",
+            "bbox": [
+                30.23,
+                7.5,
+                37.34,
+                11.54
+            ]
+        },
+        {
+            "index": 213,
+            "iso": "TO",
+            "continent": "OC",
+            "name": "Tonga",
+            "name_de": "Tonga",
+            "name_en": "Tonga",
+            "bbox": [
+                -21.45,
+                -175.36,
+                -18.57,
+                -173.92
+            ]
+        },
+        {
+            "index": 214,
+            "iso": "TR",
+            "continent": "AS",
+            "name": "Turkey",
+            "name_de": "Türkei",
+            "name_en": "Republic of Türkiye",
+            "bbox": [
+                35.83,
+                25.67,
+                42.09,
+                44.82
+            ]
+        },
+        {
+            "index": 215,
+            "iso": "TT",
+            "continent": "NA",
+            "name": "Trinidad and Tobago",
+            "name_de": "Trinidad und Tobago",
+            "name_en": "Trinidad and Tobago",
+            "bbox": [
+                10.06,
+                -61.91,
+                11.33,
+                -60.53
+            ]
+        },
+        {
+            "index": 216,
+            "iso": "TV",
+            "continent": "OC",
+            "name": "Tuvalu",
+            "name_de": "Tuvalu",
+            "name_en": "Tuvalu",
+            "bbox": [
+                -8.53,
+                179.2,
+                -8.47,
+                179.22
+            ]
+        },
+        {
+            "index": 217,
+            "iso": "TW",
+            "continent": "AS",
+            "name": "Taiwan",
+            "name_de": "Taiwan",
+            "name_en": "Taiwan",
+            "bbox": [
+                21.92,
+                118.29,
+                25.28,
+                121.93
+            ]
+        },
+        {
+            "index": 218,
+            "iso": "TZ",
+            "continent": "AF",
+            "name": "Tanzania",
+            "name_de": "Tansania",
+            "name_en": "Tanzania",
+            "bbox": [
+                -11.72,
+                29.32,
+                -0.99,
+                40.46
+            ]
+        },
+        {
+            "index": 219,
+            "iso": "UA",
+            "continent": "EU",
+            "name": "Ukraine",
+            "name_de": "Ukraine",
+            "name_en": "Ukraine",
+            "bbox": [
+                45.23,
+                22.13,
+                52.35,
+                40.13
+            ]
+        },
+        {
+            "index": 220,
+            "iso": "UG",
+            "continent": "AF",
+            "name": "Uganda",
+            "name_de": "Uganda",
+            "name_en": "Uganda",
+            "bbox": [
+                -1.47,
+                29.56,
+                4.22,
+                34.98
+            ]
+        },
+        {
+            "index": 221,
+            "iso": "US",
+            "continent": "NA",
+            "name": "United States",
+            "name_de": "Vereinigte Staaten",
+            "name_en": "United States",
+            "bbox": [
+                24.54,
+                -124.71,
+                49.37,
+                -66.99
+            ]
+        },
+        {
+            "index": 222,
+            "iso": "UY",
+            "continent": "SA",
+            "name": "Uruguay",
+            "name_de": "Uruguay",
+            "name_en": "Uruguay",
+            "bbox": [
+                -34.93,
+                -58.44,
+                -30.1,
+                -53.13
+            ]
+        },
+        {
+            "index": 223,
+            "iso": "UZ",
+            "continent": "AS",
+            "name": "Uzbekistan",
+            "name_de": "Usbekistan",
+            "name_en": "Uzbekistan",
+            "bbox": [
+                37.17,
+                55.98,
+                45.56,
+                73.14
+            ]
+        },
+        {
+            "index": 224,
+            "iso": "VA",
+            "continent": "EU",
+            "name": "Vatican",
+            "name_de": "Vatikanstadt",
+            "name_en": "Vatican City",
+            "bbox": [
+                41.9,
+                12.43,
+                41.91,
+                12.44
+            ]
+        },
+        {
+            "index": 225,
+            "iso": "VC",
+            "continent": "NA",
+            "name": "Saint Vincent and the Grenadines",
+            "name_de": "St. Vincent und die Grenadinen",
+            "name_en": "Saint Vincent and the Grenadines",
+            "bbox": [
+                12.69,
+                -61.35,
+                13.36,
+                -61.12
+            ]
+        },
+        {
+            "index": 226,
+            "iso": "VE",
+            "continent": "SA",
+            "name": "Venezuela",
+            "name_de": "Venezuela",
+            "name_en": "Venezuela",
+            "bbox": [
+                0.69,
+                -73.37,
+                12.18,
+                -59.83
+            ]
+        },
+        {
+            "index": 227,
+            "iso": "VG",
+            "continent": "NA",
+            "name": "British Virgin Islands",
+            "name_de": "Britische Jungferninseln",
+            "name_en": "British Virgin Islands",
+            "bbox": [
+                18.4,
+                -64.7,
+                18.75,
+                -64.27
+            ]
+        },
+        {
+            "index": 228,
+            "iso": "VI",
+            "continent": "NA",
+            "name": "U.S. Virgin Islands",
+            "name_de": "Amerikanische Jungferninseln",
+            "name_en": "U.S. Virgin Islands",
+            "bbox": [
+                17.7,
+                -65.02,
+                18.39,
+                -64.58
+            ]
+        },
+        {
+            "index": 229,
+            "iso": "VN",
+            "continent": "AS",
+            "name": "Vietnam",
+            "name_de": "Vietnam",
+            "name_en": "Vietnam",
+            "bbox": [
+                8.58,
+                102.13,
+                23.35,
+                109.44
+            ]
+        },
+        {
+            "index": 230,
+            "iso": "VU",
+            "continent": "OC",
+            "name": "Vanuatu",
+            "name_de": "Vanuatu",
+            "name_en": "Vanuatu",
+            "bbox": [
+                -20.24,
+                166.53,
+                -13.71,
+                169.9
+            ]
+        },
+        {
+            "index": 231,
+            "iso": "WF",
+            "continent": "OC",
+            "name": "Wallis and Futuna",
+            "name_de": "Wallis und Futuna",
+            "name_en": "Wallis and Futuna",
+            "bbox": [
+                -14.32,
+                -178.19,
+                -13.22,
+                -176.13
+            ]
+        },
+        {
+            "index": 232,
+            "iso": "WS",
+            "continent": "OC",
+            "name": "Samoa",
+            "name_de": "Samoa",
+            "name_en": "Samoa",
+            "bbox": [
+                -14.05,
+                -172.78,
+                -13.47,
+                -171.45
+            ]
+        },
+        {
+            "index": 233,
+            "iso": "XK",
+            "continent": "EU",
+            "name": "Kosovo",
+            "name_de": "Kosovo",
+            "name_en": "Kosovo",
+            "bbox": [
+                41.85,
+                20.03,
+                43.26,
+                21.75
+            ]
+        },
+        {
+            "index": 234,
+            "iso": "YE",
+            "continent": "AS",
+            "name": "Yemen",
+            "name_de": "Jemen",
+            "name_en": "Yemen",
+            "bbox": [
+                12.32,
+                42.55,
+                19,
+                54.51
+            ]
+        },
+        {
+            "index": 235,
+            "iso": "ZA",
+            "continent": "AF",
+            "name": "South Africa",
+            "name_de": "Südafrika",
+            "name_en": "South Africa",
+            "bbox": [
+                -34.79,
+                16.45,
+                -22.15,
+                32.89
+            ]
+        },
+        {
+            "index": 236,
+            "iso": "ZM",
+            "continent": "AF",
+            "name": "Zambia",
+            "name_de": "Sambia",
+            "name_en": "Zambia",
+            "bbox": [
+                -18.04,
+                21.98,
+                -8.19,
+                33.66
+            ]
+        },
+        {
+            "index": 237,
+            "iso": "ZW",
+            "continent": "AF",
+            "name": "Zimbabwe",
+            "name_de": "Simbabwe",
+            "name_en": "Zimbabwe",
+            "bbox": [
+                -22.4,
+                25.22,
+                -15.64,
+                33.01
+            ]
+        },
+        {
+            "index": 238,
+            "iso": "",
+            "continent": "",
+            "name": "Siachen Glacier",
+            "name_de": "Siachen-Gletscher",
+            "name_en": "Siachen Glacier",
+            "bbox": [
+                35.11,
+                76.77,
+                35.66,
+                77.8
+            ]
+        }
+    ]
+}

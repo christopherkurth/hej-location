@@ -17,6 +17,9 @@ use HejChris\Location\Database\Schema;
 use HejChris\Location\Database\Status;
 use HejChris\Location\Database\Temp_Dir;
 use HejChris\Location\Jobs\Job_Runner;
+use HejChris\Location\Map\Grid;
+use HejChris\Location\Map\Points;
+use HejChris\Location\Map\Renderer as Map_Renderer;
 use HejChris\Location\Meta\Meta_Registry;
 use HejChris\Location\Names\Recalculate_Job;
 use HejChris\Location\Plugin;
@@ -28,7 +31,7 @@ defined( 'ABSPATH' ) || exit;
  * Removes the plugin's data when it is deleted.
  *
  * Per site, always: the settings, the version option, the current location
- * and its cached name.
+ * and its cached name, the map revision and the map caches.
  * Per site, always: the GPS cache of attachments (_hej_location_gps), which
  * is only a copy of what the image files hold.
  * Per site, only if "delete_data" is set there: all location meta.
@@ -88,9 +91,41 @@ final class Uninstaller {
 		delete_option( Plugin::VERSION_OPTION );
 		delete_option( Store::OPTION );
 		delete_transient( Resolver::CACHE );
+		self::delete_map_caches();
 		delete_option( Recalculate_Job::DONE_OPTION );
 		delete_option( Job_Runner::STATE_PREFIX . Recalculate_Job::ID );
 		delete_transient( Job_Runner::LOCK_PREFIX . Recalculate_Job::ID );
+	}
+
+	/**
+	 * Deletes the map revision and caches of the current site.
+	 *
+	 * The rendered maps are one transient per parameter set, so their names
+	 * are not known here; they are found by prefix. With a persistent object
+	 * cache the transients live there and expire by themselves.
+	 *
+	 * @return void
+	 */
+	private static function delete_map_caches(): void {
+		global $wpdb;
+
+		delete_option( Points::REVISION_OPTION );
+		delete_transient( Points::CACHE );
+
+		$names = $wpdb->get_col( // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- One-time lookup on uninstall.
+			$wpdb->prepare(
+				"SELECT option_name FROM {$wpdb->options} WHERE option_name LIKE %s",
+				$wpdb->esc_like( '_transient_' . Map_Renderer::CACHE_PREFIX ) . '%'
+			)
+		);
+
+		foreach ( $names as $name ) {
+			delete_transient( substr( (string) $name, strlen( '_transient_' ) ) );
+		}
+
+		if ( function_exists( 'wp_cache_supports' ) && wp_cache_supports( 'flush_group' ) ) {
+			wp_cache_flush_group( Grid::CACHE_GROUP );
+		}
 	}
 
 	/**

@@ -1,0 +1,148 @@
+/**
+ * HEJ Location: dot map ([hej_location_map], hej_location_map()).
+ *
+ * Colours only through CSS variables. Set them on the map or any parent:
+ *   --hej-location-map-land, --hej-location-map-dot-1 … -4,
+ *   --hej-location-map-current, --hej-location-map-tooltip-bg/-fg
+ * The private --hej-location-map--* variables hold the light and dark
+ * defaults, so a theme value wins in both colour schemes.
+ */
+
+.hej-location-map {
+	--hej-location-map--land: var(--hej-location-map-land, #d5d9de);
+	--hej-location-map--dot-1: var(--hej-location-map-dot-1, #f4bfa3);
+	--hej-location-map--dot-2: var(--hej-location-map-dot-2, #eb8f60);
+	--hej-location-map--dot-3: var(--hej-location-map-dot-3, #d9602b);
+	--hej-location-map--dot-4: var(--hej-location-map-dot-4, #a93b10);
+	--hej-location-map--current: var(--hej-location-map-current, #1f6fd1);
+	--hej-location-map--tooltip-bg: var(--hej-location-map-tooltip-bg, #1e1e1e);
+	--hej-location-map--tooltip-fg: var(--hej-location-map-tooltip-fg, #fff);
+
+	position: relative;
+	margin: 0;
+	max-width: 100%;
+}
+
+@media (prefers-color-scheme: dark) {
+
+	.hej-location-map {
+		--hej-location-map--land: var(--hej-location-map-land, #3b4048);
+		--hej-location-map--dot-1: var(--hej-location-map-dot-1, #7a4630);
+		--hej-location-map--dot-2: var(--hej-location-map-dot-2, #b0582f);
+		--hej-location-map--dot-3: var(--hej-location-map-dot-3, #e57a45);
+		--hej-location-map--dot-4: var(--hej-location-map-dot-4, #ffb38a);
+		--hej-location-map--current: var(--hej-location-map-current, #6aa8ff);
+		--hej-location-map--tooltip-bg: var(--hej-location-map-tooltip-bg, #f0f0f0);
+		--hej-location-map--tooltip-fg: var(--hej-location-map-tooltip-fg, #1e1e1e);
+	}
+}
+
+.hej-location-map__svg {
+	display: block;
+	width: 100%;
+	height: auto;
+	overflow: visible;
+}
+
+.hej-location-map__land {
+	stroke: var(--hej-location-map--land);
+}
+
+.hej-location-map__dot {
+	cursor: pointer;
+	outline: none;
+}
+
+.hej-location-map__dot.is-level-1 {
+	fill: var(--hej-location-map--dot-1);
+}
+
+.hej-location-map__dot.is-level-2 {
+	fill: var(--hej-location-map--dot-2);
+}
+
+.hej-location-map__dot.is-level-3 {
+	fill: var(--hej-location-map--dot-3);
+}
+
+.hej-location-map__dot.is-level-4 {
+	fill: var(--hej-location-map--dot-4);
+}
+
+.hej-location-map__dot.is-current {
+	fill: var(--hej-location-map--current);
+}
+
+/* SVG elements ignore outline in some browsers; a stroke marks focus. */
+.hej-location-map__dot:focus-visible {
+	stroke: currentcolor;
+	stroke-width: 2.5;
+}
+
+.hej-location-map__pulse {
+	stroke: var(--hej-location-map--current);
+	stroke-width: 1.5;
+	opacity: 0.6;
+	pointer-events: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+
+	.hej-location-map__pulse {
+		transform-box: fill-box;
+		transform-origin: center;
+		animation: hej-location-map-pulse 2.4s ease-out infinite;
+	}
+}
+
+@keyframes hej-location-map-pulse {
+
+	from {
+		opacity: 0.7;
+		transform: scale(0.8);
+	}
+
+	to {
+		opacity: 0;
+		transform: scale(2.4);
+	}
+}
+
+.hej-location-map__tooltip {
+	position: absolute;
+	z-index: 10;
+	max-width: min(18rem, 90%);
+	padding: 0.35em 0.6em;
+	border-radius: 4px;
+	background: var(--hej-location-map--tooltip-bg);
+	color: var(--hej-location-map--tooltip-fg);
+	font-size: 0.875rem;
+	line-height: 1.35;
+	pointer-events: none;
+	transform: translate(-50%, calc(-100% - 8px));
+	white-space: normal;
+	width: max-content;
+}
+
+/* Dot near the top edge: the tooltip goes below it. */
+.hej-location-map__tooltip.is-below {
+	transform: translate(-50%, 8px);
+}
+
+.hej-location-map__tooltip[hidden] {
+	display: none;
+}
+
+/* Own class instead of the theme's screen-reader-text: not every theme
+   (Bricks, for example) defines that one on the front end. */
+.hej-location-visually-hidden {
+	position: absolute !important;
+	width: 1px !important;
+	height: 1px !important;
+	margin: -1px !important;
+	padding: 0 !important;
+	overflow: hidden !important;
+	clip-path: inset(50%) !important;
+	white-space: nowrap !important;
+	border: 0 !important;
+}

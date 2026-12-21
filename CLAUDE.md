@@ -1,7 +1,7 @@
 # HEJ Location
 
-WordPress plugin that attaches locations to posts of any post type, later
-keeps a current location and shows places as a point map. Target: release
+WordPress plugin that attaches locations to posts of any post type, keeps a
+current location and shows places as a dot map. Target: release
 on WordPress.org. Works per site; may be network-activated on multisite.
 
 ## Concept
@@ -51,6 +51,15 @@ on WordPress.org. Works per site; may be network-activated on multisite.
   `Current\Freshness`) and is written before `Repository::save()` so `location_saved` sees it.
   The cached name (`Current\Resolver`) is keyed by revision and `set_at`, so following sites never
   show an old name.
+- Dot map: `Map\Renderer` is the only renderer (shortcode, `hej_location_map()`, later blocks). It
+  reads only `Map\Points` (public, published, no password, enabled types, `geo_*` output
+  coordinates, marker `_hej_location_exact` required) and moves every place to a grid node.
+  Country-precision places are listed, never drawn. The current location appears only at its public
+  level, in use and not stale, never at level country; the map shows grid nodes, never coordinates.
+- Map caches: revision option `hej_location_map_rev`, raised by `Map\Invalidator` (once per request
+  and site). Transients hold `{ rev, … }` under a key without the revision and are overwritten when
+  it differs, never one entry per revision. The unpacked raster (6.5 MB) never goes into the object
+  cache; grids do. Map data in `data/` comes from `composer build-map` (Natural Earth, public domain).
 
 ## Tech constraints
 
@@ -73,7 +82,7 @@ PHP: Homebrew CLI PHP works for Composer. WP-CLI needs MAMP's PHP:
 - `composer lint` / `composer lint:fix` — PHPCS (WPCS 3 + PHPCompatibility)
 - `composer analyse` — PHPStan level 6
 - `npm ci`, `npm run build` (src-js/ → build/, wp-scripts; entry points editor, metabox, dashboard), `npm run start`,
-  `npm run lint:js`, `npm run lint:css`. Node version in `.nvmrc`. `build/` is gitignored
+  `npm run lint:js` (src-js, assets/js/map.js, assets/js/current.js), `npm run lint:css`. Node version in `.nvmrc`. `build/` is gitignored
   but goes into the release ZIP. `@wordpress/*` imports are WordPress externals, not
   npm dependencies (see `eslint.config.cjs`).
 - `npm run build`, then
@@ -86,6 +95,10 @@ PHP: Homebrew CLI PHP works for Composer. WP-CLI needs MAMP's PHP:
 - Test posts on Site 2 only as `post` (ActivityPub federates `hej_micro` there); Site 7 has SEOPress
   instant indexing automation enabled, so do not publish test posts there.
 - `composer build-data` — rebuilds `data/` from GeoNames (dev only, cache in `.cache/geonames/`)
+- `composer build-map` — rebuilds the map raster in `data/` from Natural Earth (dev only, cache in
+  `.cache/naturalearth/`; needs `build-data` once)
+- `wp hej-location map render --region=… --output=tests/output/x.svg|.html`, `map stats`, `map flush`
+  (`tests/output/` is gitignored)
 
 After every change to PHP files run `composer lint` and `composer analyse`
 and fix everything before reporting a task as done.

@@ -7,6 +7,56 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.5.0] - 2026-12-21
+
+### Added
+
+- Dot map of the public post locations, rendered on the server as SVG (no map tiles, no external
+  service, works without JavaScript): `Map\Renderer`, the one renderer for every later output.
+  Land is a grid of dots, even in the Mercator projection (`Map\Projection`, world view 78° N to
+  58° S); each place lights up its nearest dot (`Map\Grid`), in four levels, logarithmic and
+  relative to the strongest dot (filter `hej_location/map_level`). A dot with several places is
+  named after the most frequent one, or "Jena, Weimar and 2 more".
+- Regions (`Map\Region`): `world`, `continent:EU|AS|AF|NA|SA|OC` (fixed frames, filter
+  `hej_location/map_continents`), `country:DE` or `country:DE,AT,CH` (only these countries are
+  drawn) and `auto` (the countries of all places). Densities `coarse`, `normal`, `fine` (about
+  1,500 / 3,000 / 6,000 land dots, filter `hej_location/map_density`).
+- Privacy: only public locations of published posts without a password of the enabled (or chosen)
+  post types, only their output coordinates (`geo_*`). Places with the precision country are not
+  drawn but listed ("3 posts only with a country: Germany, Austria").
+- Optional current location (`show_current`): at its public level, only while it is in use and
+  within its period, never at the level country; the script removes it when the period ends, also
+  on a cached page.
+- Accessible markup: `role="group"` named by `aria-label` (no `<title>` on the `<svg>`, which
+  browsers would show as a tooltip over the whole map) and described by `<desc>`, highlighted dots with
+  `role="img"`, `aria-label` and `<title>`, a visually hidden list of all places (own class
+  `hej-location-visually-hidden`).
+- `assets/js/map.js` (no dependencies, deferred, only with a map): tooltip on hover, focus and tap,
+  Escape closes it, one tab stop per map and arrow keys between the dots (roving tabindex).
+- `assets/css/map.css`: colours only through CSS variables (`--hej-location-map-land`, `-dot-1` …
+  `-4`, `-current`, `-tooltip-bg`, `-tooltip-fg`) with light and dark defaults; the pulse of the
+  current location respects `prefers-reduced-motion`.
+- Shortcode `[hej_location_map region="" post_types="" density="" show_current="" label=""]` and
+  the theme function `hej_location_map( array $args )`, all values checked against whitelists.
+- Caching: the grouped locations per site (`Map\Points`, transient `hej_location_map_points`) with
+  the revision `hej_location_map_rev`, raised by `Map\Invalidator` on every change that matters;
+  one transient per parameter set for a rendered map, rebuilt and overwritten when the revision or
+  the current location changed; grids in the object cache.
+- Bundled map data from Natural Earth "Admin 0 – Countries" 1:50m (public domain):
+  `data/map-countries.bin.gz` (0.1° country raster, 68 KB) and `data/map-info.json` (index, ISO
+  code, continent, names, main area). Development: `composer build-map` (`bin/build-map.php`).
+- WP-CLI `wp hej-location map render|stats|flush`.
+- Hooks: `hej_location/map_continents`, `hej_location/map_density`, `hej_location/map_level`,
+  `hej_location/map_points`, `hej_location/map_svg`.
+
+### Changed
+
+- Tab "Place database": the attribution also names Natural Earth.
+- Uninstall also removes the map revision and the map caches.
+- `npm run lint:js` also checks `assets/js/map.js` and `assets/js/current.js`. `current.js` follows
+  the WordPress JavaScript rules now (`const`/`let`, Prettier formatting, `catch` without an unused
+  binding); output, classes and `data-*` attributes are unchanged.
+
 ## [0.4.0] - 2026-12-21
 
 ### Added
@@ -239,7 +289,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - German translation (de_DE).
 - Development tools: PHPCS (WPCS 3), PHPStan level 6, GitHub Actions workflow.
 
-[Unreleased]: https://github.com/christopherkurth/hej-location/compare/0.4.0...HEAD
+[Unreleased]: https://github.com/christopherkurth/hej-location/compare/0.5.0...HEAD
+[0.5.0]: https://github.com/christopherkurth/hej-location/compare/0.4.0...0.5.0
 [0.4.0]: https://github.com/christopherkurth/hej-location/compare/0.3.1...0.4.0
 [0.3.1]: https://github.com/christopherkurth/hej-location/compare/0.3.0...0.3.1
 [0.3.0]: https://github.com/christopherkurth/hej-location/compare/0.2.0...0.3.0

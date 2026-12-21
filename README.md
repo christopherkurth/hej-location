@@ -1,6 +1,6 @@
 # HEJ Location
 
-Attaches locations to posts of any post type and keeps a current location per site. A later version will add a point map of all places.
+Attaches locations to posts of any post type, keeps a current location per site and shows the places as a dot map.
 Privacy comes first: precise coordinates are never shown, and a location is private unless it is marked public.
 
 > **Status: 0.x – in development, private.** 0.1.0 laid the foundation (data model,
@@ -8,6 +8,7 @@ Privacy comes first: precise coordinates are never shown, and a location is priv
 > and reverse search. 0.3.0 adds entering locations in the block editor and the classic
 > editor; 0.3.1 makes its summary compact. 0.4.0 adds the current location with a
 > dashboard widget, a follow model for multisite and the shortcode `[hej_location_current]`.
+> 0.5.0 adds the dot map (`[hej_location_map]`, `hej_location_map()`).
 > Blocks, Bricks elements and widgets for the output follow later.
 
 ## Requirements
@@ -65,6 +66,30 @@ and writes `data/`:
 | `places-base.tsv.gz` | Countries, regions (admin1) and capitals with coordinates, population, codes and de/en names |
 | `names-cities15000.tsv.gz` | de/en names of cities with 15,000+ inhabitants, only where they differ from the GeoNames standard name; applied when the full version is imported |
 | `data-info.json` | GeoNames data date, rows and SHA-256 per file, build date |
+
+Bundled map data (development only):
+
+```sh
+composer build-map    # php bin/build-map.php [--refresh] [--resolution=0.1|0.2|0.25|0.5]
+```
+
+The script downloads Natural Earth "Admin 0 – Countries" 1:50m (public domain, about
+0.8 MB) from naciscdn.org into `.cache/naturalearth/`, reads the shapefile without any
+library and writes `data/`. It needs `.cache/geonames/countryInfo.txt` (continents) and
+`data/places-base.tsv.gz` (names) from `composer build-data`.
+
+| File | Content |
+|---|---|
+| `map-countries.bin.gz` | Country raster, 0.1° (3600 × 1800 cells, one byte each: 0 = sea, else the country index), rows from north to south; about 68 KB packed, 6.5 MB unpacked |
+| `map-info.json` | Resolution, Natural Earth version, license note, SHA-256 of the raster, and per index ISO code, continent (GeoNames), names (standard, de, en) and the bounding box of the main area |
+
+A cell belongs to a country if its centre lies inside (even-odd over all rings, so lakes
+and enclaves work). Small countries are painted after large ones, so Vatican City and
+Lesotho stay; a country too small for any cell centre still gets the cell of its largest
+part. Units without an ISO code are counted to the country GeoNames uses (Somaliland →
+SO, Northern Cyprus → CY, Baikonur → KZ); the rest stays land without a country. The main
+area is the largest part plus every part within 5° of it, so French Guiana does not
+stretch a map of France.
 
 Name choice per language: a preferred short name ("Deutschland"), then a preferred
 name, then a plain name; a short name that is not preferred ("USA") only as a last
@@ -245,6 +270,84 @@ always there (`hidden` when empty), so a cached page can show a later state.
 | `stale_prefix` | Text before the place instead of "Last in" |
 | `show_time` | `auto` (time only after the period, default), `always`, `never` |
 
+## Dot map
+
+A map of the public post locations, rendered on the server as SVG: no map tiles, no
+external service, works without JavaScript. Land is a grid of dots, even in the Mercator
+projection; each place lights up its nearest dot, in four levels by the number of posts.
+
+```
+[hej_location_map region="world" post_types="post,hej_micro" density="normal" show_current="0" label=""]
+```
+
+| Attribute | Values |
+|---|---|
+| `region` | `world` (default; 78° N to 58° S), `continent:EU` (also `AS`, `AF`, `NA`, `SA`, `OC`; fixed frames, all land in them), `country:DE` or `country:DE,AT,CH` (up to 20; only these countries are drawn, never their neighbours), `auto` (the countries of all places, framed around them) |
+| `post_types` | Comma-separated; only enabled post types count, default all of them |
+| `density` | `coarse` (about 1,500 land dots), `normal` (3,000), `fine` (6,000) |
+| `show_current` | `1` marks the current location (at its public level, only while in use and within its period) |
+| `label` | Title of the map (default "Map of post locations") |
+
+Themes: `echo hej_location_map( array( 'region' => 'continent:EU' ) );` (same arguments,
+same checks; `post_types` may be an array).
+
+**Privacy.** Only public locations (`geo_public` = 1) of published posts without a
+password, of the enabled (or chosen) post types, and only their output coordinates
+(`geo_*`), never `_hej_location_exact`. Places with the precision country are not drawn,
+they are only counted: "3 posts only with a country: Germany, Austria". Every place is
+moved to a grid node, so a map is never finer than its grid. The current location is
+rounded to its public level first and never drawn at the level country.
+
+**Levels.** Logarithmic and relative to the strongest dot of the map, which always gets
+level 4: `1 + floor(3 · ln(n) / ln(max))`. Return fixed thresholds through
+`hej_location/map_level` if you prefer. A dot with several places is named after the most
+frequent one, or "Jena, Weimar and 2 more".
+
+**Markup.** `<figure class="hej-location-map">` with an `<svg>` (`viewBox`, `width: 100%`,
+`role="group"` named by `aria-label` and described by its `<desc>`; no `<title>` on the map
+itself, which browsers would show as a tooltip over the whole area). The land is one
+`<path>` of zero-length segments with round caps (a dot each, about 8 bytes per dot); the
+highlighted dots are `<circle>` elements with `role="img"`, `aria-label` ("Jena, Germany ·
+12 posts") and a `<title>` as tooltip without JavaScript. Below it a visually hidden list
+(class `hej-location-visually-hidden`, defined in `map.css`, not the theme's
+`screen-reader-text`) repeats all places. A world map is about 23 KB (`fine` 45 KB).
+
+**Script.** `assets/js/map.js` (no dependencies, deferred, enqueued only with a map):
+tooltip on hover, focus and tap; Escape and a tap elsewhere close it; one tab stop per
+map, the arrow keys move to the nearest dot in that direction, Home/End to the first and
+last (roving tabindex). It removes the current location once its period is over, also on
+a page served from a cache. The pulse of the current location only runs with
+`prefers-reduced-motion: no-preference`.
+
+**Colours.** CSS variables on the map or any parent, with light and dark defaults
+(`prefers-color-scheme`):
+
+| Variable | Light default |
+|---|---|
+| `--hej-location-map-land` | `#d5d9de` |
+| `--hej-location-map-dot-1` … `-4` | `#f4bfa3`, `#eb8f60`, `#d9602b`, `#a93b10` |
+| `--hej-location-map-current` | `#1f6fd1` |
+| `--hej-location-map-tooltip-bg` / `-fg` | `#1e1e1e` / `#fff` |
+
+The same colours are written as presentation attributes, so feeds without CSS still show
+the map. `assets/css/map.css` is only enqueued with a map.
+
+**Caching.** The grouped locations are cached per site in the transient
+`hej_location_map_points` together with the revision `hej_location_map_rev` (option). The
+revision rises when a location is saved, deleted or renamed, when `geo_*`,
+`_hej_location_exact`, `_hej_location_precision` or `_hej_location_country` change (also by
+other code), when a post is published or leaves publication (trash included), gets a
+password or another post type, is deleted while published, and when the settings change.
+A rendered map is one transient per parameter set (`hej_location_map_svg_<md5>`: region,
+density, post types, label, `show_current`, locale, data checksum, plugin version) that
+stores the revision and the state of the current location it was built for; when either
+differs, the map is built again and the same transient is overwritten, so changes leave no
+old entries behind. The grid of a region is kept in the object cache (group
+`hej_location_map`). The unpacked raster is read from `data/` only when a grid has to be
+computed and is never put into the object cache (too big for Memcached).
+
+Map data: [Natural Earth](https://www.naturalearthdata.com/), public domain.
+
 ## Place database
 
 One database for the whole network (`{$wpdb->base_prefix}hej_location_places` and
@@ -328,7 +431,15 @@ wp hej-location current get [--format=json]              # per site, use --url
 wp hej-location current set <query> [--precision=region] [--name=<typed name>]
 wp hej-location current set --lat=50.927 --lng=11.589
 wp hej-location current clear [--yes]
+wp hej-location map render [--region=world|auto|continent:EU|country:DE,AT,CH] [--density=coarse|normal|fine]
+    [--post_types=post,hej_micro] [--show_current] [--label=<title>] [--output=<file.svg|file.html>] [--no-cache]
+wp hej-location map stats                                # per site: locations, revision, cache state, map data
+wp hej-location map flush                                # raise the map revision
 ```
+
+`map render` prints size, grid nodes, land dots, highlighted dots, posts and country-only
+posts. `--output` writes the SVG element alone (`*.svg`) or a page with the stylesheet and
+script inlined to try it in a browser (`*.html`).
 
 ### PHP API
 
@@ -373,6 +484,11 @@ time budget per step).
 | `hej_location/current_updated` | action | `Current_Location $location`, `int $site_id` (source) |
 | `hej_location/current_cleared` | action | `int $site_id` (source) |
 | `hej_location/use_current_changed` | action | `int $post_id`, `string $value` (`''`, `0`, `1`) |
+| `hej_location/map_continents` | filter | `array<string, array{float, float, float, float}>` – continent frames (south, west, north, east) by code for `continent:XX` |
+| `hej_location/map_density` | filter | `int $target`, `string $density` – land dots of a density (100–20,000) |
+| `hej_location/map_level` | filter | `int $level`, `int $count`, `int $max` – level 1–4 of a dot |
+| `hej_location/map_points` | filter | `array $rows` – grouped public locations (`type`, `lat`, `lng`, `address`, `precision`, `country`, `count`) before they are cached; never add exact coordinates |
+| `hej_location/map_svg` | filter | `string $markup`, `array $args` – markup of a map |
 | `hej_location/attachment_gps` | filter | `null\|array{lat, lng, captured_at}`, `int $attachment_id` – **integration hook**, runs before the image file is read; return the GPS data of images whose files no longer contain it (e.g. HEJ Microblog), or null. `captured_at`: Unix time or ISO 8601. Not cached. |
 
 PHP API:

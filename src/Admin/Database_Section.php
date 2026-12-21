@@ -200,6 +200,14 @@ final class Database_Section {
 					'<a href="https://www.geonames.org/" target="_blank" rel="noopener noreferrer">GeoNames (geonames.org)</a>'
 				);
 				?>
+				<br>
+				<?php
+				printf(
+					/* translators: %s: link to naturalearthdata.com */
+					esc_html__( 'Map data: %s, public domain', 'hej-location' ),
+					'<a href="https://www.naturalearthdata.com/" target="_blank" rel="noopener noreferrer">Natural Earth (naturalearthdata.com)</a>'
+				);
+				?>
 			</p>
 			<noscript><p><?php esc_html_e( 'Loading the place database needs JavaScript. You can also use WP-CLI: wp hej-location db import', 'hej-location' ); ?></p></noscript>
 
