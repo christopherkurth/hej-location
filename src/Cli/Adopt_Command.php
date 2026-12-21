@@ -32,7 +32,7 @@ final class Adopt_Command {
 	 * Adopts geo_* fields of posts that have no HEJ Location location yet.
 	 *
 	 * Rules: coordinates as exact (rounded to the storage precision), source
-	 * manual, output precision from the settings, public only if geo_public
+	 * adopted, output precision from the settings, public only if geo_public
 	 * is 1. An empty geo_address gets an automatic name from the place
 	 * database; an existing one is kept as a manual name. Coordinates 0/0 are
 	 * skipped and left untouched. Runs on the current site only (use --url on

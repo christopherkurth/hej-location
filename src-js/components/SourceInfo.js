@@ -28,6 +28,8 @@ export function sourceText( location ) {
 						location.photo
 					)
 				: __( 'Photo', 'hej-location' );
+		case 'adopted':
+			return __( 'Adopted from existing location data', 'hej-location' );
 		default:
 			return __( 'Entered by hand', 'hej-location' );
 	}
