@@ -9,7 +9,14 @@ declare(strict_types=1);
 
 namespace HejChris\Location\Uninstall;
 
+use HejChris\Location\Admin\Database_Notice;
+use HejChris\Location\Database\Import_Job;
+use HejChris\Location\Database\Schema;
+use HejChris\Location\Database\Status;
+use HejChris\Location\Database\Temp_Dir;
+use HejChris\Location\Jobs\Job_Runner;
 use HejChris\Location\Meta\Meta_Registry;
+use HejChris\Location\Names\Recalculate_Job;
 use HejChris\Location\Plugin;
 use HejChris\Location\Settings\Settings;
 
@@ -23,8 +30,9 @@ defined( 'ABSPATH' ) || exit;
  * The Geodata fields (geo_*) are shared with other plugins, so they are only
  * removed from posts that also have _hej_location_exact.
  *
- * Network-wide data (the location database of a later stage) goes into
- * uninstall_network(), which runs once after all sites.
+ * Network-wide, always, once after all sites: the place database (tables,
+ * status, job state, temporary folder). It is only a lookup copy of
+ * GeoNames, not user data, so delete_data does not apply to it.
  */
 final class Uninstaller {
 
@@ -71,6 +79,9 @@ final class Uninstaller {
 
 		delete_option( Settings::OPTION );
 		delete_option( Plugin::VERSION_OPTION );
+		delete_option( Recalculate_Job::DONE_OPTION );
+		delete_option( Job_Runner::STATE_PREFIX . Recalculate_Job::ID );
+		delete_transient( Job_Runner::LOCK_PREFIX . Recalculate_Job::ID );
 	}
 
 	/**
@@ -122,14 +133,24 @@ final class Uninstaller {
 	}
 
 	/**
-	 * Removes network-wide data.
-	 *
-	 * Nothing yet in 0.1.0. The network-wide location database of a later
-	 * stage is dropped here, once, after all sites.
+	 * Removes network-wide data: the place database and its leftovers.
 	 *
 	 * @return void
 	 */
 	private static function uninstall_network(): void {
+		// The folder before the tables: Temp_Dir needs the main site's
+		// uploads path, which does not depend on anything removed here.
+		Temp_Dir::remove();
+		Schema::drop_all();
+		Status::delete();
+		delete_site_option( Job_Runner::STATE_PREFIX . Import_Job::ID );
+		delete_site_transient( Job_Runner::LOCK_PREFIX . Import_Job::ID );
+		delete_site_transient( 'hej_location_db_upgrade_lock' );
+		delete_site_transient( Schema::SIZE_CACHE );
+
+		// User meta is network-wide, so once here and not per site.
+		delete_metadata( 'user', 0, Database_Notice::USER_META, '', true );
+
 		/**
 		 * Fires after the per-site data was removed on uninstall.
 		 *

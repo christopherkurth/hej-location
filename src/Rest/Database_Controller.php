@@ -1,0 +1,240 @@
+<?php
+/**
+ * REST endpoints for the place database.
+ *
+ * @package HejChris\Location
+ */
+
+declare(strict_types=1);
+
+namespace HejChris\Location\Rest;
+
+use HejChris\Location\Database\Base_Importer;
+use HejChris\Location\Database\Import_Job;
+use HejChris\Location\Database\Overview;
+use HejChris\Location\Jobs\Jobs;
+use HejChris\Location\Names\Recalculate_Job;
+use RuntimeException;
+use WP_Error;
+use WP_REST_Request;
+use WP_REST_Response;
+use WP_REST_Server;
+
+defined( 'ABSPATH' ) || exit;
+
+/**
+ * REST routes hej-location/v1/database/… and hej-location/v1/names/…
+ *
+ * Every route needs manage_options; on multisite any site admin may update
+ * the shared database (the status shows who did it on which site). The
+ * nonce is checked by core's REST cookie authentication (wp_rest).
+ */
+final class Database_Controller {
+
+	/**
+	 * REST namespace.
+	 *
+	 * @var string
+	 */
+	public const string REST_NAMESPACE = 'hej-location/v1';
+
+	/**
+	 * Registers the hook.
+	 *
+	 * @return void
+	 */
+	public function register(): void {
+		add_action( 'rest_api_init', array( $this, 'register_routes' ) );
+	}
+
+	/**
+	 * Registers the routes.
+	 *
+	 * @return void
+	 */
+	public function register_routes(): void {
+		$permission = array( $this, 'can_manage' );
+
+		register_rest_route(
+			self::REST_NAMESPACE,
+			'/database/status',
+			array(
+				'methods'             => WP_REST_Server::READABLE,
+				'callback'            => array( $this, 'status' ),
+				'permission_callback' => $permission,
+			)
+		);
+
+		register_rest_route(
+			self::REST_NAMESPACE,
+			'/database/start',
+			array(
+				'methods'             => WP_REST_Server::CREATABLE,
+				'callback'            => array( $this, 'start_import' ),
+				'permission_callback' => $permission,
+				'args'                => array(
+					'dataset' => array(
+						'type'     => 'string',
+						'enum'     => array_keys( Import_Job::DATASETS ),
+						'default'  => 'cities500',
+						'required' => false,
+					),
+				),
+			)
+		);
+
+		foreach ( array( 'step', 'cancel' ) as $action ) {
+			register_rest_route(
+				self::REST_NAMESPACE,
+				'/database/' . $action,
+				array(
+					'methods'             => WP_REST_Server::CREATABLE,
+					'callback'            => array( $this, 'import_' . $action ),
+					'permission_callback' => $permission,
+				)
+			);
+		}
+
+		register_rest_route(
+			self::REST_NAMESPACE,
+			'/database/reset',
+			array(
+				'methods'             => WP_REST_Server::CREATABLE,
+				'callback'            => array( $this, 'reset' ),
+				'permission_callback' => $permission,
+			)
+		);
+
+		foreach ( array( 'start', 'step', 'cancel' ) as $action ) {
+			register_rest_route(
+				self::REST_NAMESPACE,
+				'/names/' . $action,
+				array(
+					'methods'             => WP_REST_Server::CREATABLE,
+					'callback'            => array( $this, 'names_' . $action ),
+					'permission_callback' => $permission,
+				)
+			);
+		}
+	}
+
+	/**
+	 * Permission check of every route.
+	 *
+	 * @return bool
+	 */
+	public function can_manage(): bool {
+		return current_user_can( 'manage_options' );
+	}
+
+	/**
+	 * GET database/status.
+	 *
+	 * @return WP_REST_Response
+	 */
+	public function status(): WP_REST_Response {
+		return new WP_REST_Response( Overview::get() );
+	}
+
+	/**
+	 * POST database/start.
+	 *
+	 * Only the dataset is taken from the request; the download URL comes
+	 * from Import_Job::DATASETS and no local file can be named here.
+	 *
+	 * @param WP_REST_Request $request Request.
+	 * @return WP_REST_Response|WP_Error
+	 */
+	public function start_import( WP_REST_Request $request ) {
+		$dataset = (string) $request->get_param( 'dataset' );
+
+		return $this->run( Import_Job::ID, static fn( $runner ) => $runner->start( array( 'dataset' => $dataset ) ) );
+	}
+
+	/**
+	 * POST database/step.
+	 *
+	 * @return WP_REST_Response|WP_Error
+	 */
+	public function import_step() {
+		return $this->run( Import_Job::ID, static fn( $runner ) => $runner->step() );
+	}
+
+	/**
+	 * POST database/cancel.
+	 *
+	 * @return WP_REST_Response|WP_Error
+	 */
+	public function import_cancel() {
+		return $this->run( Import_Job::ID, static fn( $runner ) => $runner->cancel() );
+	}
+
+	/**
+	 * POST database/reset: back to the base data.
+	 *
+	 * @return WP_REST_Response|WP_Error
+	 */
+	public function reset() {
+		$runner = Jobs::runner( Import_Job::ID );
+
+		if ( null !== $runner && $runner->is_running() ) {
+			return new WP_Error( 'hej_location_busy', __( 'An import is running. Cancel it first.', 'hej-location' ), array( 'status' => 409 ) );
+		}
+
+		if ( ! ( new Base_Importer() )->import_and_swap() ) {
+			return new WP_Error( 'hej_location_reset_failed', __( 'The base data could not be loaded. The previous place database stays active.', 'hej-location' ), array( 'status' => 500 ) );
+		}
+
+		return $this->status();
+	}
+
+	/**
+	 * POST names/start.
+	 *
+	 * @return WP_REST_Response|WP_Error
+	 */
+	public function names_start() {
+		return $this->run( Recalculate_Job::ID, static fn( $runner ) => $runner->start() );
+	}
+
+	/**
+	 * POST names/step.
+	 *
+	 * @return WP_REST_Response|WP_Error
+	 */
+	public function names_step() {
+		return $this->run( Recalculate_Job::ID, static fn( $runner ) => $runner->step() );
+	}
+
+	/**
+	 * POST names/cancel.
+	 *
+	 * @return WP_REST_Response|WP_Error
+	 */
+	public function names_cancel() {
+		return $this->run( Recalculate_Job::ID, static fn( $runner ) => $runner->cancel() );
+	}
+
+	/**
+	 * Runs a runner action and answers with the overview.
+	 *
+	 * @param string   $job_id Job ID.
+	 * @param callable $action Receives the Job_Runner.
+	 * @return WP_REST_Response|WP_Error
+	 */
+	private function run( string $job_id, callable $action ) {
+		$runner = Jobs::runner( $job_id );
+
+		if ( null === $runner ) {
+			return new WP_Error( 'hej_location_no_job', __( 'Unknown task.', 'hej-location' ), array( 'status' => 404 ) );
+		}
+
+		try {
+			$action( $runner );
+		} catch ( RuntimeException $e ) {
+			return new WP_Error( 'hej_location_job', wp_specialchars_decode( $e->getMessage(), ENT_QUOTES ), array( 'status' => 409 ) );
+		}
+
+		return $this->status();
+	}
+}

@@ -1,0 +1,15 @@
+{
+    "source": "GeoNames (https://www.geonames.org/), CC BY 4.0",
+    "geonames_date": "2026-12-21",
+    "built_at": "2026-12-21T15:14:36Z",
+    "files": {
+        "places-base.tsv.gz": {
+            "rows": 4296,
+            "sha256": "ef5045ff449b2c020eeb430ef7c518c86e54822c4415aa35f32d90fca6063744"
+        },
+        "names-cities15000.tsv.gz": {
+            "rows": 3624,
+            "sha256": "f5948829ca8b3594f916ae2e43e9da245da6ed529cba7aa9f23acae77c58ae09"
+        }
+    }
+}

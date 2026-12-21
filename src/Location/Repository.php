@@ -179,6 +179,41 @@ final class Repository {
 	}
 
 	/**
+	 * Replaces the automatic place name and country of a post.
+	 *
+	 * Leaves coordinates, precision and visibility alone. Does nothing for a
+	 * name the author typed (see can_overwrite_name()).
+	 *
+	 * @param int    $post_id      Post ID.
+	 * @param string $address      New place name.
+	 * @param string $country_code ISO 3166-1 alpha-2 code, empty allowed.
+	 * @return bool Whether the name was written.
+	 */
+	public function update_name( int $post_id, string $address, string $country_code ): bool {
+		$country_code = strtoupper( trim( $country_code ) );
+
+		if ( ! $this->can_overwrite_name( $post_id ) || ( '' !== $country_code && 1 !== preg_match( '/^[A-Z]{2}$/', $country_code ) ) ) {
+			return false;
+		}
+
+		update_post_meta( $post_id, Meta_Registry::GEO_ADDRESS, $address );
+		update_post_meta( $post_id, Meta_Registry::COUNTRY, $country_code );
+
+		/**
+		 * Fires after an automatic place name was recalculated.
+		 *
+		 * @since 0.2.0
+		 *
+		 * @param int    $post_id      Post ID.
+		 * @param string $address      New place name.
+		 * @param string $country_code Country code.
+		 */
+		do_action( 'hej_location/name_updated', $post_id, $address, $country_code );
+
+		return true;
+	}
+
+	/**
 	 * Whether the post exists and its post type is enabled.
 	 *
 	 * @param int $post_id Post ID.

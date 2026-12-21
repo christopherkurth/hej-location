@@ -8,6 +8,17 @@ parameters:
 		- hej-location.php
 		- src
 		- uninstall.php
+		- bin
+	bootstrapFiles:
+		- tests/phpstan/bootstrap.php
+	# Symbols only, never executed: WP-CLI is not a dependency of the plugin.
+	scanFiles:
+		- tests/phpstan/wp-cli-stubs.php
+	ignoreErrors:
+		# PclZip::extract() reads its options with func_get_args().
+		-
+			message: '#^Method PclZip::extract\(\) invoked with 4 parameters, 0 required\.$#'
+			path: src/Database/Import_Job.php
 	# Filter results are untrusted: other plugins can return anything, whatever
 	# the hook's docblock says. The defensive type checks after apply_filters()
 	# are intended, so PHPDoc types must not count as certain.
