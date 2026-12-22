@@ -1,3 +1,8 @@
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset=".github/banner-dark.png">
+  <img src=".github/banner-light.png" alt="HEJ Location – privacy-first locations and dot maps for WordPress" width="1280">
+</picture>
+
 # HEJ Location
 
 Attaches locations to posts of any post type, keeps a current location per site and shows the places as a dot map.
@@ -147,6 +152,23 @@ runs `WordPress/plugin-check-action` on the release folder, which needs no check
    `hej-location/` in the ZIP, stops at 10 MB), and a GitHub release with the ZIP and the
    `CHANGELOG.md` section as text. Versions below 1.0.0 are pre-releases.
 4. WordPress.org: by hand, see below. No workflow deploys to SVN.
+
+## Screenshots
+
+`composer screenshots` (`bin/screenshots/run.sh`) makes `.wordpress-org/screenshot-1.png` … `-8.png`
+(1280 × 960, taken at 2× with Playwright/Chromium, shrunk with ImageMagick, optimised with pngquant to
+under 300 KB); the captions are under "Screenshots" in `readme.txt`, in the same order. Needs
+`npm ci`, ImageMagick and pngquant (`brew install imagemagick pngquant`).
+
+The place database does not work under SQLite yet, so the WordPress Playground
+(`bin/screenshots/blueprint.json`) cannot be used. The script makes a temporary site `/screenshots/`
+on the local multisite (English, Twenty Twenty-Five, plugin from the working copy) with a temporary
+admin `screenshots@example.invalid`, seeds it (`bin/screenshots/seed.php`: invented posts with
+placeholder images, three private locations, current location Lisbon) and deletes site and user at
+the end. While it runs, `bin/screenshots/guard.php` sits in `wp-content/mu-plugins/` and, on that site
+only, blocks mail, outgoing HTTP, pings and all network-activated plugins. The network's place
+database is only read. The proof at the end compares the network state before and after
+(`bin/screenshots/snapshot.php`). `run.sh setup|capture|teardown` runs the steps one at a time.
 
 ## Releasing to WordPress.org (manual SVN)
 

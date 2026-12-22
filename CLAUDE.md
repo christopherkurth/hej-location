@@ -153,6 +153,9 @@ PHP: Homebrew CLI PHP works for Composer. WP-CLI needs MAMP's PHP:
   (`tests/output/` is gitignored)
 - `wp hej-location cleanup <null-island|duplicates|caches|all> [--dry-run] [--all-post-types] [--yes]`
   (on Site 2 only `--dry-run`; the user runs real cleanups)
+- `composer screenshots` (`bin/screenshots/run.sh [setup|capture|teardown]`) — WordPress.org screenshots into
+  `.wordpress-org/` via a temporary multisite site `/screenshots/` (guard mu-plugin, deleted afterwards with proof);
+  the Playground blueprint waits for SQLite support of the place database
 - `composer release` (npm ci, build, `bin/build-release.sh` → `dist/`), `bin/build-release.sh --dir-only`,
   `bin/check-version.sh <version>`; Plugin Check on the release files:
   `wp plugin check "$PWD/dist/hej-location" --slug=hej-location` (0 errors; since 0.10.0 the

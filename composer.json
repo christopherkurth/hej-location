@@ -40,7 +40,8 @@
             "npm run build",
             "bin/build-release.sh"
         ],
-        "check-version": "bin/check-version.sh"
+        "check-version": "bin/check-version.sh",
+        "screenshots": "bin/screenshots/run.sh"
     },
     "scripts-descriptions": {
         "lint": "Check the code with PHPCS (WordPress Coding Standards, PHPCompatibility).",
@@ -49,6 +50,7 @@
         "build-data": "Build data/ from the GeoNames dumps (downloads into .cache/geonames/).",
         "build-map": "Build the map raster in data/ from Natural Earth (downloads into .cache/naturalearth/).",
         "release": "Build the release ZIP in dist/ (npm ci, npm run build, then the files allowed by .distignore).",
-        "check-version": "Check that all version numbers match: composer check-version -- 0.8.0"
+        "check-version": "Check that all version numbers match: composer check-version -- 0.8.0",
+        "screenshots": "Take the WordPress.org screenshots into .wordpress-org/ (temporary site on the local multisite, removed afterwards)."
     }
 }

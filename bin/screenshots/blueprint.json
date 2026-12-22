@@ -1,0 +1,42 @@
+{
+	"$schema": "https://playground.wordpress.net/blueprint-schema.json",
+	"meta": {
+		"title": "HEJ Location screenshots",
+		"description": "Not usable yet: the place database fails under SQLite (Schema::swap() uses RENAME TABLE). Until then bin/screenshots/run.sh uses a temporary multisite site. Mounts: dist/hej-location -> /wordpress/wp-content/plugins/hej-location, .cache/geonames -> /cache, bin/screenshots -> /screenshots.",
+		"author": "hej-location"
+	},
+	"landingPage": "/wp-admin/",
+	"login": true,
+	"preferredVersions": {
+		"php": "8.3",
+		"wp": "latest"
+	},
+	"steps": [
+		{
+			"step": "setSiteLanguage",
+			"language": "en_US"
+		},
+		{
+			"step": "installTheme",
+			"themeData": {
+				"resource": "wordpress.org/themes",
+				"slug": "twentytwentyfive"
+			},
+			"options": {
+				"activate": true
+			}
+		},
+		{
+			"step": "activatePlugin",
+			"pluginPath": "hej-location/hej-location.php"
+		},
+		{
+			"step": "wp-cli",
+			"command": "wp hej-location db import --file=/cache/cities500.zip"
+		},
+		{
+			"step": "wp-cli",
+			"command": "wp --user=admin --exec='define( \"HEJ_LOCATION_SCREENSHOTS_PLAYGROUND\", true );' eval-file /screenshots/seed.php --use-include"
+		}
+	]
+}

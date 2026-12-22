@@ -100,11 +100,14 @@ There are no other external requests: maps are drawn on your server and no map t
 
 == Screenshots ==
 
-1. The location panel in the block editor.
-2. A dot map of public post locations.
-3. The dashboard widget "Update location".
-4. The tab Statistics with the admin map.
-5. The settings page.
+1. The Location panel in the block editor: place name, precision, visibility and source at a glance.
+2. Searching for a place in the local place database: suggestions appear while you type.
+3. A world dot map of the public post locations with legend, country borders and the current location.
+4. A map of Europe: hover or tap a dot to see its places and the number of posts.
+5. Dashboard: update the current location in the widget "Update location"; "At a Glance" counts posts with a location and countries.
+6. Settings, tab Statistics: posts with a location, top places and countries, and a map that also shows private places.
+7. Settings, tab Place database: the bundled base data or the full GeoNames version, kept on your own server.
+8. The post list shows which posts have a public or private location and can filter by it.
 
 == Changelog ==
 
