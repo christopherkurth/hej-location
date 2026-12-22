@@ -19,7 +19,7 @@ defined( 'ABSPATH' ) || exit;
  * Adds the public location to the wp/v2 responses of enabled post types.
  *
  * The value is Public_Location's package or null, the same in every context:
- * editors get the exact coordinates only from hej-location/v1, never here.
+ * editors get _hej_location_exact only from hej-location/v1, never here.
  * Read-only; locations are written through hej-location/v1.
  */
 final class Post_Field {

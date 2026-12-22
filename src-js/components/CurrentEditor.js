@@ -505,6 +505,7 @@ export default function CurrentEditor( { initial } ) {
 							}
 							disabled={ busy }
 							showPublic={ false }
+							context="current"
 						/>
 						<p className="hej-location-help">
 							{ __(

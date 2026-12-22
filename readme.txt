@@ -4,15 +4,15 @@ Tags: location, geolocation, map, privacy, geodata
 Requires at least: 6.7
 Tested up to: 7.2
 Requires PHP: 8.3
-Stable tag: 1.0.1
+Stable tag: 1.0.2
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
-Add places to posts of any type, privacy first: exact coordinates stay private, only the precision you choose is public. With dot map.
+Add places to posts of any type, privacy first: private by default, public only at the precision you choose (the town by default). Dot map.
 
 == Description ==
 
-HEJ Location lets authors add where a post was written, to posts of any post type you enable. It is built privacy first: the exact coordinates are kept inside the site, and only a coarser level that you choose (for example the town or the region) is ever shown, and only for locations marked as public.
+HEJ Location lets authors add where a post was written, to posts of any post type you enable. It is built privacy first: a location is private unless it is marked as public, and a public location is shown only at the output precision you choose, by default the town. Exact coordinates are only published if you choose the output precision "Exact" for a public location.
 
 = Entering a location =
 
@@ -24,6 +24,7 @@ HEJ Location lets authors add where a post was written, to posts of any post typ
 = Privacy =
 
 * Two precisions: how exactly coordinates are stored, and how exactly they are shown (exact, locality, region, country). The output is never finer than the storage.
+* The default output precision is locality (about 1 km). Exact coordinates are only shown if you choose "Exact" as the output precision, in the settings or for a single post.
 * A location without the public flag is private and never leaves the site: not in the REST API, not on the front end, not in structured data.
 * No external services at run time. Maps are drawn on your server, place names come from a local database.
 
@@ -68,7 +69,11 @@ Requirements:
 
 = Are exact coordinates ever published? =
 
-No. They are stored with the post for name lookups only. Everything that is shown uses the output precision, and only for public locations.
+Not by default. The default output precision is "Locality" (about 1 km), so a public location is shown at the level of the town, and the editor never suggests a finer level than that default.
+
+Exact coordinates (six decimals, about 0.1 m) are only published if someone chooses the output precision "Exact", as the default in Settings → Places & Location or for a single post, and the location is public. The storage precision must also be "Exact" (the default), because the output is never finer than the storage. The REST API field, the microformats, Schema.org and ActivityPub then carry the exact coordinates of that post. Dot maps still move every place to a grid node, and the current location never publishes coordinates at all.
+
+Private locations are never published, whatever their precision. The stored coordinates are also used inside the site, for example to look up place names.
 
 = Does the plugin call external services? =
 
@@ -103,6 +108,12 @@ This plugin connects to one external service, and only after an administrator ag
 
 There are no other external requests: maps are drawn on your server and no map tiles, fonts or scripts are loaded from elsewhere.
 
+== Source code ==
+
+The JavaScript files in `build/` are compiled and minified with `@wordpress/scripts`. The human-readable source code is in the folder `src-js/` of the public repository: https://github.com/christopherkurth/hej-location
+
+To build them yourself, run `npm ci` and then `npm run build` in the plugin folder.
+
 == Credits ==
 
 * Place data: [GeoNames](https://www.geonames.org/), licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The bundled base data (countries, regions, capitals, names of cities with 15,000 or more inhabitants) is derived from it.
@@ -120,6 +131,11 @@ There are no other external requests: maps are drawn on your server and no map t
 8. The post list shows which posts have a public or private location and can filter by it.
 
 == Changelog ==
+
+= 1.0.2 =
+* Fixed: the FAQ, the description and the suggested privacy policy text no longer say that exact coordinates are never published. They are not by default, but they are when the output precision "Exact" is chosen for a public location.
+* Fixed: the help text of "Precision" in the block editor and the meta box now says that "Exact" publishes the exact coordinates of a public location. The dashboard widget for the current location keeps its text, because the current location never publishes coordinates.
+* Added: a section "Source code" in the readme that points to the human-readable JavaScript source and how to build it.
 
 = 1.0.1 =
 * Fixed: HEJ Location keeps hiding the location interface of HEJ Microblog from HEJ Microblog 1.0.0-beta.2 on (new hook and function names); the old names keep working until HEJ Microblog 1.0.0.
@@ -172,6 +188,9 @@ There are no other external requests: maps are drawn on your server and no map t
 * First version: data model, settings, uninstall.
 
 == Upgrade Notice ==
+
+= 1.0.2 =
+Only texts change: the suggested privacy policy text and the help text of "Precision" in the post editor now say when exact coordinates are published. If you copied the old text into your privacy policy, check it. No changes to behaviour or data on update.
 
 = 1.0.1 =
 Needed for HEJ Microblog 1.0.0-beta.2 and later, so HEJ Location keeps hiding its location interface. No data changes on update.

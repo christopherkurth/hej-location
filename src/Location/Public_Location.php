@@ -25,8 +25,9 @@ defined( 'ABSPATH' ) || exit;
  *   geo_public = 1, status publish, no password; otherwise null,
  * - name and parts as in the block "Post location" (geo_address as stored or
  *   typed; parts from Place_Parts, never finer than the output precision),
- * - coordinates only at the output precision (geo_*), never exact, and none
- *   at all at precision country.
+ * - coordinates only at the output precision (geo_*), never from
+ *   _hej_location_exact; geo_* is exact only if the output precision "exact"
+ *   was chosen. None at all at precision country.
  *
  * The password check reads post_password, not post_password_required(): the
  * latter depends on the visitor's cookie, and a federated or indexed copy

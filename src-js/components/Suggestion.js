@@ -22,6 +22,7 @@ import SourceInfo from './SourceInfo';
  * @param {() => void}                  props.onRestoreName Restores the automatic name.
  * @param {boolean}                     props.disabled      Whether a lookup is running.
  * @param {boolean}                     props.showPublic    Whether to offer the visibility (the current location is always public).
+ * @param {string}                      props.context       'post' or 'current': only a post publishes coordinates, so the precision help differs.
  * @return {Element} Element.
  */
 export default function Suggestion( {
@@ -31,7 +32,22 @@ export default function Suggestion( {
 	onRestoreName,
 	disabled,
 	showPublic = true,
+	context = 'post',
 } ) {
+	// A public post location goes out with geo_* at its precision, so
+	// "Exact" publishes the exact coordinates there. The current location
+	// only ever goes out as a name and grid positions.
+	const precisionHelp =
+		'current' === context
+			? __(
+					'How precisely the location may be shown. The exact coordinates are never shown.',
+					'hej-location'
+				)
+			: __(
+					'How precisely the location may be shown. "Exact" publishes the exact coordinates if the location is public.',
+					'hej-location'
+				);
+
 	return (
 		<div className="hej-location-suggestion">
 			<TextControl
@@ -63,10 +79,7 @@ export default function Suggestion( {
 			) }
 			<SelectControl
 				label={ __( 'Precision', 'hej-location' ) }
-				help={ __(
-					'How precisely the location may be shown. The exact coordinates are never shown.',
-					'hej-location'
-				) }
+				help={ precisionHelp }
 				value={ location.precision }
 				options={ options() }
 				onChange={ onPrecision }

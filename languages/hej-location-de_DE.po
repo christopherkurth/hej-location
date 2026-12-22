@@ -6,10 +6,10 @@ msgstr ""
 "Language-Team: German\n"
 "Last-Translator: Christopher Kurth\n"
 "MIME-Version: 1.0\n"
-"PO-Revision-Date: 2026-12-22T00:34:39+00:00\n"
+"PO-Revision-Date: 2026-12-22T18:32:12+00:00\n"
 "POT-Creation-Date: 2026-12-21T17:32:25+00:00\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
-"Project-Id-Version: HEJ Location 0.4.0\n"
+"Project-Id-Version: HEJ Location 1.0.2\n"
 "Report-Msgid-Bugs-To: https://github.com/christopherkurth/hej-location/issues\n"
 "X-Domain: hej-location\n"
 "X-Generator: WP-CLI 3.0.1\n"
@@ -1343,12 +1343,12 @@ msgid "Suggested text:"
 msgstr "Textvorschlag:"
 
 #: src/Privacy/Policy_Text.php:52
-msgid "Posts on this website can have a location. When an author adds one, the exact coordinates are stored with the post but are only used inside the website, for example to look up the place name. They are never shown."
-msgstr "Beiträge auf dieser Website können einen Ort haben. Fügt eine Autorin oder ein Autor einen hinzu, werden die genauen Koordinaten mit dem Beitrag gespeichert, aber nur innerhalb der Website verwendet, etwa um den Ortsnamen nachzuschlagen. Sie werden nie angezeigt."
+msgid "Posts on this website can have a location. When an author adds one, its coordinates are stored with the post and used inside the website, for example to look up the place name."
+msgstr "Beiträge auf dieser Website können einen Ort haben. Fügt eine Autorin oder ein Autor einen hinzu, werden seine Koordinaten mit dem Beitrag gespeichert und innerhalb der Website verwendet, etwa um den Ortsnamen nachzuschlagen."
 
 #: src/Privacy/Policy_Text.php:53
-msgid "A location is only shown when the author marks it as public, and then only at a coarser level chosen by the author (for example the town or the region, not the address). For a public location, the place name and the rounded coordinates appear on the post, on maps of this website, in its REST API, as structured data for search engines (Schema.org, microformats) and, if this website takes part in the Fediverse, in the copy of the post sent there (ActivityPub). Private locations are never published."
-msgstr "Ein Ort wird nur angezeigt, wenn er als öffentlich markiert ist, und dann nur in einer gröberen Genauigkeit, die beim Beitrag gewählt wurde (zum Beispiel der Ort oder die Region, nicht die Adresse). Bei einem öffentlichen Ort erscheinen der Ortsname und die gerundeten Koordinaten am Beitrag, auf Karten dieser Website, in ihrer REST-API, als strukturierte Daten für Suchmaschinen (Schema.org, Microformats) und, falls diese Website am Fediverse teilnimmt, in der dorthin gesendeten Kopie des Beitrags (ActivityPub). Private Orte werden nie veröffentlicht."
+msgid "A location is only shown when the author marks it as public, and then only at the precision chosen for it: by default the town, or a coarser level such as the region or the country. Exact coordinates are only published if the precision \"Exact\" is chosen for a public location. For a public location, the place name and the coordinates at that precision appear on the post, on maps of this website, in its REST API, as structured data for search engines (Schema.org, microformats) and, if this website takes part in the Fediverse, in the copy of the post sent there (ActivityPub). Private locations are never published."
+msgstr "Ein Ort wird nur angezeigt, wenn er als öffentlich markiert ist, und dann nur in der Genauigkeit, die für ihn gewählt wurde: standardmäßig der Ort, sonst eine gröbere Stufe wie die Region oder das Land. Exakte Koordinaten werden nur veröffentlicht, wenn für einen öffentlichen Ort die Genauigkeit „Exakt“ gewählt wurde. Bei einem öffentlichen Ort erscheinen der Ortsname und die Koordinaten in dieser Genauigkeit am Beitrag, auf Karten dieser Website, in ihrer REST-API, als strukturierte Daten für Suchmaschinen (Schema.org, Microformats) und, falls diese Website am Fediverse teilnimmt, in der dorthin gesendeten Kopie des Beitrags (ActivityPub). Private Orte werden nie veröffentlicht."
 
 #: src/Privacy/Policy_Text.php:54
 msgid "Locations can be taken from the GPS data of uploaded photos. The original image files may keep this data; it is only read when an author chooses to use it."
@@ -2024,6 +2024,18 @@ msgstr "Aufgenommen: %s"
 #: build/dashboard.js:10
 #: build/editor.js:7
 #: build/metabox.js:7
+msgid "How precisely the location may be shown. The exact coordinates are never shown."
+msgstr "Wie genau der Ort gezeigt werden darf. Die exakten Koordinaten werden nie gezeigt."
+
+#: build/dashboard.js:10
+#: build/editor.js:7
+#: build/metabox.js:7
+msgid "How precisely the location may be shown. \"Exact\" publishes the exact coordinates if the location is public."
+msgstr "Wie genau der Ort gezeigt werden darf. „Exakt“ veröffentlicht die exakten Koordinaten, wenn der Ort öffentlich ist."
+
+#: build/dashboard.js:10
+#: build/editor.js:7
+#: build/metabox.js:7
 msgid "Place name"
 msgstr "Ortsname"
 
@@ -2044,12 +2056,6 @@ msgstr "Von dir eingegeben."
 #: build/metabox.js:7
 msgid "Restore automatic name"
 msgstr "Automatischen Namen wiederherstellen"
-
-#: build/dashboard.js:10
-#: build/editor.js:7
-#: build/metabox.js:7
-msgid "How precisely the location may be shown. The exact coordinates are never shown."
-msgstr "Wie genau der Ort gezeigt werden darf. Die exakten Koordinaten werden nie gezeigt."
 
 #: build/dashboard.js:10
 #: build/editor.js:7
