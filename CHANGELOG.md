@@ -7,6 +7,32 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.0.1] - 2026-12-22
+
+Adjustment to HEJ Microblog, which is now a standalone plugin instead of a theme module. From
+1.0.0-beta.2 on, HEJ Microblog names its hooks and functions `hej_microblog_…`; its post type
+`hej_micro`, meta fields and options stay. Without this update HEJ Location no longer hides
+HEJ Microblog's location UI there, which can write exact coordinates into `geo_*`. No data
+changes on update.
+
+### Fixed
+
+- HEJ Location hides HEJ Microblog's location UI through the new filter
+  `hej_microblog_location_ui` as well as the old `hej_micro/location_ui`.
+- The GPS bridge for photos of micro posts reads `hej_microblog_get_attachment_gps()` first, then
+  the old `hej_micro_get_attachment_gps()`, then the meta `_hej_micro_gps` as before.
+
+### Changed
+
+- The GPS bridge on `hej_location_attachment_gps` runs last (priority `PHP_INT_MAX` instead of 20)
+  and still answers only if nobody did, so HEJ Microblog's own answer wins once it serves the
+  filter itself, whatever its priority.
+
+### Deprecated
+
+- Support for the old names `hej_micro/location_ui` and `hej_micro_get_attachment_gps()` is
+  transitional and goes once HEJ Microblog 1.0.0 is released.
+
 ## [1.0.0] - 2026-12-22
 
 The first stable version. From here on, the plugin follows Semantic Versioning for its public

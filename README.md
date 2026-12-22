@@ -329,15 +329,21 @@ without `_hej_location_exact` count as without location.
 
 ### HEJ Microblog
 
-Where `hej_micro` is enabled in HEJ Location:
+HEJ Microblog is a standalone plugin (post type `hej_micro`). Where `hej_micro` is enabled in
+HEJ Location:
 
-- HEJ Location hides HEJ Microblog's own location UI (filter `hej_micro/location_ui`): it
-  writes `geo_*` with exact coordinates and without `_hej_location_exact`.
+- HEJ Location hides HEJ Microblog's own location UI (filter `hej_microblog_location_ui`, and
+  `hej_micro/location_ui` for HEJ Microblog up to 1.0.0-beta.1): it writes `geo_*` with exact
+  coordinates and without `_hej_location_exact`.
 - **Transitional:** HEJ Microblog removes GPS from the image files and keeps it in
   `_hej_micro_gps`. Until HEJ Microblog serves the integration filter
   `hej_location_attachment_gps` itself (new name since 0.10.0, formerly
-  `hej_location/attachment_gps`; HEJ Microblog does not use it yet),
-  HEJ Location reads that meta through the filter (priority 20, only if nobody answered).
+  `hej_location/attachment_gps`), HEJ Location answers it with that data: from
+  `hej_microblog_get_attachment_gps()`, else `hej_micro_get_attachment_gps()` (up to
+  1.0.0-beta.1), else the meta. The bridge runs last (`PHP_INT_MAX`) and only if nobody answered,
+  so HEJ Microblog's own answer always wins.
+- The old names `hej_micro/location_ui` and `hej_micro_get_attachment_gps()` are supported only
+  until HEJ Microblog 1.0.0 is released.
 
 ## Current location
 
@@ -866,7 +872,7 @@ time budget per step).
 
 Since 0.10.0 every hook of HEJ Location is named `hej_location_…`; up to 0.9.0 they were named
 `hej_location/…` with a slash (same names otherwise, no aliases; the full list is in `CHANGELOG.md`).
-Hooks of other code (`hej_micro/…`, WordPress, Bricks, SEOPress, ActivityPub) keep their names.
+Hooks of other code (`hej_microblog_…`, WordPress, Bricks, SEOPress, ActivityPub) keep their names.
 
 | Hook | Type | Parameters |
 |---|---|---|
