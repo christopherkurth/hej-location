@@ -4,7 +4,7 @@ Tags: location, geolocation, map, privacy, geodata
 Requires at least: 6.7
 Tested up to: 7.2
 Requires PHP: 8.3
-Stable tag: 1.0.0
+Stable tag: 1.0.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -121,6 +121,10 @@ There are no other external requests: maps are drawn on your server and no map t
 
 == Changelog ==
 
+= 1.0.1 =
+* Fixed: HEJ Location keeps hiding the location interface of HEJ Microblog from HEJ Microblog 1.0.0-beta.2 on (new hook and function names); the old names keep working until HEJ Microblog 1.0.0.
+* Changed: HEJ Microblog's own photo location data takes precedence over the bridge in HEJ Location.
+
 = 1.0.0 =
 * First stable version: locations for posts of any type with two precisions, local place database, current location, dot maps with country borders, blocks, shortcodes, widgets, Bricks, structured output, statistics, cleanup and privacy tools.
 * Added: on SQLite the place database is switched off cleanly (notice in the tab Place database and in the system status, no import, empty place search). SQLite support follows in a later version.
@@ -168,6 +172,9 @@ There are no other external requests: maps are drawn on your server and no map t
 * First version: data model, settings, uninstall.
 
 == Upgrade Notice ==
+
+= 1.0.1 =
+Needed for HEJ Microblog 1.0.0-beta.2 and later, so HEJ Location keeps hiding its location interface. No data changes on update.
 
 = 1.0.0 =
 First stable version. No data changes on update. The place database needs MySQL or MariaDB; on SQLite it is switched off, everything else works.

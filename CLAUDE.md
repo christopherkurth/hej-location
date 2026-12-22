@@ -18,7 +18,7 @@ on WordPress.org. Works per site; may be network-activated on multisite.
 - Privacy first: missing `geo_public` means private. Exact coordinates are
   never output anywhere (REST, front end, Schema.org).
 - `geo_*` follow the WordPress Geodata convention and are shared with other
-  code (HEJ Microblog in the theme module `hej-microblog`, Simple Location).
+  code (the plugin HEJ Microblog, Simple Location).
   `Meta_Registry` registers them on `init` priority 25 only where no one else
   did, because HEJ Microblog registers them (priority 20) with REST access for
   its editor. Types as in Microblog: strings, `geo_public` integer 0/1.
@@ -109,6 +109,10 @@ on WordPress.org. Works per site; may be network-activated on multisite.
   current location set by the user (`set_by`), never other sites; post locations stay with the posts.
 - Bundled data is unpacked (WordPress.org forbids compressed files; `.bin` counts as an application):
   `*.tsv` and `map-countries.raster`. `data-info.json` may list `previous_sha256` of the same content.
+- HEJ Microblog (`Integration\Microblog`): hides its location UI through `hej_microblog_location_ui` and
+  the old `hej_micro/location_ui`; the GPS bridge on `hej_location_attachment_gps` runs at `PHP_INT_MAX`
+  and only answers null (HEJ Microblog's own answer wins), from `hej_microblog_get_attachment_gps()`, else
+  `hej_micro_get_attachment_gps()`, else `_hej_micro_gps`. The old names go once HEJ Microblog 1.0.0 is out.
 - Bricks is a theme: `Bricks\Integration` hooks in on `after_setup_theme` only if `\Bricks\Elements`
   exists; PHPStan knows Bricks through `tests/phpstan/bricks-stubs.php`. `map.js`/`current.js` expose
   idempotent `window.hejLocationMapInit()` / `hejLocationCurrentInit()` for the builder (`$scripts`).
