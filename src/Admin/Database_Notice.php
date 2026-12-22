@@ -9,6 +9,7 @@ declare(strict_types=1);
 
 namespace HejChris\Location\Admin;
 
+use HejChris\Location\Database\Engine;
 use HejChris\Location\Database\Status;
 use HejChris\Location\Settings\Settings_Page;
 
@@ -58,7 +59,8 @@ final class Database_Notice {
 			return;
 		}
 
-		if ( ! current_user_can( Settings_Page::CAPABILITY ) || Status::is_full() || get_user_meta( get_current_user_id(), self::USER_META, true ) ) {
+		// On SQLite there is nothing to load; the tab says so.
+		if ( ! Engine::is_supported() || ! current_user_can( Settings_Page::CAPABILITY ) || Status::is_full() || get_user_meta( get_current_user_id(), self::USER_META, true ) ) {
 			return;
 		}
 

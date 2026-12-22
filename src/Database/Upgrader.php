@@ -57,6 +57,11 @@ final class Upgrader {
 	 * @return bool
 	 */
 	public static function is_needed(): bool {
+		// No tables and no import on an engine the place database cannot use.
+		if ( ! Engine::is_supported() ) {
+			return false;
+		}
+
 		if ( Schema::VERSION !== get_site_option( Schema::VERSION_OPTION ) ) {
 			return true;
 		}
@@ -79,7 +84,8 @@ final class Upgrader {
 	 *
 	 * A missing or invalid status alone never imports: it is rebuilt from the
 	 * tables (Status::reconstruct()). A loaded full version is never replaced
-	 * by the base data automatically.
+	 * by the base data automatically. Nothing at all happens on SQLite
+	 * (Engine::is_supported()).
 	 *
 	 * @return void
 	 */

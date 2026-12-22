@@ -6,7 +6,7 @@ msgstr ""
 "Language-Team: German\n"
 "Last-Translator: Christopher Kurth\n"
 "MIME-Version: 1.0\n"
-"PO-Revision-Date: 2026-12-21T23:45:41+00:00\n"
+"PO-Revision-Date: 2026-12-22T00:34:39+00:00\n"
 "POT-Creation-Date: 2026-12-21T17:32:25+00:00\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 "Project-Id-Version: HEJ Location 0.4.0\n"
@@ -88,8 +88,8 @@ msgid "Clean up now"
 msgstr "Jetzt aufräumen"
 
 #: src/Admin/Cleanup_Section.php:83
-#: src/Admin/Database_Section.php:143
-#: src/Admin/Database_Section.php:191
+#: src/Admin/Database_Section.php:149
+#: src/Admin/Database_Section.php:197
 #: build/dashboard.js:12
 #: build/dashboard.js:17
 #: build/editor.js:11
@@ -120,7 +120,7 @@ msgid "The chosen source cannot be followed any more (HEJ Location is not active
 msgstr "Der gewählten Quelle kann nicht mehr gefolgt werden (HEJ Location ist dort nicht aktiv, oder sie folgt selbst einer anderen Website). Diese Website verwendet ihren eigenen aktuellen Standort."
 
 #: src/Admin/Current_Section.php:109
-#: src/Settings/Settings_Page.php:275
+#: src/Settings/Settings_Page.php:276
 msgid "Use current location"
 msgstr "Aktuellen Standort verwenden"
 
@@ -178,190 +178,195 @@ msgid "Hide"
 msgstr "Ausblenden"
 
 #: src/Admin/Current_Section.php:221
-#: src/Settings/Settings_Page.php:314
+#: src/Settings/Settings_Page.php:315
 msgid "After the period"
 msgstr "Nach Ablauf der Frist"
 
-#: src/Admin/Database_Notice.php:70
+#: src/Admin/Database_Notice.php:72
 msgid "HEJ Location only knows countries, regions and capitals so far. Load the full place database to find towns and villages too."
 msgstr "HEJ Location kennt bisher nur Länder, Regionen und Hauptstädte. Lade die vollständige Ortsdatenbank, um auch Städte und Dörfer zu finden."
 
-#: src/Admin/Database_Notice.php:73
+#: src/Admin/Database_Notice.php:75
 msgid "Go to the place database"
 msgstr "Zur Ortsdatenbank"
 
-#: src/Admin/Database_Notice.php:74
+#: src/Admin/Database_Notice.php:76
 msgid "Do not show again"
 msgstr "Nicht mehr anzeigen"
 
-#: src/Admin/Database_Section.php:82
+#: src/Admin/Database_Section.php:88
 msgid "Dataset"
 msgstr "Datensatz"
 
-#: src/Admin/Database_Section.php:83
+#: src/Admin/Database_Section.php:89
 msgid "GeoNames data date"
 msgstr "GeoNames-Datenstand"
 
-#: src/Admin/Database_Section.php:84
+#: src/Admin/Database_Section.php:90
 #: build/dashboard.js:5
 #: build/editor.js:2
 #: build/metabox.js:2
 msgid "Places"
 msgstr "Orte"
 
-#: src/Admin/Database_Section.php:85
+#: src/Admin/Database_Section.php:91
 msgid "Size in the database"
 msgstr "Speicherbedarf in der Datenbank"
 
-#: src/Admin/Database_Section.php:86
+#: src/Admin/Database_Section.php:92
 msgid "Last update"
 msgstr "Letzte Aktualisierung"
 
-#: src/Admin/Database_Section.php:90
+#: src/Admin/Database_Section.php:96
 msgid "Place names are looked up in a local place database. Searching and finding places never sends a request to another server."
 msgstr "Ortsnamen werden in einer lokalen Ortsdatenbank nachgeschlagen. Beim Suchen und Finden von Orten geht nie eine Anfrage an einen anderen Server."
 
-#: src/Admin/Database_Section.php:93
+#: src/Admin/Database_Section.php:99
 msgid "State of the place database"
 msgstr "Zustand der Ortsdatenbank"
 
-#: src/Admin/Database_Section.php:105
+#: src/Admin/Database_Section.php:111
 msgid "The place database is shared: the data applies to all sites of this network."
 msgstr "Die Ortsdatenbank ist gemeinsam: Die Daten gelten für alle Sites dieses Netzwerks."
 
-#: src/Admin/Database_Section.php:109
+#: src/Admin/Database_Section.php:115
 msgid "Data status unknown – please update the place database."
 msgstr "Datenstand unbekannt – bitte aktualisiere die Ortsdatenbank."
 
-#: src/Admin/Database_Section.php:113
+#: src/Admin/Database_Section.php:119
 #: src/Cli/Db_Command.php:78
 msgid "New place names available – update the place database."
 msgstr "Neue Ortsnamen verfügbar – Ortsdatenbank aktualisieren."
 
 #. translators: 1: approximate number of places, 2: approximate download size in MB, 3: approximate space in the database in MB
-#: src/Admin/Database_Section.php:124
+#: src/Admin/Database_Section.php:130
 #, php-format
 msgid "The smaller version (GeoNames \"cities1000\", places with 1,000 or more inhabitants) has about %1$s places, a download of about %2$s MB, and needs about %3$s MB in the database."
 msgstr "Die kleinere Version (GeoNames „cities1000“, Orte mit mindestens 1.000 Einwohnern) umfasst rund %1$s Orte, lädt etwa %2$s MB und belegt etwa %3$s MB in der Datenbank."
 
-#: src/Admin/Database_Section.php:133
+#: src/Admin/Database_Section.php:139
 msgid "Load the smaller version"
 msgstr "Kleinere Version laden"
 
-#: src/Admin/Database_Section.php:142
+#: src/Admin/Database_Section.php:148
 msgid "Resume"
 msgstr "Fortsetzen"
 
-#: src/Admin/Database_Section.php:149
+#: src/Admin/Database_Section.php:155
 msgid "Update the place database"
 msgstr "Ortsdatenbank aktualisieren"
 
 #. translators: 1: approximate number of places, 2: approximate download size in MB, 3: approximate space in the database in MB
-#: src/Admin/Database_Section.php:155
+#: src/Admin/Database_Section.php:161
 #, php-format
 msgid "Only countries, regions and capitals are included with the plugin. The full version adds about %1$s places with 500 or more inhabitants (GeoNames \"cities500\"). It is a download of about %2$s MB from download.geonames.org and needs about %3$s MB in the database."
 msgstr "Im Plugin enthalten sind nur Länder, Regionen und Hauptstädte. Die Vollversion ergänzt rund %1$s Orte mit mindestens 500 Einwohnern (GeoNames „cities500“). Dafür werden etwa %2$s MB von download.geonames.org geladen; in der Datenbank belegt sie etwa %3$s MB."
 
-#: src/Admin/Database_Section.php:164
+#: src/Admin/Database_Section.php:170
 msgid "Only this one request goes to GeoNames, without any data about you or your site besides the usual connection data (IP address). The data is licensed under CC BY 4.0. After the import, everything works locally."
 msgstr "Dabei geht nur diese eine Anfrage an GeoNames, ohne Daten über dich oder deine Site außer den üblichen Verbindungsdaten (IP-Adresse). Die Daten stehen unter der Lizenz CC BY 4.0. Nach dem Import funktioniert alles lokal."
 
-#: src/Admin/Database_Section.php:169
+#: src/Admin/Database_Section.php:175
 msgid "I agree that the place data is downloaded from GeoNames."
 msgstr "Ich bin einverstanden, dass die Ortsdaten von GeoNames geladen werden."
 
-#: src/Admin/Database_Section.php:174
+#: src/Admin/Database_Section.php:180
 #: assets/js/database.js:168
 msgid "Update"
 msgstr "Aktualisieren"
 
-#: src/Admin/Database_Section.php:174
+#: src/Admin/Database_Section.php:180
 #: assets/js/database.js:169
 msgid "Load full place database"
 msgstr "Vollständige Ortsdatenbank laden"
 
-#: src/Admin/Database_Section.php:180
-#: src/Admin/Database_Section.php:190
+#: src/Admin/Database_Section.php:186
+#: src/Admin/Database_Section.php:196
 msgid "Recalculate place names"
 msgstr "Ortsnamen neu berechnen"
 
-#: src/Admin/Database_Section.php:181
+#: src/Admin/Database_Section.php:187
 msgid "After an update of the place database, the automatic place names of this site can be built again from the new data. Names you typed yourself stay unchanged."
 msgstr "Nach einer Aktualisierung der Ortsdatenbank können die automatischen Ortsnamen dieser Website aus den neuen Daten neu gebildet werden. Namen, die du selbst eingegeben hast, bleiben unverändert."
 
-#: src/Admin/Database_Section.php:183
+#: src/Admin/Database_Section.php:189
 msgid "Recommended: the place database was updated since the names were last calculated."
 msgstr "Empfohlen: Die Ortsdatenbank wurde aktualisiert, seit die Namen zuletzt berechnet wurden."
 
 #. translators: %s: link to geonames.org
-#: src/Admin/Database_Section.php:199
+#: src/Admin/Database_Section.php:205
 #, php-format
 msgid "Place data: %s, CC BY 4.0"
 msgstr "Ortsdaten: %s, CC BY 4.0"
 
 #. translators: %s: link to naturalearthdata.com
-#: src/Admin/Database_Section.php:207
+#: src/Admin/Database_Section.php:213
+#: src/Admin/Database_Section.php:245
 #, php-format
 msgid "Map data: %s, public domain"
 msgstr "Kartendaten: %s, gemeinfrei"
 
-#: src/Admin/Database_Section.php:212
+#: src/Admin/Database_Section.php:218
 msgid "Loading the place database needs JavaScript. You can also use WP-CLI: wp hej-location db import"
 msgstr "Zum Laden der Ortsdatenbank wird JavaScript benötigt. Du kannst auch WP-CLI nutzen: wp hej-location db import"
 
-#: src/Admin/Database_Section.php:215
+#: src/Admin/Database_Section.php:221
 msgid "Reset to base data"
 msgstr "Auf Basisdaten zurücksetzen"
 
-#: src/Admin/Database_Section.php:246
+#: src/Admin/Database_Section.php:239
+msgid "Until then, places are not found by name: enter locations as coordinates or use your device location. Maps, the current location and everything else work."
+msgstr "Bis dahin werden Orte nicht über ihren Namen gefunden: Gib Orte als Koordinaten ein oder nutze den Standort deines Geräts. Karten, der aktuelle Standort und alles andere funktionieren."
+
+#: src/Admin/Database_Section.php:279
 msgid "Full version (places with 500+ inhabitants)"
 msgstr "Vollversion (Orte ab 500 Einwohnern)"
 
-#: src/Admin/Database_Section.php:247
+#: src/Admin/Database_Section.php:280
 msgid "Full version (places with 1,000+ inhabitants)"
 msgstr "Vollversion (Orte ab 1.000 Einwohnern)"
 
-#: src/Admin/Database_Section.php:248
+#: src/Admin/Database_Section.php:281
 msgid "Unknown"
 msgstr "Unbekannt"
 
-#: src/Admin/Database_Section.php:249
+#: src/Admin/Database_Section.php:282
 msgid "Base data (countries, regions, capitals)"
 msgstr "Basisdaten (Länder, Regionen, Hauptstädte)"
 
 #. translators: 1: total size, 2: size of the places table, 3: size of the names table, all in MB
-#: src/Admin/Database_Section.php:266
+#: src/Admin/Database_Section.php:299
 #, php-format
 msgid "%1$s MB (places %2$s MB, names %3$s MB)"
 msgstr "%1$s MB (Orte %2$s MB, Namen %3$s MB)"
 
 #. translators: 1: date, 2: time
-#: src/Admin/Database_Section.php:300
+#: src/Admin/Database_Section.php:333
 #, php-format
 msgid "%1$s, %2$s"
 msgstr "%1$s, %2$s"
 
 #. translators: %s: date and time
-#: src/Admin/Database_Section.php:310
+#: src/Admin/Database_Section.php:343
 #, php-format
 msgid "%s · via WP-CLI"
 msgstr "%s · per WP-CLI"
 
 #. translators: %s: date and time
-#: src/Admin/Database_Section.php:315
+#: src/Admin/Database_Section.php:348
 #, php-format
 msgid "%s · automatically by the plugin"
 msgstr "%s · automatisch durch das Plugin"
 
 #. translators: 1: date and time, 2: user name
-#: src/Admin/Database_Section.php:325
-#: src/Admin/Database_Section.php:332
+#: src/Admin/Database_Section.php:358
+#: src/Admin/Database_Section.php:365
 #, php-format
 msgid "%1$s · by %2$s"
 msgstr "%1$s · von %2$s"
 
 #. translators: 1: date and time, 2: user name, 3: site name
-#: src/Admin/Database_Section.php:336
+#: src/Admin/Database_Section.php:369
 #, php-format
 msgid "%1$s · by %2$s on %3$s"
 msgstr "%1$s · von %2$s auf %3$s"
@@ -543,7 +548,7 @@ msgstr[1] "%s Beiträge"
 #: src/Bricks/Current_Element.php:56
 #: src/Bricks/Dynamic_Tags.php:80
 #: src/Bricks/Map_Element.php:197
-#: src/Settings/Settings_Page.php:335
+#: src/Settings/Settings_Page.php:336
 #: build/blocks.js:2
 msgid "Current location"
 msgstr "Aktueller Standort"
@@ -903,7 +908,7 @@ msgid "Update location"
 msgstr "Standort aktualisieren"
 
 #: src/Current/Dashboard_Widget.php:129
-#: src/Settings/Settings_Page.php:214
+#: src/Settings/Settings_Page.php:215
 msgid "Settings"
 msgstr "Einstellungen"
 
@@ -942,7 +947,7 @@ msgstr "Diese Website folgt dem aktuellen Standort von %s, dort ist er jedoch au
 #. translators: 1: precision level, e.g. "Locality", 2: approximate accuracy, e.g. "about 1 km"
 #. translators: 1: post title, 2: post type
 #: src/Current/Network.php:198
-#: src/Settings/Settings_Page.php:462
+#: src/Settings/Settings_Page.php:463
 #: assets/js/cleanup.js:116
 #, js-format,php-format
 msgid "%1$s (%2$s)"
@@ -986,96 +991,100 @@ msgstr "Aktuell in {place}"
 msgid "Last in {place}"
 msgstr "Zuletzt in {place}"
 
-#: src/Database/Import_Job.php:110
+#: src/Database/Engine.php:86
+msgid "The place database needs MySQL or MariaDB. SQLite will be supported in one of the next versions."
+msgstr "Die Ortsdatenbank benötigt MySQL oder MariaDB. SQLite wird in einer der nächsten Versionen unterstützt."
+
+#: src/Database/Import_Job.php:114
 msgid "Unknown dataset."
 msgstr "Unbekannter Datensatz."
 
-#: src/Database/Import_Job.php:117
+#: src/Database/Import_Job.php:121
 msgid "The file must be a readable ZIP or TXT file."
 msgstr "Die Datei muss eine lesbare ZIP- oder TXT-Datei sein."
 
-#: src/Database/Import_Job.php:154
+#: src/Database/Import_Job.php:158
 msgid "Unknown import phase."
 msgstr "Unbekannter Importschritt."
 
-#: src/Database/Import_Job.php:188
+#: src/Database/Import_Job.php:192
 msgid "Downloading the place data …"
 msgstr "Ortsdaten werden geladen …"
 
-#: src/Database/Import_Job.php:209
+#: src/Database/Import_Job.php:213
 msgid "The local file cannot be copied."
 msgstr "Die lokale Datei kann nicht kopiert werden."
 
-#: src/Database/Import_Job.php:218
-#: src/Database/Import_Job.php:340
+#: src/Database/Import_Job.php:222
+#: src/Database/Import_Job.php:344
 msgid "Importing places …"
 msgstr "Orte werden importiert …"
 
-#: src/Database/Import_Job.php:224
-#: src/Database/Import_Job.php:271
+#: src/Database/Import_Job.php:228
+#: src/Database/Import_Job.php:275
 msgid "Unpacking …"
 msgstr "Wird entpackt …"
 
 #. translators: %s: error message
-#: src/Database/Import_Job.php:247
+#: src/Database/Import_Job.php:251
 #, php-format
 msgid "The download from GeoNames failed: %s"
 msgstr "Der Download von GeoNames ist fehlgeschlagen: %s"
 
-#: src/Database/Import_Job.php:258
+#: src/Database/Import_Job.php:262
 msgid "The downloaded file has an unexpected size."
 msgstr "Die geladene Datei hat eine unerwartete Größe."
 
-#: src/Database/Import_Job.php:265
+#: src/Database/Import_Job.php:269
 msgid "The download cannot be moved to the temporary folder."
 msgstr "Der Download kann nicht in den temporären Ordner verschoben werden."
 
-#: src/Database/Import_Job.php:293
+#: src/Database/Import_Job.php:297
 msgid "The ZIP file cannot be opened."
 msgstr "Die ZIP-Datei kann nicht geöffnet werden."
 
-#: src/Database/Import_Job.php:300
-#: src/Database/Import_Job.php:321
+#: src/Database/Import_Job.php:304
+#: src/Database/Import_Job.php:325
 msgid "The ZIP file does not contain the expected place data."
 msgstr "Die ZIP-Datei enthält nicht die erwarteten Ortsdaten."
 
-#: src/Database/Import_Job.php:331
+#: src/Database/Import_Job.php:335
 msgid "The place data cannot be unpacked."
 msgstr "Die Ortsdaten können nicht entpackt werden."
 
-#: src/Database/Import_Job.php:360
+#: src/Database/Import_Job.php:364
 msgid "The unpacked place data cannot be read."
 msgstr "Die entpackten Ortsdaten können nicht gelesen werden."
 
-#: src/Database/Import_Job.php:408
-#: src/Database/Import_Job.php:471
+#: src/Database/Import_Job.php:412
+#: src/Database/Import_Job.php:475
 msgid "Adding German and English place names …"
 msgstr "Deutsche und englische Ortsnamen werden ergänzt …"
 
 #. translators: %s: number of places
-#: src/Database/Import_Job.php:417
+#: src/Database/Import_Job.php:421
 #, php-format
 msgid "Importing places … %s so far"
 msgstr "Orte werden importiert … bisher %s"
 
-#: src/Database/Import_Job.php:437
+#: src/Database/Import_Job.php:441
 msgid "The bundled name list is missing."
 msgstr "Die mitgelieferte Namensliste fehlt."
 
-#: src/Database/Import_Job.php:477
+#: src/Database/Import_Job.php:481
 msgid "Activating the new place database …"
 msgstr "Die neue Ortsdatenbank wird aktiviert …"
 
-#: src/Database/Import_Job.php:492
+#: src/Database/Import_Job.php:496
 msgid "The import is incomplete. The previous place database stays active."
 msgstr "Der Import ist unvollständig. Die bisherige Ortsdatenbank bleibt aktiv."
 
-#: src/Database/Import_Job.php:496
+#: src/Database/Import_Job.php:500
 msgid "The new place database cannot be activated. The previous one stays active."
 msgstr "Die neue Ortsdatenbank kann nicht aktiviert werden. Die bisherige bleibt aktiv."
 
 #. translators: %s: number of places
-#: src/Database/Import_Job.php:515
+#: src/Database/Import_Job.php:519
 #, php-format
 msgid "Done. The place database now contains %s places."
 msgstr "Fertig. Die Ortsdatenbank enthält jetzt %s Orte."
@@ -1269,7 +1278,7 @@ msgstr "Fertig. %1$s von %2$s Ortsnamen wurden neu berechnet."
 msgid "Recalculating place names … %1$s of %2$s posts"
 msgstr "Ortsnamen werden neu berechnet … %1$s von %2$s Beiträgen"
 
-#: src/Places/GeoNames_Provider.php:101
+#: src/Places/GeoNames_Provider.php:102
 msgid "GeoNames (local place database)"
 msgstr "GeoNames (lokale Ortsdatenbank)"
 
@@ -1297,7 +1306,7 @@ msgid "Coordinates"
 msgstr "Koordinaten"
 
 #: src/Privacy/Exporter.php:149
-#: src/Settings/Settings_Page.php:240
+#: src/Settings/Settings_Page.php:241
 #: build/dashboard.js:10
 #: build/editor.js:7
 #: build/metabox.js:7
@@ -1305,7 +1314,7 @@ msgid "Precision"
 msgstr "Genauigkeit"
 
 #: src/Privacy/Exporter.php:153
-#: src/Settings/Settings_Page.php:279
+#: src/Settings/Settings_Page.php:280
 msgid "Source"
 msgstr "Quelle"
 
@@ -1394,7 +1403,7 @@ msgid "Done. %1$s and %2$s were reset, as well as the map points, statistics and
 msgstr "Fertig. %1$s und %2$s wurden zurückgesetzt, ebenso die Kartenpunkte, Statistiken und der Name des aktuellen Standorts."
 
 #: src/Rest/Cleanup_Controller.php:257
-#: src/Rest/Database_Controller.php:233
+#: src/Rest/Database_Controller.php:241
 msgid "Unknown task."
 msgstr "Unbekannte Aufgabe."
 
@@ -1418,11 +1427,11 @@ msgstr "Der Ort ist ungültig."
 msgid "The current location is switched off."
 msgstr "Der aktuelle Standort ist ausgeschaltet."
 
-#: src/Rest/Database_Controller.php:185
+#: src/Rest/Database_Controller.php:193
 msgid "An import is running. Cancel it first."
 msgstr "Ein Import läuft. Brich ihn zuerst ab."
 
-#: src/Rest/Database_Controller.php:189
+#: src/Rest/Database_Controller.php:197
 msgid "The base data could not be loaded. The previous place database stays active."
 msgstr "Die Basisdaten konnten nicht geladen werden. Die bisherige Ortsdatenbank bleibt aktiv."
 
@@ -1454,224 +1463,232 @@ msgstr "Sprache der Ortsnamen; leer für die GeoNames-Standardnamen. Standard: S
 msgid "Beginning of the place name."
 msgstr "Anfang des Ortsnamens."
 
-#: src/Settings/Settings_Page.php:190
+#: src/Settings/Settings_Page.php:191
 msgid "Places & Location"
 msgstr "Orte & Standort"
 
-#: src/Settings/Settings_Page.php:237
+#: src/Settings/Settings_Page.php:238
 msgid "Post types"
 msgstr "Inhaltstypen"
 
-#: src/Settings/Settings_Page.php:238
-#: src/Settings/Settings_Page.php:412
+#: src/Settings/Settings_Page.php:239
+#: src/Settings/Settings_Page.php:413
 msgid "Enabled post types"
 msgstr "Aktivierte Inhaltstypen"
 
-#: src/Settings/Settings_Page.php:243
+#: src/Settings/Settings_Page.php:244
 msgid "Storage precision"
 msgstr "Speichergenauigkeit"
 
-#: src/Settings/Settings_Page.php:250
+#: src/Settings/Settings_Page.php:251
 msgid "How precise coordinates are saved. Anything finer is discarded on save."
 msgstr "Wie genau Koordinaten gespeichert werden. Alles Feinere wird beim Speichern verworfen."
 
-#: src/Settings/Settings_Page.php:255
+#: src/Settings/Settings_Page.php:256
 msgid "Default output precision"
 msgstr "Standard-Ausgabegenauigkeit"
 
-#: src/Settings/Settings_Page.php:262
+#: src/Settings/Settings_Page.php:263
 msgid "How precise a location is shown, unless a post sets its own. It is never finer than the storage precision."
 msgstr "Wie genau ein Ort angezeigt wird, wenn ein Beitrag keine eigene Genauigkeit festlegt. Sie ist nie feiner als die Speichergenauigkeit."
 
-#: src/Settings/Settings_Page.php:266
+#: src/Settings/Settings_Page.php:267
 msgid "Output"
 msgstr "Ausgabe"
 
-#: src/Settings/Settings_Page.php:267
-#: src/Settings/Settings_Page.php:488
+#: src/Settings/Settings_Page.php:268
+#: src/Settings/Settings_Page.php:489
 msgid "Place name format"
 msgstr "Format des Ortsnamens"
 
-#: src/Settings/Settings_Page.php:268
-#: src/Settings/Settings_Page.php:508
+#: src/Settings/Settings_Page.php:269
+#: src/Settings/Settings_Page.php:509
 msgid "Schema.org"
 msgstr "Schema.org"
 
-#: src/Settings/Settings_Page.php:269
-#: src/Settings/Settings_Page.php:526
+#: src/Settings/Settings_Page.php:270
+#: src/Settings/Settings_Page.php:527
 msgid "Dashboard"
 msgstr "Dashboard"
 
-#: src/Settings/Settings_Page.php:292
+#: src/Settings/Settings_Page.php:293
 msgid "Precision of the current location"
 msgstr "Genauigkeit des aktuellen Standorts"
 
-#: src/Settings/Settings_Page.php:300
+#: src/Settings/Settings_Page.php:301
 msgid "How precise the current location is shown. It is never finer than the level stored when it was set."
 msgstr "Wie genau der aktuelle Standort angezeigt wird. Nie feiner als die Stufe, die beim Setzen gespeichert wurde."
 
-#: src/Settings/Settings_Page.php:305
+#: src/Settings/Settings_Page.php:306
 msgid "Period"
 msgstr "Frist"
 
-#: src/Settings/Settings_Page.php:316
+#: src/Settings/Settings_Page.php:317
 msgid "Uninstall"
 msgstr "Deinstallation"
 
-#: src/Settings/Settings_Page.php:317
-#: src/Settings/Settings_Page.php:544
+#: src/Settings/Settings_Page.php:318
+#: src/Settings/Settings_Page.php:545
 msgid "Location data"
 msgstr "Ortsdaten"
 
-#: src/Settings/Settings_Page.php:334
+#: src/Settings/Settings_Page.php:335
 msgid "General"
 msgstr "Allgemein"
 
-#: src/Settings/Settings_Page.php:336
+#: src/Settings/Settings_Page.php:337
 msgid "Statistics"
 msgstr "Statistik"
 
-#: src/Settings/Settings_Page.php:337
+#: src/Settings/Settings_Page.php:338
 msgid "Place database"
 msgstr "Ortsdatenbank"
 
-#: src/Settings/Settings_Page.php:338
+#: src/Settings/Settings_Page.php:339
 msgid "Advanced"
 msgstr "Erweitert"
 
-#: src/Settings/Settings_Page.php:343
+#: src/Settings/Settings_Page.php:344
 msgid "Settings sections"
 msgstr "Bereiche der Einstellungen"
 
-#: src/Settings/Settings_Page.php:361
+#: src/Settings/Settings_Page.php:362
 msgid "System status"
 msgstr "Systemstatus"
 
-#: src/Settings/Settings_Page.php:399
+#: src/Settings/Settings_Page.php:400
 msgid "Choose the post types that can have a location."
 msgstr "Wähle die Inhaltstypen, die einen Ort haben können."
 
-#: src/Settings/Settings_Page.php:428
+#: src/Settings/Settings_Page.php:429
 msgid "(recommended)"
 msgstr "(empfohlen)"
 
-#: src/Settings/Settings_Page.php:442
+#: src/Settings/Settings_Page.php:443
 msgid "Coarser levels protect your privacy: they show where you were, but not exactly where."
 msgstr "Gröbere Stufen schützen deine Privatsphäre: Sie zeigen, wo du warst, aber nicht genau wo."
 
-#: src/Settings/Settings_Page.php:483
+#: src/Settings/Settings_Page.php:484
 msgid "Locality, Country"
 msgstr "Ort, Land"
 
-#: src/Settings/Settings_Page.php:484
+#: src/Settings/Settings_Page.php:485
 msgid "Locality, Region, Country"
 msgstr "Ort, Region, Land"
 
-#: src/Settings/Settings_Page.php:495
+#: src/Settings/Settings_Page.php:496
 msgid "How automatic place names are built."
 msgstr "So werden automatische Ortsnamen gebildet."
 
-#: src/Settings/Settings_Page.php:511
+#: src/Settings/Settings_Page.php:512
 msgid "Add Schema.org data for public locations"
 msgstr "Schema.org-Daten für öffentliche Orte ausgeben"
 
-#: src/Settings/Settings_Page.php:513
+#: src/Settings/Settings_Page.php:514
 msgid "Helps search engines understand where a post was written. Private locations are never included."
 msgstr "Hilft Suchmaschinen zu verstehen, wo ein Beitrag entstanden ist. Private Orte werden nie ausgegeben."
 
-#: src/Settings/Settings_Page.php:529
+#: src/Settings/Settings_Page.php:530
 msgid "Show in “At a Glance”"
 msgstr "In „Auf einen Blick“ anzeigen"
 
-#: src/Settings/Settings_Page.php:531
+#: src/Settings/Settings_Page.php:532
 msgid "Adds the number of posts with a location and of countries to the dashboard widget, for everyone who can edit posts. No place names."
 msgstr "Zeigt die Zahl der Beiträge mit Ort und der Länder im Dashboard-Widget, für alle, die Beiträge bearbeiten dürfen. Ohne Ortsnamen."
 
-#: src/Settings/Settings_Page.php:547
+#: src/Settings/Settings_Page.php:548
 msgid "Also remove all location data when the plugin is deleted"
 msgstr "Beim Löschen auch alle Ortsdaten entfernen"
 
-#: src/Settings/Settings_Page.php:550
+#: src/Settings/Settings_Page.php:551
 msgid "Warning:"
 msgstr "Achtung:"
 
-#: src/Settings/Settings_Page.php:551
+#: src/Settings/Settings_Page.php:552
 msgid "The locations of all posts on this site are deleted permanently and cannot be restored. Location fields of other plugins stay untouched. Without this option, only the settings are removed."
 msgstr "Die Orte aller Beiträge dieser Website werden endgültig gelöscht und lassen sich nicht wiederherstellen. Ortsfelder anderer Plugins bleiben unberührt. Ohne diese Option werden nur die Einstellungen entfernt."
 
-#: src/Settings/Settings_Page.php:566
+#: src/Settings/Settings_Page.php:567
+msgid "Database"
+msgstr "Datenbank"
+
+#: src/Settings/Settings_Page.php:568
+msgid "MySQL or MariaDB. The place database is available."
+msgstr "MySQL oder MariaDB. Die Ortsdatenbank ist verfügbar."
+
+#: src/Settings/Settings_Page.php:573
 msgid "HTTPS"
 msgstr "HTTPS"
 
-#: src/Settings/Settings_Page.php:567
+#: src/Settings/Settings_Page.php:574
 msgid "This site uses HTTPS."
 msgstr "Diese Website nutzt HTTPS."
 
-#: src/Settings/Settings_Page.php:568
+#: src/Settings/Settings_Page.php:575
 msgid "This site does not use HTTPS. Browsers only share the device location over HTTPS."
 msgstr "Diese Website nutzt kein HTTPS. Browser geben den Standort des Geräts nur über HTTPS weiter."
 
-#: src/Settings/Settings_Page.php:572
+#: src/Settings/Settings_Page.php:579
 msgid "PHP extension exif"
 msgstr "PHP-Erweiterung exif"
 
-#: src/Settings/Settings_Page.php:573
+#: src/Settings/Settings_Page.php:580
 msgid "Available. Locations can be read from photos."
 msgstr "Verfügbar. Orte können aus Fotos gelesen werden."
 
-#: src/Settings/Settings_Page.php:574
+#: src/Settings/Settings_Page.php:581
 msgid "Not available. Locations cannot be read from photos."
 msgstr "Nicht verfügbar. Orte können nicht aus Fotos gelesen werden."
 
-#: src/Settings/Settings_Page.php:578
+#: src/Settings/Settings_Page.php:585
 msgid "ZipArchive"
 msgstr "ZipArchive"
 
-#: src/Settings/Settings_Page.php:579
+#: src/Settings/Settings_Page.php:586
 msgid "Available. The place database is unpacked with ZipArchive."
 msgstr "Verfügbar. Die Ortsdatenbank wird mit ZipArchive entpackt."
 
-#: src/Settings/Settings_Page.php:580
+#: src/Settings/Settings_Page.php:587
 msgid "Not available. The place database is unpacked with PclZip, which is slower."
 msgstr "Nicht verfügbar. Die Ortsdatenbank wird mit PclZip entpackt, das ist langsamer."
 
-#: src/Settings/Settings_Page.php:584
+#: src/Settings/Settings_Page.php:591
 msgid "Uploads folder"
 msgstr "Upload-Ordner"
 
-#: src/Settings/Settings_Page.php:585
+#: src/Settings/Settings_Page.php:592
 msgid "Writable. The place database can be downloaded."
 msgstr "Beschreibbar. Die Ortsdatenbank kann geladen werden."
 
-#: src/Settings/Settings_Page.php:586
+#: src/Settings/Settings_Page.php:593
 msgid "Not writable. The full place database cannot be downloaded; use WP-CLI with --file instead."
 msgstr "Nicht beschreibbar. Die vollständige Ortsdatenbank kann nicht geladen werden; nutze stattdessen WP-CLI mit --file."
 
-#: src/Settings/Settings_Page.php:598
+#: src/Settings/Settings_Page.php:605
 msgid "OK"
 msgstr "OK"
 
-#: src/Settings/Settings_Page.php:598
+#: src/Settings/Settings_Page.php:605
 msgid "Notice"
 msgstr "Hinweis"
 
-#: src/Settings/Settings_Page.php:604
+#: src/Settings/Settings_Page.php:611
 msgid "max_execution_time"
 msgstr "max_execution_time"
 
-#: src/Settings/Settings_Page.php:608
+#: src/Settings/Settings_Page.php:615
 msgid "unlimited"
 msgstr "unbegrenzt"
 
 #. translators: %d: seconds
-#: src/Settings/Settings_Page.php:611
+#: src/Settings/Settings_Page.php:618
 #, php-format
 msgid "%d second"
 msgid_plural "%d seconds"
 msgstr[0] "%d Sekunde"
 msgstr[1] "%d Sekunden"
 
-#: src/Settings/Settings_Page.php:617
+#: src/Settings/Settings_Page.php:624
 msgid "Information only: the import works in steps of about 10 seconds."
 msgstr "Nur zur Info: Der Import arbeitet in Schritten von etwa 10 Sekunden."
 

@@ -19,6 +19,7 @@ package-lock.json
 .phpunit.cache
 .DS_Store
 CLAUDE.md
+CLAUDE.local.md
 README.md
 composer.json
 composer.lock

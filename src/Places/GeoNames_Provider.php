@@ -9,6 +9,7 @@ declare(strict_types=1);
 
 namespace HejChris\Location\Places;
 
+use HejChris\Location\Database\Engine;
 use HejChris\Location\Database\Schema;
 use HejChris\Location\Database\Search_Key;
 use HejChris\Location\Database\Status;
@@ -130,7 +131,9 @@ final class GeoNames_Provider implements Provider {
 		$lang  = Language::sanitize( $lang ) ?? '';
 		$limit = max( 1, min( self::MAX_RESULTS, $limit ) );
 
-		if ( mb_strlen( $key ) < self::MIN_QUERY ) {
+		// Empty, not an error: without the place database (SQLite) the editor
+		// still works, places are just not found.
+		if ( mb_strlen( $key ) < self::MIN_QUERY || ! Engine::is_supported() ) {
 			return array();
 		}
 
@@ -210,7 +213,7 @@ final class GeoNames_Provider implements Provider {
 	 * @return Place|null
 	 */
 	public function reverse( float $lat, float $lng, string $lang, Precision $precision ): ?Place {
-		if ( ! is_finite( $lat ) || ! is_finite( $lng ) || abs( $lat ) > 90 || abs( $lng ) > 180 ) {
+		if ( ! is_finite( $lat ) || ! is_finite( $lng ) || abs( $lat ) > 90 || abs( $lng ) > 180 || ! Engine::is_supported() ) {
 			return null;
 		}
 
@@ -268,7 +271,7 @@ final class GeoNames_Provider implements Provider {
 	 * @return Place|null
 	 */
 	public function get( string $id, string $lang ): ?Place {
-		if ( 1 !== preg_match( '/^[1-9][0-9]{0,19}$/', $id ) ) {
+		if ( 1 !== preg_match( '/^[1-9][0-9]{0,19}$/', $id ) || ! Engine::is_supported() ) {
 			return null;
 		}
 

@@ -71,6 +71,10 @@ final class Base_Importer {
 	 * @return bool
 	 */
 	public function import_and_swap(): bool {
+		if ( ! Engine::is_supported() ) {
+			return false;
+		}
+
 		try {
 			Schema::create_new_tables();
 

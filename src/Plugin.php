@@ -33,6 +33,7 @@ use HejChris\Location\Current\Post_Listener;
 use HejChris\Location\Current\Renderer;
 use HejChris\Location\Current\Shortcode;
 use HejChris\Location\Current\Store;
+use HejChris\Location\Database\Engine;
 use HejChris\Location\Database\Upgrader;
 use HejChris\Location\Editor\Assets;
 use HejChris\Location\Editor\Meta_Box;
@@ -156,9 +157,18 @@ final class Plugin {
 		}
 
 		if ( defined( 'WP_CLI' ) && WP_CLI ) {
-			\WP_CLI::add_command( 'hej-location db', Db_Command::class );
-			\WP_CLI::add_command( 'hej-location places', Places_Command::class );
-			\WP_CLI::add_command( 'hej-location names', Names_Command::class );
+			// Without the place database these commands have nothing to work on;
+			// a clear error beats empty results or failed SQL.
+			$place_database = array(
+				'before_invoke' => static function (): void {
+					if ( ! Engine::is_supported() ) {
+						\WP_CLI::error( Engine::notice() );
+					}
+				},
+			);
+			\WP_CLI::add_command( 'hej-location db', Db_Command::class, $place_database );
+			\WP_CLI::add_command( 'hej-location places', Places_Command::class, $place_database );
+			\WP_CLI::add_command( 'hej-location names', Names_Command::class, $place_database );
 			\WP_CLI::add_command( 'hej-location adopt', Adopt_Command::class );
 			\WP_CLI::add_command( 'hej-location current', Current_Command::class );
 			\WP_CLI::add_command( 'hej-location map', Map_Command::class );

@@ -11,6 +11,7 @@ namespace HejChris\Location\Rest;
 
 use HejChris\Location\Admin\Database_Section;
 use HejChris\Location\Database\Base_Importer;
+use HejChris\Location\Database\Engine;
 use HejChris\Location\Database\Import_Job;
 use HejChris\Location\Database\Overview;
 use HejChris\Location\Jobs\Jobs;
@@ -54,6 +55,13 @@ final class Database_Controller {
 	 * @return void
 	 */
 	public function register_routes(): void {
+		// Without the place database there is nothing to show or import, so
+		// the routes do not exist at all (checked here, not on plugins_loaded,
+		// so the filter of Engine::is_supported() is in place).
+		if ( ! Engine::is_supported() ) {
+			return;
+		}
+
 		$permission = array( $this, 'can_manage' );
 
 		register_rest_route(
