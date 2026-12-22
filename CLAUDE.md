@@ -15,8 +15,9 @@ on WordPress.org. Works per site; may be network-activated on multisite.
   - The output precision is never finer than the storage precision:
     `Precision::coarser()` wins. It compares the fixed order `rank()`
     (exact < locality < region < country), never the filterable `decimals()`.
-- Privacy first: missing `geo_public` means private. Exact coordinates are
-  never output anywhere (REST, front end, Schema.org).
+- Privacy first: missing `geo_public` means private. `_hej_location_exact` is
+  never output anywhere (REST, front end, Schema.org). Public output uses `geo_*` at the
+  output precision (default locality), which is exact only if "Exact" is chosen.
 - `geo_*` follow the WordPress Geodata convention and are shared with other
   code (the plugin HEJ Microblog, Simple Location).
   `Meta_Registry` registers them on `init` priority 25 only where no one else

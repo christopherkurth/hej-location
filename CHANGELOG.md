@@ -7,6 +7,40 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.0.2] - 2026-12-22
+
+Corrections to texts for the WordPress.org submission. Several texts said that exact coordinates
+are never published. That is the default, but not a rule: the output precision "Exact" can be
+chosen as the default in the settings or for a single post, and then the public outputs of a
+public location carry its coordinates to six decimals. Only texts change: no changes to behaviour
+or data on update.
+
+### Fixed
+
+- The suggested privacy policy text no longer says the exact coordinates are "never shown". It
+  now says that a public location is shown at the precision chosen for it (by default the town)
+  and that exact coordinates are only published with the precision "Exact". Site owners who copied
+  the old text into their privacy policy should check it. German translation updated.
+- readme.txt: the FAQ "Are exact coordinates ever published?", the short description and the
+  description now describe the default (Locality) and when exact coordinates go out; the section
+  Privacy names the default output precision.
+- The help text of "Precision" in the block editor and the classic meta box said "The exact
+  coordinates are never shown." It now says that "Exact" publishes the exact coordinates if the
+  location is public. The dashboard widget for the current location keeps the old text, which is
+  right there: the current location only goes out as a name and grid positions. The component
+  `Suggestion` chooses the text by a new prop `context` (`post` or `current`). German translation
+  updated.
+- README.md: the introduction, the table of the public package, the REST row and the section
+  Privacy say the same; the status line names 1.0.2.
+- Code comments (`Public_Location`, `Meta_Registry`, `Post_Field`, the editor store) and CLAUDE.md:
+  what is never output is `_hej_location_exact`; public output uses `geo_*` at the output
+  precision, which is exact only if "Exact" is chosen.
+
+### Added
+
+- readme.txt: a section "Source code" that points to the human-readable JavaScript source in
+  `src-js/` of the public repository and how to build `build/` (`npm ci`, `npm run build`).
+
 ## [1.0.1] - 2026-12-22
 
 Adjustment to HEJ Microblog, which is now a standalone plugin instead of a theme module. From
@@ -631,7 +665,9 @@ meta fields. No data changes on update from 0.10.0.
 - German translation (de_DE).
 - Development tools: PHPCS (WPCS 3), PHPStan level 6, GitHub Actions workflow.
 
-[Unreleased]: https://github.com/christopherkurth/hej-location/compare/1.0.0...HEAD
+[Unreleased]: https://github.com/christopherkurth/hej-location/compare/1.0.2...HEAD
+[1.0.2]: https://github.com/christopherkurth/hej-location/compare/1.0.1...1.0.2
+[1.0.1]: https://github.com/christopherkurth/hej-location/compare/1.0.0...1.0.1
 [1.0.0]: https://github.com/christopherkurth/hej-location/compare/0.10.0...1.0.0
 [0.10.0]: https://github.com/christopherkurth/hej-location/compare/0.9.0...0.10.0
 [0.9.0]: https://github.com/christopherkurth/hej-location/compare/0.8.0...0.9.0

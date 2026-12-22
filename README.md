@@ -6,9 +6,10 @@
 # HEJ Location
 
 Attaches locations to posts of any post type, keeps a current location per site and shows the places as a dot map.
-Privacy comes first: precise coordinates are never shown, and a location is private unless it is marked public.
+Privacy comes first: a location is private unless it is marked public, and a public location is shown at the town level by default.
+Exact coordinates only go out if you choose the output precision "Exact" for a public location.
 
-> **Status: stable (1.0.0).** The first stable version; see `CHANGELOG.md` for what each
+> **Status: stable (1.0.2).** Stable since 1.0.0; see `CHANGELOG.md` for what each
 > version added. On SQLite the place database is switched off for now (see
 > [Requirements](#requirements)); everything else works there.
 
@@ -588,11 +589,11 @@ type, `geo_public` is `1`, the post is published and has no password. Then:
 | `name` | `geo_address`, as stored or typed (the format "as in the settings") |
 | `place`, `region`, `country`, `country_code` | from `Place_Parts`, never finer than the output precision; `null` where unknown |
 | `precision` | `exact`, `locality`, `region` or `country` |
-| `latitude`, `longitude` | `geo_*` at the output precision, never exact; `null` at precision country |
+| `latitude`, `longitude` | `geo_*` at the output precision, never `_hej_location_exact`; exact coordinates only if the output precision is `exact`; `null` at precision country |
 
 | Output | Fields | Rules |
 |---|---|---|
-| REST `wp/v2/<type>` field `hej_location` | the package | enabled types in REST, contexts `view`/`embed`/`edit`, `null` if not public; also with `_fields=hej_location`; read-only. Exact coordinates only through `hej-location/v1` for editors. |
+| REST `wp/v2/<type>` field `hej_location` | the package | enabled types in REST, contexts `view`/`embed`/`edit`, `null` if not public; also with `_fields=hej_location`; read-only. `_hej_location_exact` only through `hej-location/v1` for editors. |
 | Microformats in the block "Post location" (block, Bricks element) | `p-location h-adr`: `p-name`, `p-locality`, `p-region`, `p-country-name`, `p-latitude`, `p-longitude` | only with a package; the Bricks tag `{hej_location}` stays plain text, nothing is added to `the_content` |
 | Schema.org through SEOPress PRO | `contentLocation`: `Place` with `name`, `address` (`PostalAddress`: `addressLocality`, `addressRegion`, `addressCountry` as ISO code), `geo` (`GeoCoordinates`) | setting "Schema.org" on, single view of the queried post, only into an existing Article schema; no JSON-LD of its own |
 | ActivityPub | `location`: `{ type: Place, name, latitude, longitude }` | coordinates only where the package has them (country: name only), `null` if not public; foreign `geo_*` see below |
@@ -727,8 +728,8 @@ wp hej-location cleanup <null-island|duplicates|caches|all> [--dry-run] [--all-p
 
 ## Privacy
 
-- Settings → Privacy → Policy Guide gets a suggested text (translated): exact coordinates stay
-  internal, what becomes public at the output precision (name, coordinates, REST, ActivityPub,
+- Settings → Privacy → Policy Guide gets a suggested text (translated): stored coordinates are used
+  internally, exact ones only go out with the output precision exact, what becomes public at the output precision (name, coordinates, REST, ActivityPub,
   Schema.org, microformats), the current location, GPS data of photos, and the one-time GeoNames
   download (IP address of the server).
 - Personal data export (`wp_privacy_personal_data_exporters`): the current location of the

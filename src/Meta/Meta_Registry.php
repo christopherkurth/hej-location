@@ -22,9 +22,9 @@ defined( 'ABSPATH' ) || exit;
  * The meta keys live here as constants, so the repository and the
  * uninstaller use exactly the same names.
  *
- * None of the fields is shown in the REST API in 0.1.0. A later stage adds a
- * dedicated output that only contains public locations and never the exact
- * coordinates.
+ * None of the fields is shown in the REST API. Public locations go out through
+ * Location\Public_Location, which reads geo_* at the output precision and
+ * never _hej_location_exact.
  */
 final class Meta_Registry {
 
