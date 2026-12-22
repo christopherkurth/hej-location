@@ -7,6 +7,46 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.0.0] - 2026-12-22
+
+The first stable version. From here on, the plugin follows Semantic Versioning for its public
+interface: hooks (`hej_location_…`), the PHP API, the REST routes, shortcodes, blocks and the
+meta fields. No data changes on update from 0.10.0.
+
+### Summary
+
+- Locations for posts of any enabled post type: block editor panel and classic meta box, from
+  the device, from photo GPS, from the local place search or as coordinates; adoption of existing
+  Geodata.
+- Privacy first: storage and output precision (exact, locality, region, country), private unless
+  marked public, exact coordinates never leave the site; one source for everything that goes out
+  (REST field, microformats, Schema.org through SEOPress, ActivityPub).
+- Local place database from GeoNames (base data bundled, full version on request), shared by the
+  network; no external requests otherwise.
+- Current location per site with follow model for multisite, dashboard widget and shortcode.
+- Dot maps as SVG with country borders, legend, colours and a live current location; blocks,
+  shortcodes, classic widgets and Bricks elements and tags.
+- Statistics with an admin map, "At a Glance", cleanup tools with dry run, privacy policy text,
+  personal data export and erasure, WP-CLI commands.
+
+### Added
+
+- SQLite is caught cleanly: on WordPress with SQLite (SQLite Database Integration, WordPress
+  Playground) the place database is switched off as a whole (`Database\Engine`). No tables, no
+  import or swap, the REST routes `database/…` and `names/…` are not registered, the WP-CLI
+  commands `db`, `places` and `names` stop with a clear message, place search and reverse search
+  answer empty without an error. The tab Place database and the system status say "The place
+  database needs MySQL or MariaDB. SQLite will be supported in one of the next versions."
+  Coordinates by hand, maps, the current location and everything else work. Filter
+  `hej_location_place_database_supported` may only switch the place database off.
+- `readme.txt`: requirements (MySQL 5.7+ or MariaDB 10.3+ for the place database) and an FAQ entry
+  on SQLite and the WordPress Playground.
+
+### Known limitations
+
+- No place database on SQLite yet (planned for one of the next versions): places are not found by name and
+  coordinates get no automatic place name there.
+
 ## [0.10.0] - 2026-12-22
 
 ### Changed
@@ -565,7 +605,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - German translation (de_DE).
 - Development tools: PHPCS (WPCS 3), PHPStan level 6, GitHub Actions workflow.
 
-[Unreleased]: https://github.com/christopherkurth/hej-location/compare/0.10.0...HEAD
+[Unreleased]: https://github.com/christopherkurth/hej-location/compare/1.0.0...HEAD
+[1.0.0]: https://github.com/christopherkurth/hej-location/compare/0.10.0...1.0.0
 [0.10.0]: https://github.com/christopherkurth/hej-location/compare/0.9.0...0.10.0
 [0.9.0]: https://github.com/christopherkurth/hej-location/compare/0.8.0...0.9.0
 [0.8.0]: https://github.com/christopherkurth/hej-location/compare/0.7.0...0.8.0

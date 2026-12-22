@@ -37,6 +37,10 @@ on WordPress.org. Works per site; may be network-activated on multisite.
   coordinates included) and are saved with the post (`editor.savePost`), never immediately.
 - `Location_Input` is the one validation for REST and the classic meta box;
   `Legacy_Geo` the one rule set for adopting foreign `geo_*`.
+- SQLite: `Database\Engine::is_supported()` is the one check (DB_ENGINE, SQLITE_DB_DROPIN_VERSION or
+  the `$wpdb` class; filter `hej_location_place_database_supported` may only switch off). Without it:
+  no tables, import or swap, no `database/…`/`names/…` routes, CLI `db`/`places`/`names` stop,
+  search/reverse answer empty, tab and system status show `Engine::notice()`. Everything else works.
 - The place database is shared by the network. `Upgrader` imports base data only into
   empty tables or over explicit, outdated `base` data no larger than `Status::base_limit()`;
   a lost status is rebuilt (`Status::reconstruct()`). When faking the status in tests, still
@@ -123,9 +127,9 @@ on WordPress.org. Works per site; may be network-activated on multisite.
 
 ## Commands
 
-PHP: Homebrew CLI PHP works for Composer. WP-CLI needs MAMP's PHP:
-`/Applications/MAMP/bin/php/php8.4.27/bin/php /opt/homebrew/bin/wp --url=https://wpmu-ckx.local:8890/chku/`
-(Site 2 = DE, Site 3 = EN).
+Development runs on a local multisite. The exact WP-CLI command (PHP binary, `--url`), the site
+numbers and which sites hold real data are in `CLAUDE.local.md` (gitignored, never shipped); read it
+before running WP-CLI.
 
 - `composer lint` / `composer lint:fix` — PHPCS (WPCS 3 + PHPCompatibility)
 - `composer analyse` — PHPStan level 6
@@ -144,15 +148,15 @@ PHP: Homebrew CLI PHP works for Composer. WP-CLI needs MAMP's PHP:
 - `wp eval-file tests/microformats.php [<post-id>…] --use-include` — parses the block's microformats with
   php-mf2 (dev dependency `mf2/mf2`)
 - `wp hej-location current get|set|clear` — current location per site (`--url`)
-- Test posts on Site 2 only as `post` (ActivityPub federates `hej_micro` there); Site 7 has SEOPress
-  instant indexing automation enabled, so do not publish test posts there.
+- Test posts only where `CLAUDE.local.md` allows them (ActivityPub and SEOPress automations run on
+  some sites).
 - `composer build-data` — rebuilds `data/` from GeoNames (dev only, cache in `.cache/geonames/`)
 - `composer build-map` — rebuilds the map raster in `data/` from Natural Earth (dev only, cache in
   `.cache/naturalearth/`; needs `build-data` once)
 - `wp hej-location map render --region=… --output=tests/output/x.svg|.html`, `map stats`, `map flush`
   (`tests/output/` is gitignored)
 - `wp hej-location cleanup <null-island|duplicates|caches|all> [--dry-run] [--all-post-types] [--yes]`
-  (on Site 2 only `--dry-run`; the user runs real cleanups)
+  (on sites with real data only `--dry-run`; the user runs real cleanups)
 - `composer screenshots` (`bin/screenshots/run.sh [setup|capture|teardown]`) — WordPress.org screenshots into
   `.wordpress-org/` via a temporary multisite site `/screenshots/` (guard mu-plugin, deleted afterwards with proof);
   the Playground blueprint waits for SQLite support of the place database
@@ -180,7 +184,7 @@ Any other action that checks out the repository itself needs the same workaround
   of `package-lock.json`; `bin/check-version.sh` must pass, and `CHANGELOG.md` needs the section (it is the
   release text). `readme.txt` gets a shortened changelog entry and an upgrade notice.
 - Tags are annotated (`git tag -a <ver> -m "…"`), pushed by the user. `release.yml` makes a GitHub release
-  (pre-release below 1.0.0) and nothing else: no workflow deploys to WordPress.org.
+  (pre-release below 1.0.0, normal release from 1.0.0) and nothing else: no workflow deploys to WordPress.org.
 - WordPress.org is released by hand through SVN (README "Releasing to WordPress.org (manual SVN)"):
   `bin/check-version.sh` green first, `dist/hej-location/` → `trunk/` (`rsync --delete`), `.wordpress-org/*`
   (without its README) → `assets/`, `svn add`/`rm`, `svn cp trunk tags/<ver>`, check Stable tag, `svn ci`.
@@ -210,5 +214,8 @@ Any other action that checks out the repository itself needs the same workaround
 
 - Git is done by the user: no commits, branches or pushes.
 - Do not edit `vendor/`. Do not add dependencies without asking.
-- Never run the uninstaller against Site 2: it has real `geo_*` data.
+- Never run the uninstaller against a site with real `geo_*` data (see `CLAUDE.local.md`).
+- Keep personal details out of tracked files: no real place names of the user, post IDs, local
+  paths or hostnames; examples use neutral places (Lisbon, Berlin …). Local details go to
+  `CLAUDE.local.md`.
 - Commit messages: Conventional Commits, no Co-Authored-By trailer.

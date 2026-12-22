@@ -104,6 +104,10 @@ final class Import_Job implements Job {
 	 * @throws RuntimeException If an argument is invalid.
 	 */
 	public function start( array $args ): array {
+		if ( ! Engine::is_supported() ) {
+			throw new RuntimeException( esc_html( Engine::notice() ) );
+		}
+
 		$dataset = isset( $args['dataset'] ) && is_string( $args['dataset'] ) ? $args['dataset'] : 'cities500';
 
 		if ( ! isset( self::DATASETS[ $dataset ] ) ) {

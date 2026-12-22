@@ -8,23 +8,33 @@
 Attaches locations to posts of any post type, keeps a current location per site and shows the places as a dot map.
 Privacy comes first: precise coordinates are never shown, and a location is private unless it is marked public.
 
-> **Status: 0.x – in development, private.** 0.1.0 laid the foundation (data model,
-> settings, uninstall, translations). 0.2.0 added the local place database with search
-> and reverse search. 0.3.0 adds entering locations in the block editor and the classic
-> editor; 0.3.1 makes its summary compact. 0.4.0 adds the current location with a
-> dashboard widget, a follow model for multisite and the shortcode `[hej_location_current]`.
-> 0.5.0 adds the dot map (`[hej_location_map]`, `hej_location_map()`). 0.6.0 adds blocks,
-> Bricks elements and dynamic tags, classic widgets, the post location, map colours, a legend
-> and the live current location on maps; 0.6.1 copes with a checkout without JS build. 0.7.0 gives
-> public locations to the outside: REST field, microformats, Schema.org through SEOPress and
-> ActivityPub, all from one source (`Location\Public_Location`). 0.8.0 adds statistics, cleanup
-> and privacy tools. 0.9.0 draws country borders on the dot map, as a narrow gap or a darker line by scale.
-> 0.10.0 renames all hooks from `hej_location/…` to `hej_location_…`.
+> **Status: stable (1.0.0).** The first stable version; see `CHANGELOG.md` for what each
+> version added. On SQLite the place database is switched off for now (see
+> [Requirements](#requirements)); everything else works there.
 
 ## Requirements
 
 - WordPress 6.7 or later (single site or multisite; per site, network activation allowed)
-- PHP 8.3 or later
+- PHP 8.3 or later (optional: `exif` for locations from photos, `ZipArchive` for faster unpacking)
+- MySQL 5.7+ or MariaDB 10.3+ for the place database (indexes over `utf8mb4` columns of 200
+  characters need large index prefixes, the default since these versions)
+
+**SQLite** (SQLite Database Integration, WordPress Playground): the place database is switched
+off as a whole (`Database\Engine`, the one check). No tables, no import or swap, the REST routes
+`database/…` and `names/…` are not registered, the WP-CLI commands `db`, `places` and `names` stop
+with a message, place search and reverse search answer empty without an error. The tab Place
+database and the system status say so. Coordinates by hand, device and photo GPS, typed place
+names, maps, the current location and all outputs work. Full SQLite support is planned for one of
+the next versions. The filter `hej_location_place_database_supported` may only switch the place
+database off.
+
+## Installation
+
+- **GitHub:** download `hej-location-<version>.zip` from the
+  [releases](https://github.com/christopherkurth/hej-location/releases) and upload it under
+  Plugins → Add New → Upload Plugin (it contains the built JavaScript; a plain checkout of the
+  repository needs `npm ci && npm run build` first).
+- **WordPress.org:** coming soon.
 
 ## Local development
 
@@ -59,7 +69,7 @@ Release build (the same script as in CI, see "Releases"):
 ```sh
 composer release                    # npm ci, npm run build, bin/build-release.sh → dist/hej-location-<version>.zip
 bin/build-release.sh --dir-only     # only dist/hej-location/ (for Plugin Check)
-bin/check-version.sh 0.8.0          # header, constant, readme.txt, package.json and lock agree
+bin/check-version.sh 1.0.0          # header, constant, readme.txt, package.json and lock agree
 wp plugin check "$PWD/dist/hej-location" --slug=hej-location   # Plugin Check on the release files
 ```
 
@@ -70,7 +80,7 @@ wp eval-file tests/search-ranking.php --use-include
 ```
 
 Microformats check of the block "Post location" (needs `composer install` for the dev dependency
-`mf2/mf2`; post IDs optional, default 27063 of the development site):
+`mf2/mf2`; post IDs optional, default a private test post of the development site):
 
 ```sh
 wp eval-file tests/microformats.php [<post-id>…] --use-include
@@ -143,14 +153,15 @@ runs `WordPress/plugin-check-action` on the release folder, which needs no check
 2. Merge into `main`, then push an annotated tag, as for every version:
 
    ```sh
-   git tag -a 0.8.0 -m "HEJ Location 0.8.0"
-   git push origin 0.8.0
+   git tag -a 1.0.0 -m "HEJ Location 1.0.0"
+   git push origin 1.0.0
    ```
 
 3. `release.yml` runs on tags `major.minor.patch`: SHA-256 checkout, version check (stops on any
    difference), `npm ci && npm run build`, `bin/build-release.sh` (files by `.distignore`, folder
    `hej-location/` in the ZIP, stops at 10 MB), and a GitHub release with the ZIP and the
-   `CHANGELOG.md` section as text. Versions below 1.0.0 are pre-releases.
+   `CHANGELOG.md` section as text. Versions below 1.0.0 are pre-releases; from 1.0.0 on they are
+   normal releases.
 4. WordPress.org: by hand, see below. No workflow deploys to SVN.
 
 ## Screenshots
@@ -228,7 +239,7 @@ Post meta (only for post types enabled in the settings):
 |---|---|
 | `_hej_location_exact` | `{ lat, lng }` in the **storage precision** (setting, default exact) |
 | `geo_latitude`, `geo_longitude` | Coordinates in the post's **output precision** only |
-| `geo_address` | Place name, e.g. "Jena, Germany" |
+| `geo_address` | Place name, e.g. "Lisbon, Portugal" |
 | `geo_public` | `1` public, `0` private, missing = private |
 | `_hej_location_country` | ISO 3166-1 alpha-2 country code |
 | `_hej_location_precision` | Output precision: `exact`, `locality`, `region`, `country` |
@@ -305,7 +316,7 @@ PHP extension `exif`, images give no GPS data.
 
 The post list (edit.php) of enabled post types shows a map marker behind the title, as a post
 state: filled for a public location, outline for a private one, nothing without a location.
-Screen readers read "Location (public): Jena, Thuringia, Germany" (or "private") instead of
+Screen readers read "Location (public): Lisbon, Lisbon District, Portugal" (or "private") instead of
 the icon; the tooltip shows place and visibility. Private locations show only to users who
 may edit the post. Since WordPress 6.9 the marker follows the title or the other states with
 a space (filter `post_states_html`); before, core's " — " stays. The meta cache that
@@ -364,7 +375,7 @@ locality) of the source and the showing site. The name is looked up per site in 
 name format (cached in the transient `hej_location_current_name`, keyed by revision and set time
 of the state); a typed name is shown as typed on every site, but only at the stored level.
 
-**Period.** 1–24 hours (default 24) after `event_at`; then "Last in Jena, Germany · 2 days ago",
+**Period.** 1–24 hours (default 24) after `event_at`; then "Last in Lisbon, Portugal · 2 days ago",
 or nothing in the mode "Hide" (then the public answer contains nothing either).
 
 **Follow model (multisite).** Each site has its own current location, or follows one other site
@@ -424,13 +435,13 @@ rounded to its public level first and never drawn at the level country.
 **Levels.** Logarithmic and relative to the strongest dot of the map, which always gets
 level 4: `1 + floor(3 · ln(n) / ln(max))`. Return fixed thresholds through
 `hej_location_map_level` if you prefer. A dot with several places is named after the most
-frequent one, or "Jena, Weimar and 2 more".
+frequent one, or "Lisbon, Sintra and 2 more".
 
 **Markup.** `<figure class="hej-location-map">` with an `<svg>` (`viewBox`, `width: 100%`,
 `role="group"` named by `aria-label` and described by its `<desc>`; no `<title>` on the map
 itself, which browsers would show as a tooltip over the whole area). The land is one
 `<path>` of zero-length segments with round caps (a dot each, about 8 bytes per dot); the
-highlighted dots are `<circle>` elements with `role="img"`, `aria-label` ("Jena, Germany ·
+highlighted dots are `<circle>` elements with `role="img"`, `aria-label` ("Lisbon, Portugal ·
 12 posts") and a `<title>` as tooltip without JavaScript. Below it a visually hidden list
 (class `hej-location-visually-hidden`, defined in `map.css`, not the theme's
 `screen-reader-text`) repeats all places. A world map is about 23 KB (`fine` 45 KB); shaded
@@ -538,10 +549,10 @@ password there is no output at all, not even an empty container.
 
 ```html
 <span class="hej-location-post"><svg class="hej-location-post__icon" aria-hidden="true">…</svg>
-<span class="hej-location-visually-hidden">Location: </span><span class="hej-location-post__name p-location h-adr"><span class="p-name">Jena, Thuringia, Germany</span>
-<data class="p-locality" value="Jena"></data><data class="p-region" value="Thuringia"></data>
-<data class="p-country-name" value="Germany"></data><data class="p-latitude" value="50.93"></data>
-<data class="p-longitude" value="11.59"></data></span></span>
+<span class="hej-location-visually-hidden">Location: </span><span class="hej-location-post__name p-location h-adr"><span class="p-name">Lisbon, Lisbon District, Portugal</span>
+<data class="p-locality" value="Lisbon"></data><data class="p-region" value="Lisbon District"></data>
+<data class="p-country-name" value="Portugal"></data><data class="p-latitude" value="38.72"></data>
+<data class="p-longitude" value="-9.14"></data></span></span>
 ```
 
 The microformats (`p-location h-adr`) come from `Public_Location` (see [What goes out](#what-goes-out)).
@@ -755,6 +766,7 @@ data (CC BY 4.0): searching and reverse search never contact another server.
 - After a database update the settings page suggests recalculating the automatic place
   names of the site (only names with origin `auto` are rewritten).
 - On uninstall the database is always removed: it holds no user data.
+- Needs MySQL or MariaDB; on SQLite it is switched off (see [Requirements](#requirements)).
 
 Place data: GeoNames (geonames.org), CC BY 4.0.
 
@@ -870,6 +882,7 @@ Hooks of other code (`hej_micro/…`, WordPress, Bricks, SEOPress, ActivityPub) 
 | `hej_location_format_address` | filter | `string $address`, `Place $place`, `string $format` |
 | `hej_location_place_language` | filter | `string $lang`, `string $locale` – only `de`, `en`, `''` accepted |
 | `hej_location_database_updated` | action | `string $dataset` – after the place database was replaced |
+| `hej_location_place_database_supported` | filter | `bool $supported` – may only switch the place database off (default: off on SQLite; since 1.0.0) |
 | `hej_location_jobs` | filter | `array<string, Job> $jobs` |
 | `hej_location_job_time_budget` | filter | `int $seconds` per job step (1–60, default 10) |
 | `hej_location_uninstalled` | action | – (after the per-site cleanup) |
@@ -898,7 +911,7 @@ PHP API:
 use HejChris\Location\Location\{ Location, Precision, Name_Origin, Source, Repository };
 
 $repository = new Repository();
-$repository->save( $post_id, new Location( 50.927, 11.589, 'Jena, Germany', 'DE', Precision::LOCALITY, Name_Origin::AUTO, Source::DEVICE, true ) );
+$repository->save( $post_id, new Location( 38.717, -9.139, 'Lisbon, Portugal', 'PT', Precision::LOCALITY, Name_Origin::AUTO, Source::DEVICE, true ) );
 $location = $repository->get( $post_id ); // ?Location
 ```
 

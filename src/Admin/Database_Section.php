@@ -9,6 +9,7 @@ declare(strict_types=1);
 
 namespace HejChris\Location\Admin;
 
+use HejChris\Location\Database\Engine;
 use HejChris\Location\Database\Import_Job;
 use HejChris\Location\Database\Overview;
 use HejChris\Location\Database\Status;
@@ -45,7 +46,7 @@ final class Database_Section {
 	 * @return void
 	 */
 	public function enqueue( string $hook_suffix ): void {
-		if ( 'settings_page_hej-location' !== $hook_suffix ) {
+		if ( 'settings_page_hej-location' !== $hook_suffix || ! Engine::is_supported() ) {
 			return;
 		}
 
@@ -71,6 +72,11 @@ final class Database_Section {
 	 * @return void
 	 */
 	public function render(): void {
+		if ( ! Engine::is_supported() ) {
+			$this->render_unsupported();
+			return;
+		}
+
 		Upgrader::maybe_upgrade();
 
 		$overview = Overview::get();
@@ -213,6 +219,33 @@ final class Database_Section {
 
 			<p class="hej-location-db-reset" data-hej-show="reset" <?php echo $is_full ? '' : 'hidden'; ?>>
 				<button type="button" class="button-link button-link-delete" data-hej-action="reset"><?php esc_html_e( 'Reset to base data', 'hej-location' ); ?></button>
+			</p>
+		</div>
+		<?php
+	}
+
+	/**
+	 * The tab without the place database (SQLite): the reason and what still works.
+	 *
+	 * No status table and no buttons: they would read tables that do not exist.
+	 *
+	 * @return void
+	 */
+	private function render_unsupported(): void {
+		?>
+		<div id="<?php echo esc_attr( self::ANCHOR ); ?>" class="hej-location-database">
+			<div class="notice notice-warning inline">
+				<p><strong><?php echo esc_html( Engine::notice() ); ?></strong></p>
+				<p><?php esc_html_e( 'Until then, places are not found by name: enter locations as coordinates or use your device location. Maps, the current location and everything else work.', 'hej-location' ); ?></p>
+			</div>
+			<p class="description">
+				<?php
+				printf(
+					/* translators: %s: link to naturalearthdata.com */
+					esc_html__( 'Map data: %s, public domain', 'hej-location' ),
+					'<a href="https://www.naturalearthdata.com/" target="_blank" rel="noopener noreferrer">Natural Earth (naturalearthdata.com)</a>'
+				);
+				?>
 			</p>
 		</div>
 		<?php

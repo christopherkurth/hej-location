@@ -13,6 +13,7 @@ use HejChris\Location\Admin\Cleanup_Section;
 use HejChris\Location\Admin\Current_Section;
 use HejChris\Location\Admin\Database_Section;
 use HejChris\Location\Admin\Stats_Section;
+use HejChris\Location\Database\Engine;
 use HejChris\Location\Database\Temp_Dir;
 use HejChris\Location\Location\Precision;
 use HejChris\Location\Map\Renderer as Map_Renderer;
@@ -561,6 +562,12 @@ final class Settings_Page {
 	 */
 	public function render_status(): void {
 		$checks = array(
+			array(
+				'ok'      => Engine::is_supported(),
+				'label'   => __( 'Database', 'hej-location' ),
+				'success' => __( 'MySQL or MariaDB. The place database is available.', 'hej-location' ),
+				'notice'  => Engine::notice(),
+			),
 			array(
 				'ok'      => is_ssl(),
 				'label'   => __( 'HTTPS', 'hej-location' ),

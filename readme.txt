@@ -4,7 +4,7 @@ Tags: location, geolocation, map, privacy, geodata
 Requires at least: 6.7
 Tested up to: 7.2
 Requires PHP: 8.3
-Stable tag: 0.10.0
+Stable tag: 1.0.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -29,7 +29,7 @@ HEJ Location lets authors add where a post was written, to posts of any post typ
 
 = Current location =
 
-* Optionally show where you are right now ("Currently in Jena"), set from the dashboard or taken from a fresh post. Shown only for a period you choose and at its own precision.
+* Optionally show where you are right now ("Currently in Lisbon"), set from the dashboard or taken from a fresh post. Shown only for a period you choose and at its own precision.
 * On multisite, a site can follow the current location of another site.
 
 = Dot map =
@@ -53,6 +53,12 @@ HEJ Location lets authors add where a post was written, to posts of any post typ
 
 == Installation ==
 
+Requirements:
+
+* WordPress 6.7 or later, single site or multisite.
+* PHP 8.3 or later. Optional: the exif extension (locations from photos) and ZipArchive (faster unpacking of the full place database).
+* MySQL 5.7 or later, or MariaDB 10.3 or later, for the place database (place search and place names). On SQLite everything else works, see the FAQ.
+
 1. Upload the plugin folder to `/wp-content/plugins/` or install it through the Plugins screen.
 2. Activate it (on multisite also network-wide).
 3. Go to Settings → Places & Location and choose the post types that can have a location and the precisions.
@@ -75,6 +81,10 @@ It uses the WordPress Geodata fields (`geo_latitude`, `geo_longitude`, `geo_addr
 = What happens to my data when I delete the plugin? =
 
 Settings, caches and the place database are always removed. The locations of your posts are only removed if you turn on "Also remove all location data when the plugin is deleted" in the tab Advanced.
+
+= Does it work with SQLite / WordPress Playground? =
+
+Partly, for now. The place database needs MySQL or MariaDB. On SQLite (the SQLite Database Integration plugin, which the WordPress Playground uses) it is switched off: searching for a place finds nothing, coordinates get no automatic place name, and the tab Place database says so. Nothing is imported and no error is shown. Entering a location by coordinates, from your device or from a photo, typing a place name yourself, dot maps, the current location, the blocks and all outputs work as usual. SQLite support is planned for one of the next versions.
 
 = Does it work on multisite? =
 
@@ -110,6 +120,10 @@ There are no other external requests: maps are drawn on your server and no map t
 8. The post list shows which posts have a public or private location and can filter by it.
 
 == Changelog ==
+
+= 1.0.0 =
+* First stable version: locations for posts of any type with two precisions, local place database, current location, dot maps with country borders, blocks, shortcodes, widgets, Bricks, structured output, statistics, cleanup and privacy tools.
+* Added: on SQLite the place database is switched off cleanly (notice in the tab Place database and in the system status, no import, empty place search). SQLite support follows in a later version.
 
 = 0.10.0 =
 * Changed: all hooks of the plugin are renamed from hej_location/… to hej_location_… (for example hej_location_current_text). Code that uses the old names must be updated; there are no aliases.
@@ -154,6 +168,9 @@ There are no other external requests: maps are drawn on your server and no map t
 * First version: data model, settings, uninstall.
 
 == Upgrade Notice ==
+
+= 1.0.0 =
+First stable version. No data changes on update. The place database needs MySQL or MariaDB; on SQLite it is switched off, everything else works.
 
 = 0.10.0 =
 Hooks are renamed from hej_location/… to hej_location_…; update custom code that uses them. No data changes on update.
