@@ -10,6 +10,7 @@ declare(strict_types=1);
 namespace HejChris\Location\Rest;
 
 use HejChris\Location\Admin\Database_Section;
+use HejChris\Location\Database\Access;
 use HejChris\Location\Database\Base_Importer;
 use HejChris\Location\Database\Engine;
 use HejChris\Location\Database\Import_Job;
@@ -27,9 +28,10 @@ defined( 'ABSPATH' ) || exit;
 /**
  * REST routes hej-location/v1/database/… and hej-location/v1/names/…
  *
- * Every route needs manage_options; on multisite any site admin may update
- * the shared database (the status shows who did it on which site). The
- * nonce is checked by core's REST cookie authentication (wp_rest).
+ * The routes database/start, step, cancel and reset change data all sites of a network
+ * share, so they need Database\Access::capability(). database/status only
+ * reads and names/… only changes posts of the current site: manage_options.
+ * The nonce is checked by core's REST cookie authentication (wp_rest).
  */
 final class Database_Controller {
 
@@ -63,6 +65,7 @@ final class Database_Controller {
 		}
 
 		$permission = array( $this, 'can_manage' );
+		$shared     = array( $this, 'can_manage_database' );
 
 		register_rest_route(
 			self::REST_NAMESPACE,
@@ -80,7 +83,7 @@ final class Database_Controller {
 			array(
 				'methods'             => WP_REST_Server::CREATABLE,
 				'callback'            => array( $this, 'start_import' ),
-				'permission_callback' => $permission,
+				'permission_callback' => $shared,
 				'args'                => array(
 					'dataset' => array(
 						'type'     => 'string',
@@ -99,7 +102,7 @@ final class Database_Controller {
 				array(
 					'methods'             => WP_REST_Server::CREATABLE,
 					'callback'            => array( $this, 'import_' . $action ),
-					'permission_callback' => $permission,
+					'permission_callback' => $shared,
 				)
 			);
 		}
@@ -110,7 +113,7 @@ final class Database_Controller {
 			array(
 				'methods'             => WP_REST_Server::CREATABLE,
 				'callback'            => array( $this, 'reset' ),
-				'permission_callback' => $permission,
+				'permission_callback' => $shared,
 			)
 		);
 
@@ -128,12 +131,21 @@ final class Database_Controller {
 	}
 
 	/**
-	 * Permission check of every route.
+	 * Permission for the status and for the names of the current site.
 	 *
 	 * @return bool
 	 */
 	public function can_manage(): bool {
 		return current_user_can( 'manage_options' );
+	}
+
+	/**
+	 * Permission for every change of the shared place database.
+	 *
+	 * @return bool
+	 */
+	public function can_manage_database(): bool {
+		return Access::can_manage();
 	}
 
 	/**

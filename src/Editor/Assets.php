@@ -11,6 +11,7 @@ namespace HejChris\Location\Editor;
 
 use HejChris\Location\Current\Freshness;
 use HejChris\Location\Current\Store;
+use HejChris\Location\Database\Access;
 use HejChris\Location\Location\Location;
 use HejChris\Location\Location\Precision;
 use HejChris\Location\Meta\Meta_Registry;
@@ -147,7 +148,7 @@ final class Assets {
 			'revKey'           => Meta_Registry::REV,
 			'nullIsland'       => Location::NULL_ISLAND_TOLERANCE,
 			// The hint links to the place database only for those who may load it.
-			'settingsUrl'      => current_user_can( 'manage_options' ) ? Settings_Page::url( 'database' ) : '',
+			'settingsUrl'      => Access::can_manage() ? Settings_Page::url( 'database' ) : '',
 			'current'          => $this->current_config(),
 		);
 	}

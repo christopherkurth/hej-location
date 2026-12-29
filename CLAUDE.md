@@ -15,7 +15,9 @@ on WordPress.org. Works per site; may be network-activated on multisite.
   - The output precision is never finer than the storage precision:
     `Precision::coarser()` wins. It compares the fixed order `rank()`
     (exact < locality < region < country), never the filterable `decimals()`.
-- Privacy first: missing `geo_public` means private. `_hej_location_exact` is
+- Privacy first: missing `geo_public` means private, and so does any value but `1` next to a `1`.
+  `Location\Visibility` is the one rule (`is_public()`, `sql()`, `group_sql()`); never compare `geo_public`
+  anywhere else. Of other duplicated fields the first row counts (`Visibility::first_value_sql()`). `_hej_location_exact` is
   never output anywhere (REST, front end, Schema.org). Public output uses `geo_*` at the
   output precision (default locality), which is exact only if "Exact" is chosen.
 - `geo_*` follow the WordPress Geodata convention and are shared with other
@@ -36,13 +38,17 @@ on WordPress.org. Works per site; may be network-activated on multisite.
   `_hej_location_rev` (counter, `edit` context) so the block editor can mark the post
   dirty. Locations go through `hej-location/v1/posts/<id>/location` (editors only, exact
   coordinates included) and are saved with the post (`editor.savePost`), never immediately.
+- The own meta keys have the auth callback `__return_false` (no XML-RPC or custom field writes), except
+  `_hej_location_rev`; the code writes them after its own `edit_post` check.
 - `Location_Input` is the one validation for REST and the classic meta box;
   `Legacy_Geo` the one rule set for adopting foreign `geo_*`.
 - SQLite: `Database\Engine::is_supported()` is the one check (DB_ENGINE, SQLITE_DB_DROPIN_VERSION or
   the `$wpdb` class; filter `hej_location_place_database_supported` may only switch off). Without it:
   no tables, import or swap, no `database/…`/`names/…` routes, CLI `db`/`places`/`names` stop,
   search/reverse answer empty, tab and system status show `Engine::notice()`. Everything else works.
-- The place database is shared by the network. `Upgrader` imports base data only into
+- The place database is shared by the network. `Database\Access` is the one place for the capability to
+  change it (`manage_network_options` on multisite, else `manage_options`): REST, tab, notice, editor link.
+  `database/status`, `names/*` and `cleanup/*` stay at `manage_options`. `Upgrader` imports base data only into
   empty tables or over explicit, outdated `base` data no larger than `Status::base_limit()`;
   a lost status is rebuilt (`Status::reconstruct()`). When faking the status in tests, still
   set the upgrade lock (`pre_site_transient_hej_location_db_upgrade_lock`).
@@ -54,6 +60,11 @@ on WordPress.org. Works per site; may be network-activated on multisite.
   REST, editor REST and shortcode carry names only. "Newest wins" by `event_at`, except updates
   from the same post. `_hej_location_use_current` is tri-state (missing = automatic by
   `Current\Freshness`) and is written before `Repository::save()` so `location_saved` sees it.
+  Setting it through a post (`Post_Listener::is_permitted()`) needs `Store::can_set()` for the author, the
+  logged-in user (not in cron) and every user in `_hej_location_set_by`. `Repository::save()` and
+  `set_use_current()` record the user; users without the right are also recorded when they schedule the
+  post or change `geo_*` (`on_meta()`, renamed fields through `Meta\Renamed_Fields`). A permitted user
+  replaces a record only by saving. Emptying never asks for the right.
   The cached name (`Current\Resolver`) is keyed by revision and `set_at`, so following sites never
   show an old name.
 - Dot map: `Map\Renderer` is the only renderer (shortcode, `hej_location_map()`, later blocks). It
@@ -95,7 +106,7 @@ on WordPress.org. Works per site; may be network-activated on multisite.
   only reduce (enforced). No own JSON-LD. ActivityPub: foreign `geo_*` (no marker) on enabled types kept
   only with `geo_public` 1, published, no password, not 0/0; data never changed.
 - Statistics: `Stats\Statistics` is one aggregation query per site (published posts of enabled types,
-  public = `geo_public` 1 and no password), cached in `hej_location_stats` `{ rev, data }` with the map
+  public = `Visibility` and no password), cached in `hej_location_stats` `{ rev, data }` with the map
   revision; only `geo_*` coordinates. Shown in the tab Statistics (`manage_options`) and, summed and
   without place names, in "At a Glance" (`edit_posts`, setting `glance`).
 - Admin map: `Map\Renderer::render_admin()` is the only admin mode (rows from `Statistics`, private
@@ -108,6 +119,9 @@ on WordPress.org. Works per site; may be network-activated on multisite.
   `Cleanup\Caches` is the one list of caches (uninstaller and `map flush` use it).
 - Privacy (`Privacy\*`): policy text on `admin_init`; export and erasure only of the current site's own
   current location set by the user (`set_by`), never other sites; post locations stay with the posts.
+- Translations: WordPress loads the bundled de_DE through the header `Domain Path`; no `load_plugin_textdomain()`.
+  WordPress before 7.2 does this only for plugins activated per site, not network-activated (then PHP strings
+  need a language pack).
 - Bundled data is unpacked (WordPress.org forbids compressed files; `.bin` counts as an application):
   `*.tsv` and `map-countries.raster`. `data-info.json` may list `previous_sha256` of the same content.
 - HEJ Microblog (`Integration\Microblog`): hides its location UI through `hej_microblog_location_ui` and
@@ -120,7 +134,7 @@ on WordPress.org. Works per site; may be network-activated on multisite.
 
 ## Tech constraints
 
-- PHP 8.3+, WordPress 6.7+. `declare(strict_types=1);` in every PHP file.
+- PHP 8.3+, WordPress 6.8+. `declare(strict_types=1);` in every PHP file.
 - Namespace `HejChris\Location\`, PSR-4 from `src/` via `src/Autoloader.php`
   (no Composer autoloader at runtime, no runtime dependencies).
 - Prefix `hej_location_` for options, meta and hooks (`hej_location_…`, no slash since 0.10.0),
@@ -150,6 +164,9 @@ before running WP-CLI.
 - `wp eval-file tests/search-ranking.php --use-include` — search order cases (full database)
 - `wp eval-file tests/borders.php --use-include` — country borders of world, Europe, DE,AT,CH and auto
 - `wp eval-file tests/stats-links.php --use-include` — links of the statistics map (region × borders)
+- `wp eval-file tests/visibility.php --use-include`, `tests/database-permissions.php`, `tests/current-permissions.php` —
+  contradicting `geo_*`, rights on the place database and on the current location; they publish test posts
+  and delete them again
 - `wp eval-file tests/microformats.php [<post-id>…] --use-include` — parses the block's microformats with
   php-mf2 (dev dependency `mf2/mf2`)
 - `wp hej-location current get|set|clear` — current location per site (`--url`)
@@ -168,7 +185,7 @@ before running WP-CLI.
 - `composer release` (npm ci, build, `bin/build-release.sh` → `dist/`), `bin/build-release.sh --dir-only`,
   `bin/check-version.sh <version>`; Plugin Check on the release files:
   `wp plugin check "$PWD/dist/hej-location" --slug=hej-location` (0 errors; since 0.10.0 the
-  remaining warnings are `load_plugin_textdomain` for bundled de_DE, `set_time_limit` in `Job_Runner`
+  remaining warnings are `set_time_limit` in `Job_Runner`
   and table names in SQL)
 
 After every change to PHP files run `composer lint` and `composer analyse`

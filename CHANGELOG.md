@@ -7,6 +7,55 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.0.3] - 2026-12-29
+
+Security release after the review of the WordPress.org Plugins Team. Requires WordPress 6.8. On
+multisite, only network administrators can now load, update or reset the place database. No post
+data changes on update; maps and figures from older versions are discarded once per site.
+
+### Security
+
+- Contradicting `geo_public` fields: a location is public only if there is a `geo_public` of `1`
+  and none with another value. The dot map treated a post with `0` and `1` as public. One rule
+  (`Location\Visibility`) now serves the repository, the map, the statistics, the post list
+  filter, adoption and the ActivityPub integration.
+- Duplicated `geo_latitude`, `geo_longitude`, `geo_address` or `_hej_location_precision` fields:
+  the map and the statistics read the first one, like every other output, and count the post once.
+  Posts whose stored location cannot be read are no longer on the map.
+- A `geo_*` field that gets another name (custom fields box, XML-RPC) now renews the map at once.
+- Place database on multisite: `database/start`, `step`, `cancel` and `reset` need
+  `manage_network_options` (`Database\Access`); on a single site still `manage_options`.
+- Current location: besides the post author, the logged-in user and everyone recorded in the new
+  field `_hej_location_set_by` must be allowed to set it. Recorded is who last saved the location
+  or changed "Use as current location", and anyone without the permission who schedules the post or
+  changes its `geo_*` fields (for example in the custom fields box). So a scheduled post cannot be
+  used to get around the check. Emptying the current location works for everyone who may edit the
+  post, as before.
+- The plugin's own meta fields (`_hej_location_*`, except the change counter of the block editor)
+  can no longer be written as custom fields through XML-RPC. Tools that did so must use the REST
+  route `posts/<id>/location`.
+
+### Changed
+
+- Requires WordPress 6.8 or later. WordPress loads the bundled German translation itself;
+  `load_plugin_textdomain()` is gone. Known limit: up to WordPress 7.1, a network-activated plugin gets
+  the bundled translation only for its JavaScript; the rest stays English until a language pack from
+  WordPress.org is installed. WordPress 7.2 and plugins activated per site are not affected.
+- Tab "Place database" without the permission: the state of the database and a note that the network
+  administrator manages it, no buttons to change it.
+- The hint to load the full place database appears only on the settings page of the plugin, no
+  longer on the dashboard, and only for users who can load it.
+- The map and the statistics read their data in one pass over the post meta, which is also faster.
+- Privacy tools: the export names how many posts record the user in `_hej_location_set_by`; an
+  erasure keeps these records and says so; the suggested policy text mentions them.
+- readme.txt: new short description and introduction, multisite FAQ. The installation steps no
+  longer say that cities with 15,000 inhabitants are known without the full place database.
+
+### Added
+
+- Checks for the points above: `tests/visibility.php`, `tests/database-permissions.php` and
+  `tests/current-permissions.php`.
+
 ## [1.0.2] - 2026-12-22
 
 Corrections to texts for the WordPress.org submission. Several texts said that exact coordinates
@@ -665,7 +714,8 @@ meta fields. No data changes on update from 0.10.0.
 - German translation (de_DE).
 - Development tools: PHPCS (WPCS 3), PHPStan level 6, GitHub Actions workflow.
 
-[Unreleased]: https://github.com/christopherkurth/hej-location/compare/1.0.2...HEAD
+[Unreleased]: https://github.com/christopherkurth/hej-location/compare/1.0.3...HEAD
+[1.0.3]: https://github.com/christopherkurth/hej-location/compare/1.0.2...1.0.3
 [1.0.2]: https://github.com/christopherkurth/hej-location/compare/1.0.1...1.0.2
 [1.0.1]: https://github.com/christopherkurth/hej-location/compare/1.0.0...1.0.1
 [1.0.0]: https://github.com/christopherkurth/hej-location/compare/0.10.0...1.0.0

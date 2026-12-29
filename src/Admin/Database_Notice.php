@@ -9,6 +9,7 @@ declare(strict_types=1);
 
 namespace HejChris\Location\Admin;
 
+use HejChris\Location\Database\Access;
 use HejChris\Location\Database\Engine;
 use HejChris\Location\Database\Status;
 use HejChris\Location\Settings\Settings_Page;
@@ -18,8 +19,8 @@ defined( 'ABSPATH' ) || exit;
 /**
  * Suggests loading the full place database.
  *
- * Only on the dashboard and the plugin's settings page, only for users who
- * can load it, and each user can hide it for good. No nagging elsewhere.
+ * Only on the plugin's settings page, only for users who can load it
+ * (Database\Access), and each user can hide it for good.
  */
 final class Database_Notice {
 
@@ -55,12 +56,12 @@ final class Database_Notice {
 	public function render(): void {
 		$screen = get_current_screen();
 
-		if ( null === $screen || ! in_array( $screen->id, array( 'dashboard', 'settings_page_' . Settings_Page::SLUG ), true ) ) {
+		if ( null === $screen || 'settings_page_' . Settings_Page::SLUG !== $screen->id ) {
 			return;
 		}
 
 		// On SQLite there is nothing to load; the tab says so.
-		if ( ! Engine::is_supported() || ! current_user_can( Settings_Page::CAPABILITY ) || Status::is_full() || get_user_meta( get_current_user_id(), self::USER_META, true ) ) {
+		if ( ! Engine::is_supported() || ! Access::can_manage() || Status::is_full() || get_user_meta( get_current_user_id(), self::USER_META, true ) ) {
 			return;
 		}
 
@@ -87,11 +88,11 @@ final class Database_Notice {
 	public function dismiss(): void {
 		check_admin_referer( self::ACTION );
 
-		if ( current_user_can( Settings_Page::CAPABILITY ) ) {
+		if ( Access::can_manage() ) {
 			update_user_meta( get_current_user_id(), self::USER_META, 1 );
 		}
 
-		wp_safe_redirect( wp_get_referer() ? wp_get_referer() : admin_url() );
+		wp_safe_redirect( wp_get_referer() ? wp_get_referer() : Settings_Page::url() );
 		exit;
 	}
 }

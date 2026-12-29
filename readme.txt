@@ -1,18 +1,20 @@
 === HEJ Location ===
 Contributors: christopherkx
 Tags: location, geolocation, map, privacy, geodata
-Requires at least: 6.7
+Requires at least: 6.8
 Tested up to: 7.2
 Requires PHP: 8.3
-Stable tag: 1.0.2
+Stable tag: 1.0.3
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
-Add places to posts of any type, privacy first: private by default, public only at the precision you choose (the town by default). Dot map.
+Locations for posts without map services: private by default, public only as precise as you choose. Local place database, SVG dot map.
 
 == Description ==
 
-HEJ Location lets authors add where a post was written, to posts of any post type you enable. It is built privacy first: a location is private unless it is marked as public, and a public location is shown only at the output precision you choose, by default the town. Exact coordinates are only published if you choose the output precision "Exact" for a public location.
+HEJ Location adds a location to posts of any post type you enable. A location is private by default, and how precisely it is stored and how precisely it is shown are two separate settings. Place names come from a database on your own server, dot maps are drawn there too, without map tiles or API keys, and an optional current location expires after the time you choose.
+
+A public location is shown only at the output precision you choose, by default the town. Exact coordinates are only published if you choose the output precision "Exact" for a public location.
 
 = Entering a location =
 
@@ -56,14 +58,14 @@ HEJ Location lets authors add where a post was written, to posts of any post typ
 
 Requirements:
 
-* WordPress 6.7 or later, single site or multisite.
+* WordPress 6.8 or later, single site or multisite.
 * PHP 8.3 or later. Optional: the exif extension (locations from photos) and ZipArchive (faster unpacking of the full place database).
 * MySQL 5.7 or later, or MariaDB 10.3 or later, for the place database (place search and place names). On SQLite everything else works, see the FAQ.
 
 1. Upload the plugin folder to `/wp-content/plugins/` or install it through the Plugins screen.
 2. Activate it (on multisite also network-wide).
 3. Go to Settings → Places & Location and choose the post types that can have a location and the precisions.
-4. Optional: in the tab "Place database", agree to download the full place database for names of smaller places. Without it, the plugin knows countries, regions, capitals and cities with 15,000 or more inhabitants.
+4. Optional: in the tab "Place database", agree to download the full place database for names of towns and villages. On multisite, only network administrators can do this, once for all sites. Without it, the plugin knows countries, regions and capitals.
 
 == Frequently Asked Questions ==
 
@@ -93,7 +95,7 @@ Partly, for now. The place database needs MySQL or MariaDB. On SQLite (the SQLit
 
 = Does it work on multisite? =
 
-Yes. Settings are per site, the place database is shared by the network, and a site can follow the current location of another site.
+Yes. Settings are per site, and a site can follow the current location of another site. The place database is shared by the whole network, so only network administrators (`manage_network_options`) can load, update or reset it. Administrators of a site see its state in the tab "Place database" and can recalculate the place names of their own site.
 
 == External services ==
 
@@ -102,7 +104,7 @@ This plugin connects to one external service, and only after an administrator ag
 **GeoNames place database (download.geonames.org)**
 
 * What: the plugin downloads the file `cities500.zip` (or the smaller `cities1000.zip`) with the names and coordinates of places with 500 (or 1,000) or more inhabitants, to look up place names locally.
-* When: only when an administrator ticks the consent and starts "Update the place database" in Settings → Places & Location → Place database, or runs `wp hej-location db import`. It is never downloaded automatically.
+* When: only when an administrator (on multisite a network administrator) ticks the consent and starts "Update the place database" in Settings → Places & Location → Place database, or runs `wp hej-location db import`. It is never downloaded automatically.
 * What is sent: a normal HTTPS download request from your server. GeoNames receives the IP address of your server. No data about your posts, users or visitors is sent.
 * Provider: GeoNames, https://www.geonames.org/ — terms of use and license (Creative Commons Attribution 4.0): https://www.geonames.org/export/ and https://creativecommons.org/licenses/by/4.0/ — about GeoNames: https://www.geonames.org/about.html
 
@@ -131,6 +133,14 @@ To build them yourself, run `npm ci` and then `npm run build` in the plugin fold
 8. The post list shows which posts have a public or private location and can filter by it.
 
 == Changelog ==
+
+= 1.0.3 =
+* Security: a post whose private and public flags contradict each other (several `geo_public` fields) is now private everywhere, also on the dot map, in the statistics and in the post list filter. Maps from older versions are discarded once after the update.
+* Security: on multisite, only network administrators can load, update, cancel or reset the shared place database. Site administrators see its state.
+* Security: the current location is only taken from a post if the author, the user who is logged in and whoever last saved or changed the location may all set it. This also covers scheduled posts and custom fields.
+* Security: the plugin's own fields can no longer be written as custom fields through XML-RPC.
+* Changed: WordPress 6.8 or later is required. Translations are loaded by WordPress itself.
+* Changed: the hint to load the full place database appears only on the settings page of the plugin.
 
 = 1.0.2 =
 * Fixed: the FAQ, the description and the suggested privacy policy text no longer say that exact coordinates are never published. They are not by default, but they are when the output precision "Exact" is chosen for a public location.
@@ -188,6 +198,9 @@ To build them yourself, run `npm ci` and then `npm run build` in the plugin fold
 * First version: data model, settings, uninstall.
 
 == Upgrade Notice ==
+
+= 1.0.3 =
+Security update, recommended for all sites. On multisite, only network administrators can now load, update or reset the place database. Requires WordPress 6.8 or later.
 
 = 1.0.2 =
 Only texts change: the suggested privacy policy text and the help text of "Precision" in the post editor now say when exact coordinates are published. If you copied the old text into your privacy policy, check it. No changes to behaviour or data on update.

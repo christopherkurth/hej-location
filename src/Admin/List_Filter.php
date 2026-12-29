@@ -9,6 +9,7 @@ declare(strict_types=1);
 
 namespace HejChris\Location\Admin;
 
+use HejChris\Location\Location\Visibility;
 use HejChris\Location\Meta\Meta_Registry;
 use WP_Query;
 
@@ -18,7 +19,7 @@ defined( 'ABSPATH' ) || exit;
  * Filters the post list by location: with, public, private, without.
  *
  * Mirrors the rules of the repository: a post has a location only with
- * _hej_location_exact, and only geo_public = 1 is public. Foreign geo_*
+ * _hej_location_exact, and only geo_public = 1 is public (Visibility). Foreign geo_*
  * without _hej_location_exact counts as "without location".
  */
 final class List_Filter {
@@ -29,6 +30,15 @@ final class List_Filter {
 	 * @var string
 	 */
 	public const string VAR = 'hej_location_filter';
+
+	/**
+	 * Query variable that marks the list query for where().
+	 *
+	 * Not registered as a public query variable, so no request can set it.
+	 *
+	 * @var string
+	 */
+	private const string QUERY_VAR = 'hej_location_visibility';
 
 	/**
 	 * Screen check.
@@ -54,6 +64,7 @@ final class List_Filter {
 	public function register(): void {
 		add_action( 'restrict_manage_posts', array( $this, 'render' ), 10, 2 );
 		add_action( 'pre_get_posts', array( $this, 'apply' ) );
+		add_filter( 'posts_where', array( $this, 'where' ), 10, 2 );
 	}
 
 	/**
@@ -145,50 +156,62 @@ final class List_Filter {
 			: array( $clause );
 
 		$query->set( 'meta_query', $meta_query );
+		$query->set( self::QUERY_VAR, $this->current() );
 	}
 
 	/**
-	 * Meta query clause of a filter value.
+	 * Adds the visibility to the SQL of the list query (public, private).
 	 *
-	 * @param string $filter Filter value.
-	 * @return array<int|string, mixed>|null Null for no filter.
+	 * Not typed: filter callback.
+	 *
+	 * @param mixed $where WHERE part.
+	 * @param mixed $query Query.
+	 * @return mixed
 	 */
-	public static function clause( string $filter ): ?array {
-		$exists = array(
-			'key'     => Meta_Registry::EXACT,
-			'compare' => 'EXISTS',
-		);
+	public function where( $where, $query = null ) {
+		if ( ! is_string( $where ) || ! $query instanceof WP_Query ) {
+			return $where;
+		}
+
+		return $where . self::visibility_sql( $query->get( self::QUERY_VAR ) );
+	}
+
+	/**
+	 * SQL condition of the visibility part of a filter value.
+	 *
+	 * A meta query can ask for a row with 1, but not for "and no row with
+	 * another value", so the condition comes from Visibility.
+	 *
+	 * @param mixed $filter Filter value.
+	 * @return string Condition with a leading AND; empty for the other values.
+	 */
+	private static function visibility_sql( mixed $filter ): string {
+		global $wpdb;
 
 		return match ( $filter ) {
-			'with'    => $exists,
+			'public'  => ' AND ' . Visibility::sql( $wpdb->posts . '.ID' ),
+			'private' => ' AND NOT ' . Visibility::sql( $wpdb->posts . '.ID' ),
+			default   => '',
+		};
+	}
+
+	/**
+	 * Meta query clause of a filter value: with or without a location.
+	 *
+	 * Public and private need a location too; where() adds the visibility.
+	 *
+	 * @param string $filter Filter value.
+	 * @return array<string, string>|null Null for no filter.
+	 */
+	private static function clause( string $filter ): ?array {
+		return match ( $filter ) {
+			'with', 'public', 'private' => array(
+				'key'     => Meta_Registry::EXACT,
+				'compare' => 'EXISTS',
+			),
 			'without' => array(
 				'key'     => Meta_Registry::EXACT,
 				'compare' => 'NOT EXISTS',
-			),
-			'public'  => array(
-				'relation' => 'AND',
-				$exists,
-				array(
-					'key'   => Meta_Registry::GEO_PUBLIC,
-					'value' => '1',
-				),
-			),
-			// Privacy first: anything but an explicit 1, or no geo_public at all, is private.
-			'private' => array(
-				'relation' => 'AND',
-				$exists,
-				array(
-					'relation' => 'OR',
-					array(
-						'key'     => Meta_Registry::GEO_PUBLIC,
-						'compare' => 'NOT EXISTS',
-					),
-					array(
-						'key'     => Meta_Registry::GEO_PUBLIC,
-						'value'   => '1',
-						'compare' => '!=',
-					),
-				),
 			),
 			default   => null,
 		};

@@ -13,6 +13,10 @@
  *                closed tab, found when the page loads).
  * - failed:      error notice, with "Load the smaller version" if offered.
  * - done:        short success notice, no progress bar.
+ *
+ * On a network, site administrators only see the state of the shared
+ * database: the import area and the reset button are then not in the page,
+ * and only the name recalculation runs here.
  */
 ( function () {
 	'use strict';
@@ -36,7 +40,7 @@
 	const notice = area( 'notice' );
 	const noticeText = root.querySelector( '[data-hej-text="notice"]' );
 	const progressBox = area( 'progress' );
-	const progress = progressBox.querySelector( 'progress' );
+	const progress = progressBox && progressBox.querySelector( 'progress' );
 	const message = root.querySelector( '#hej-location-db-message' );
 	const updateBox = area( 'update' );
 	const resumeButton = action( 'resume' );
@@ -49,6 +53,9 @@
 	const namesProgress = namesProgressBox.querySelector( 'progress' );
 	const namesMessage = root.querySelector( '[data-hej-text="names"]' );
 	const namesHint = root.querySelector( '[data-hej-show="names_suggested"]' );
+
+	// Whether the import area is in the page (see above).
+	const canImport = !! progressBox;
 
 	// What runs in this tab: '', 'import' or 'names'.
 	let running = '';
@@ -88,6 +95,11 @@
 	 * @param {Object|null} job   Public job state.
 	 */
 	function showImport( state, job ) {
+		if ( ! canImport ) {
+			updateControls();
+			return;
+		}
+
 		const active = 'running' === state || 'interrupted' === state;
 
 		progressBox.hidden = ! active;
@@ -133,13 +145,15 @@
 	function updateControls() {
 		const free = '' === running;
 
-		startButtons.forEach( ( button ) => {
-			button.disabled = ! free || ! consent.checked;
-		} );
-		consent.disabled = ! free;
-		resetButton.disabled = ! free;
-		resumeButton.disabled = ! free;
-		namesButton.disabled = ! free || ! progressBox.hidden;
+		if ( canImport ) {
+			startButtons.forEach( ( button ) => {
+				button.disabled = ! free || ! consent.checked;
+			} );
+			consent.disabled = ! free;
+			resetButton.disabled = ! free;
+			resumeButton.disabled = ! free;
+		}
+		namesButton.disabled = ! free || ( canImport && ! progressBox.hidden );
 		namesButton.hidden = 'names' === running;
 		namesCancel.hidden = 'names' !== running;
 	}
@@ -287,65 +301,67 @@
 		runImport( overview );
 	}
 
-	consent.addEventListener( 'change', updateControls );
+	if ( canImport ) {
+		consent.addEventListener( 'change', updateControls );
 
-	startButtons.forEach( ( button ) => {
-		button.addEventListener( 'click', () => {
-			if ( consent.checked && '' === running ) {
-				startImport( button.dataset.hejDataset );
-			} else if ( ! consent.checked ) {
-				// The smaller version sits outside the box with the consent.
-				updateBox.open = true;
-				consent.focus();
+		startButtons.forEach( ( button ) => {
+			button.addEventListener( 'click', () => {
+				if ( consent.checked && '' === running ) {
+					startImport( button.dataset.hejDataset );
+				} else if ( ! consent.checked ) {
+					// The smaller version sits outside the box with the consent.
+					updateBox.open = true;
+					consent.focus();
+				}
+			} );
+		} );
+
+		resumeButton.addEventListener( 'click', () => {
+			if ( '' === running ) {
+				runImport();
 			}
 		} );
-	} );
 
-	resumeButton.addEventListener( 'click', () => {
-		if ( '' === running ) {
-			runImport();
-		}
-	} );
+		cancelButton.addEventListener( 'click', async () => {
+			if ( 'import' === running ) {
+				cancelRequested = true;
+				cancelButton.disabled = true;
+				message.textContent = __( 'Cancelling after the current step …', 'hej-location' );
+				return;
+			}
 
-	cancelButton.addEventListener( 'click', async () => {
-		if ( 'import' === running ) {
-			cancelRequested = true;
+			// Interrupted: nothing steps, cancel right away.
 			cancelButton.disabled = true;
-			message.textContent = __( 'Cancelling after the current step …', 'hej-location' );
-			return;
-		}
+			try {
+				await apiFetch( { path: '/hej-location/v1/database/cancel', method: 'POST' } );
+				showImport( 'idle', null );
+				showNotice( 'info', __( 'Cancelled. Nothing was changed.', 'hej-location' ) );
+			} catch ( error ) {
+				cancelButton.disabled = false;
+				message.textContent = errorText( error );
+			}
+		} );
 
-		// Interrupted: nothing steps, cancel right away.
-		cancelButton.disabled = true;
-		try {
-			await apiFetch( { path: '/hej-location/v1/database/cancel', method: 'POST' } );
-			showImport( 'idle', null );
-			showNotice( 'info', __( 'Cancelled. Nothing was changed.', 'hej-location' ) );
-		} catch ( error ) {
-			cancelButton.disabled = false;
-			message.textContent = errorText( error );
-		}
-	} );
+		resetButton.addEventListener( 'click', async () => {
+			// eslint-disable-next-line no-alert
+			if ( '' !== running || ! window.confirm( __( 'Reset the place database to the base data? Towns and villages can no longer be found until you load the full version again. On a network, this applies to all sites.', 'hej-location' ) ) ) {
+				return;
+			}
 
-	resetButton.addEventListener( 'click', async () => {
-		// eslint-disable-next-line no-alert
-		if ( '' !== running || ! window.confirm( __( 'Reset the place database to the base data? Towns and villages can no longer be found until you load the full version again. On a network, this applies to all sites.', 'hej-location' ) ) ) {
-			return;
-		}
-
-		running = 'import';
-		updateControls();
-		showNotice( 'info', __( 'Loading the base data …', 'hej-location' ) );
-
-		try {
-			await apiFetch( { path: '/hej-location/v1/database/reset', method: 'POST' } );
-			window.location.reload();
-		} catch ( error ) {
-			running = '';
-			showNotice( 'error', errorText( error ) );
+			running = 'import';
 			updateControls();
-		}
-	} );
+			showNotice( 'info', __( 'Loading the base data …', 'hej-location' ) );
+
+			try {
+				await apiFetch( { path: '/hej-location/v1/database/reset', method: 'POST' } );
+				window.location.reload();
+			} catch ( error ) {
+				running = '';
+				showNotice( 'error', errorText( error ) );
+				updateControls();
+			}
+		} );
+	}
 
 	namesButton.addEventListener( 'click', async () => {
 		if ( '' !== running ) {

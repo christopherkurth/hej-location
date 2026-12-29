@@ -60,6 +60,20 @@ if ( ! $hej_location_guard_site ) {
 // Search engines stay away whatever the stored option says.
 add_filter( 'pre_option_blog_public', '__return_zero' );
 
+// The temporary admin of this site manages the place database, as on a single site: the screenshot of
+// that tab shows its controls. Checked here, so the user gets no rights on the rest of the network.
+add_filter(
+	'user_has_cap',
+	static function ( $allcaps ) {
+		if ( is_array( $allcaps ) && ! empty( $allcaps['manage_options'] ) ) {
+			$allcaps['manage_network_options'] = true;
+		}
+
+		return $allcaps;
+	},
+	PHP_INT_MAX
+);
+
 // Network-activated plugins (SEOPress with instant indexing, …) do not load on this site.
 // mu-plugins load before network plugins, so this filter is in place when they are read.
 add_filter( 'site_option_active_sitewide_plugins', '__return_empty_array', PHP_INT_MAX );

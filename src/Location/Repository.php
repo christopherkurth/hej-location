@@ -30,6 +30,13 @@ defined( 'ABSPATH' ) || exit;
 final class Repository {
 
 	/**
+	 * Whether update_name() is writing, see is_updating_name().
+	 *
+	 * @var bool
+	 */
+	private static bool $updating_name = false;
+
+	/**
 	 * Settings.
 	 *
 	 * @var Settings
@@ -66,10 +73,6 @@ final class Repository {
 		$name_origin = Name_Origin::tryFrom( (string) get_post_meta( $post_id, Meta_Registry::NAME_ORIGIN, true ) ) ?? Name_Origin::MANUAL;
 		$source      = Source::tryFrom( (string) get_post_meta( $post_id, Meta_Registry::SOURCE, true ) ) ?? Source::MANUAL;
 
-		// Privacy first: only an explicit 1 makes a location public. A missing
-		// or unreadable geo_public means private.
-		$is_public = '1' === (string) get_post_meta( $post_id, Meta_Registry::GEO_PUBLIC, true );
-
 		$captured_at = strtotime( (string) get_post_meta( $post_id, Meta_Registry::CAPTURED_AT, true ) );
 
 		try {
@@ -81,7 +84,7 @@ final class Repository {
 				precision: $precision,
 				name_origin: $name_origin,
 				source: $source,
-				is_public: $is_public,
+				is_public: Visibility::is_public( $post_id ),
 				captured_at: false === $captured_at ? null : $captured_at,
 			);
 		} catch ( InvalidArgumentException ) {
@@ -128,6 +131,8 @@ final class Repository {
 		} else {
 			update_post_meta( $post_id, Meta_Registry::CAPTURED_AT, gmdate( 'Y-m-d\TH:i:s\Z', $location->captured_at ) );
 		}
+
+		$this->record_user( $post_id );
 
 		/**
 		 * Fires after a location was saved.
@@ -200,6 +205,8 @@ final class Repository {
 			update_post_meta( $post_id, Meta_Registry::USE_CURRENT, $value );
 		}
 
+		$this->record_user( $post_id );
+
 		/**
 		 * Fires after the choice "use as current location" of a post changed.
 		 *
@@ -209,6 +216,50 @@ final class Repository {
 		 * @param string $value   '' automatic, '1' yes, '0' no.
 		 */
 		do_action( 'hej_location_use_current_changed', $post_id, $value );
+	}
+
+	/**
+	 * Records the logged-in user as the one who last decided about the location.
+	 *
+	 * Current\Post_Listener checks this user when cron publishes a scheduled
+	 * post and nobody is logged in. Without a user (cron, WP-CLI) the record
+	 * stays as it is: a background job must not erase who made the choice.
+	 *
+	 * @param int $post_id Post ID.
+	 * @return void
+	 */
+	public function record_user( int $post_id ): void {
+		$user_id = get_current_user_id();
+
+		if ( $user_id > 0 && $this->supports( $post_id ) ) {
+			update_post_meta( $post_id, Meta_Registry::SET_BY, $user_id );
+		}
+	}
+
+	/**
+	 * Whether update_name() is writing right now.
+	 *
+	 * It computes the name from the stored location, so whoever started the
+	 * job decided nothing about it.
+	 *
+	 * @return bool
+	 */
+	public static function is_updating_name(): bool {
+		return self::$updating_name;
+	}
+
+	/**
+	 * Users recorded by record_user().
+	 *
+	 * All rows, not only the first: with duplicated rows every user counts.
+	 *
+	 * @param int $post_id Post ID.
+	 * @return int[] Empty for posts saved before 1.0.3 or without a user.
+	 */
+	public function recorded_users( int $post_id ): array {
+		$values = get_metadata_raw( 'post', $post_id, Meta_Registry::SET_BY, false );
+
+		return is_array( $values ) ? array_values( array_map( static fn( mixed $value ): int => is_numeric( $value ) ? (int) $value : 0, $values ) ) : array();
 	}
 
 	/**
@@ -256,6 +307,8 @@ final class Repository {
 			return false;
 		}
 
+		self::$updating_name = true;
+
 		update_post_meta( $post_id, Meta_Registry::GEO_ADDRESS, $address );
 		update_post_meta( $post_id, Meta_Registry::COUNTRY, $country_code );
 
@@ -270,6 +323,8 @@ final class Repository {
 				update_post_meta( $post_id, Meta_Registry::GEO_LONGITUDE, (string) $output->round( $location->longitude ) );
 			}
 		}
+
+		self::$updating_name = false;
 
 		/**
 		 * Fires after an automatic place name was recalculated.

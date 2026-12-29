@@ -11,6 +11,7 @@ namespace HejChris\Location\Integration;
 
 use HejChris\Location\Location\Location;
 use HejChris\Location\Location\Public_Location;
+use HejChris\Location\Location\Visibility;
 use HejChris\Location\Meta\Meta_Registry;
 use HejChris\Location\Settings\Settings;
 
@@ -29,7 +30,7 @@ defined( 'ABSPATH' ) || exit;
  *   { type: Place, name, latitude, longitude }, coordinates only where the
  *   package has them; null if nothing is public,
  * - with foreign geo_* only (no _hej_location_exact): ActivityPub's Place is
- *   kept only if geo_public is exactly 1, the post is published without a
+ *   kept only if geo_public is public (Visibility), the post is published without a
  *   password and its coordinates are valid and not 0/0; else null.
  *
  * Other post types stay untouched. Only metadata: the content is never
@@ -121,8 +122,8 @@ final class ActivityPub {
 			return null;
 		}
 
-		// Exactly 1: ActivityPub itself only refuses an explicit 0.
-		if ( '1' !== (string) get_post_meta( $post->ID, Meta_Registry::GEO_PUBLIC, true ) ) {
+		// The same rule as for own locations: ActivityPub itself only refuses an explicit 0.
+		if ( ! Visibility::is_public( $post->ID ) ) {
 			return null;
 		}
 

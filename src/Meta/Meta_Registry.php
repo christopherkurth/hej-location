@@ -87,6 +87,18 @@ final class Meta_Registry {
 	public const string USE_CURRENT = '_hej_location_use_current';
 
 	/**
+	 * User who last saved the location or changed "use as current location"
+	 * (user ID, since 1.0.3).
+	 *
+	 * Cron publishes scheduled posts without a user; Current\Post_Listener
+	 * then checks this one. Missing for older posts. Only the repository
+	 * writes it: a user who could set it could borrow someone else's rights.
+	 *
+	 * @var string
+	 */
+	public const string SET_BY = '_hej_location_set_by';
+
+	/**
 	 * Change counter for the block editor (integer, no location data).
 	 *
 	 * The location is saved through its own endpoint, not as post meta.
@@ -170,7 +182,7 @@ final class Meta_Registry {
 	 * @return string[]
 	 */
 	public static function own_keys(): array {
-		return array( self::EXACT, self::COUNTRY, self::PRECISION, self::NAME_ORIGIN, self::SOURCE, self::CAPTURED_AT, self::USE_CURRENT, self::PARTS );
+		return array( self::EXACT, self::COUNTRY, self::PRECISION, self::NAME_ORIGIN, self::SOURCE, self::CAPTURED_AT, self::USE_CURRENT, self::SET_BY, self::PARTS );
 	}
 
 	/**
@@ -258,10 +270,19 @@ final class Meta_Registry {
 				'description'       => 'Use as current location: 1 yes, 0 no, missing automatic.',
 				'sanitize_callback' => array( self::class, 'sanitize_use_current' ),
 			),
+			self::SET_BY      => array(
+				'type'              => 'integer',
+				'description'       => 'User who last saved the location or the choice.',
+				'sanitize_callback' => 'absint',
+			),
 		);
 
 		foreach ( $fields as $key => $args ) {
-			register_post_meta( $post_type, $key, $this->args( $args ) );
+			// Nobody may write these fields through the generic meta ways of
+			// core (XML-RPC custom fields): that would skip the validation, the
+			// rounding and the permission checks of REST and the meta box,
+			// which write through the repository and do not ask this callback.
+			register_post_meta( $post_type, $key, $this->args( array( 'auth_callback' => '__return_false' ) + $args ) );
 		}
 
 		// The only field in the REST API, and only in the edit context: the

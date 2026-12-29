@@ -11,6 +11,7 @@ namespace HejChris\Location\Map;
 
 use HejChris\Location\Location\Location;
 use HejChris\Location\Location\Precision;
+use HejChris\Location\Location\Visibility;
 use HejChris\Location\Meta\Meta_Registry;
 use HejChris\Location\Settings\Settings;
 
@@ -20,7 +21,7 @@ defined( 'ABSPATH' ) || exit;
  * Groups the public locations of published posts by their output
  * coordinates, with the number of posts.
  *
- * Only what may be shown: geo_public = 1, the output coordinates (geo_*,
+ * Only what may be shown: geo_public = 1 (Visibility), the output coordinates (geo_*,
  * never _hej_location_exact), published posts without a password, enabled
  * post types, and only posts with a HEJ Location location (the marker
  * _hej_location_exact). The result is cached with the revision it was built
@@ -43,6 +44,16 @@ final class Points {
 	 * @var string
 	 */
 	public const string CACHE = 'hej_location_map_points';
+
+	/**
+	 * Pattern of a stored _hej_location_exact that Repository::get() can read:
+	 * a serialized array of lat (up to 90) and lng (up to 180).
+	 *
+	 * Written without backslashes and lookarounds, for MySQL 5.7 and MariaDB.
+	 *
+	 * @var string
+	 */
+	private const string READABLE_EXACT = '^a:2:[{]s:3:"lat";(d:|i:|s:[0-9]+:")-?(90([.]0+)?|[0-8]?[0-9]([.][0-9]+)?(E-[0-9]+)?)"?;s:3:"lng";(d:|i:|s:[0-9]+:")-?(180([.]0+)?|(1[0-7][0-9]|[0-9]?[0-9])([.][0-9]+)?(E-[0-9]+)?)"?;[}]$';
 
 	/**
 	 * Whether the revision was raised in this request and not read since.
@@ -160,34 +171,40 @@ final class Points {
 
 		$placeholders = implode( ', ', array_fill( 0, count( $types ), '%s' ) );
 
-		// One query for all posts: the meta API would load every post. COUNT
-		// DISTINCT, because a duplicated meta row must not count a post twice.
-		// phpcs:disable WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare, WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Table names from $wpdb and $placeholders (one %s per post type, filled by the spread arguments) only.
+		// Conditions and columns over the meta rows (m) of one post.
+		$public   = Visibility::group_sql( 'm' );
+		$exact    = Visibility::first_value_sql( 'm', Meta_Registry::EXACT );
+		$lat      = Visibility::first_value_sql( 'm', Meta_Registry::GEO_LATITUDE );
+		$lng      = Visibility::first_value_sql( 'm', Meta_Registry::GEO_LONGITUDE );
+		$address  = Visibility::first_value_sql( 'm', Meta_Registry::GEO_ADDRESS );
+		$prec     = Visibility::first_value_sql( 'm', Meta_Registry::PRECISION );
+		$country  = Visibility::first_value_sql( 'm', Meta_Registry::COUNTRY );
+		$keys     = array( Meta_Registry::EXACT, Meta_Registry::GEO_PUBLIC, Meta_Registry::GEO_LATITUDE, Meta_Registry::GEO_LONGITUDE, Meta_Registry::GEO_ADDRESS, Meta_Registry::PRECISION, Meta_Registry::COUNTRY );
+		$key_list = implode( ', ', array_fill( 0, count( $keys ), '%s' ) );
+
+		// One query for all posts: the meta API would load every post. Inside,
+		// one row per post with what the repository would read of it; outside,
+		// posts with the same place are counted. The exact coordinates are only
+		// checked for being readable (as Repository::get() does), in HAVING:
+		// they are never selected or grouped by, so neither the cache nor the
+		// filter below can hold them.
+		// phpcs:disable WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare, WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Table names from $wpdb, prepared expressions from Visibility and generated placeholders (one %s per key and post type, filled by the spread arguments) only.
 		$results = $wpdb->get_results( // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Cached in the transient hej_location_map_points.
 			$wpdb->prepare(
-				"SELECT p.post_type AS type, lat.meta_value AS lat, lng.meta_value AS lng,
-					COALESCE( address.meta_value, '' ) AS address,
-					COALESCE( prec.meta_value, '' ) AS prec,
-					COALESCE( country.meta_value, '' ) AS country,
-					COUNT( DISTINCT p.ID ) AS posts
-				FROM {$wpdb->posts} AS p
-				INNER JOIN {$wpdb->postmeta} AS marker ON marker.post_id = p.ID AND marker.meta_key = %s
-				INNER JOIN {$wpdb->postmeta} AS pub ON pub.post_id = p.ID AND pub.meta_key = %s AND pub.meta_value = '1'
-				INNER JOIN {$wpdb->postmeta} AS lat ON lat.post_id = p.ID AND lat.meta_key = %s
-				INNER JOIN {$wpdb->postmeta} AS lng ON lng.post_id = p.ID AND lng.meta_key = %s
-				LEFT JOIN {$wpdb->postmeta} AS address ON address.post_id = p.ID AND address.meta_key = %s
-				LEFT JOIN {$wpdb->postmeta} AS prec ON prec.post_id = p.ID AND prec.meta_key = %s
-				LEFT JOIN {$wpdb->postmeta} AS country ON country.post_id = p.ID AND country.meta_key = %s
-				WHERE p.post_status = 'publish' AND p.post_password = '' AND p.post_type IN ( {$placeholders} )
-				GROUP BY p.post_type, lat.meta_value, lng.meta_value, address.meta_value, prec.meta_value, country.meta_value",
-				Meta_Registry::EXACT,
-				Meta_Registry::GEO_PUBLIC,
-				Meta_Registry::GEO_LATITUDE,
-				Meta_Registry::GEO_LONGITUDE,
-				Meta_Registry::GEO_ADDRESS,
-				Meta_Registry::PRECISION,
-				Meta_Registry::COUNTRY,
-				...$types
+				"SELECT type, lat, lng, address, prec, country, COUNT(*) AS posts
+				FROM (
+					SELECT p.ID, p.post_type AS type, {$lat} AS lat, {$lng} AS lng,
+						COALESCE( {$address}, '' ) AS address,
+						COALESCE( {$prec}, '' ) AS prec,
+						COALESCE( {$country}, '' ) AS country
+					FROM {$wpdb->posts} AS p
+					INNER JOIN {$wpdb->postmeta} AS m ON m.post_id = p.ID AND m.meta_key IN ( {$key_list} )
+					WHERE p.post_status = 'publish' AND p.post_password = '' AND p.post_type IN ( {$placeholders} )
+					GROUP BY p.ID, p.post_type
+					HAVING {$public} AND {$exact} REGEXP %s
+				) AS located
+				GROUP BY type, lat, lng, address, prec, country",
+				...array_merge( $keys, $types, array( self::READABLE_EXACT ) )
 			),
 			ARRAY_A
 		);
@@ -204,13 +221,20 @@ final class Points {
 				continue;
 			}
 
+			$country = Meta_Registry::sanitize_country( (string) $row['country'] );
+
+			// A malformed country makes the whole location unreadable for the repository.
+			if ( '' === $country && '' !== trim( (string) $row['country'] ) ) {
+				continue;
+			}
+
 			$rows[] = array(
 				'type'      => (string) $row['type'],
 				'lat'       => $lat,
 				'lng'       => $lng,
 				'address'   => (string) $row['address'],
 				'precision' => ( Precision::tryFrom( (string) $row['prec'] ) ?? $default )->value,
-				'country'   => Meta_Registry::sanitize_country( (string) $row['country'] ),
+				'country'   => $country,
 				'count'     => (int) $row['posts'],
 			);
 		}

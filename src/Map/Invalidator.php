@@ -10,6 +10,7 @@ declare(strict_types=1);
 namespace HejChris\Location\Map;
 
 use HejChris\Location\Meta\Meta_Registry;
+use HejChris\Location\Meta\Renamed_Fields;
 use HejChris\Location\Settings\Settings;
 use WP_Post;
 
@@ -66,11 +67,11 @@ final class Invalidator {
 	 * @return void
 	 */
 	public function on_meta( $meta_ids, $object_id, $meta_key ): void {
-		unset( $meta_ids, $object_id );
+		unset( $object_id );
 
 		$keys = array( Meta_Registry::EXACT, Meta_Registry::PRECISION, Meta_Registry::COUNTRY, ...Meta_Registry::geo_keys() );
 
-		if ( is_string( $meta_key ) && in_array( $meta_key, $keys, true ) ) {
+		if ( Renamed_Fields::touches( $meta_ids, $meta_key, $keys ) ) {
 			Points::invalidate();
 		}
 	}

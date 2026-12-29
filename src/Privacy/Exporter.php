@@ -26,7 +26,8 @@ defined( 'ABSPATH' ) || exit;
  * administrator must not see another site's data. A following site keeps no
  * current location of its own; the export says where it is kept instead.
  * Post locations belong to their posts (like the post content), so the
- * export only says how many of the user's posts have one.
+ * export only says how many of the user's posts have one, and on how many
+ * posts the user is recorded as the one who last saved the location.
  */
 final class Exporter {
 
@@ -177,6 +178,23 @@ final class Exporter {
 							/* translators: %s: number of posts */
 							_n( '%s of your posts on this site has a location. It belongs to the post and is exported and deleted with it.', '%s of your posts on this site have a location. It belongs to the post and is exported and deleted with it.', $posts, 'hej-location' ),
 							number_format_i18n( $posts )
+						),
+					),
+				)
+			);
+		}
+
+		$records = Location_Records::count( $user->ID );
+		if ( $records > 0 ) {
+			$data[] = self::group(
+				'records',
+				array(
+					array(
+						'name'  => __( 'Note', 'hej-location' ),
+						'value' => sprintf(
+							/* translators: %s: number of posts */
+							_n( 'On %s post on this site your user ID is stored as the one who last saved or changed its location.', 'On %s posts on this site your user ID is stored as the one who last saved or changed their location.', $records, 'hej-location' ),
+							number_format_i18n( $records )
 						),
 					),
 				)

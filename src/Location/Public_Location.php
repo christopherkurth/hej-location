@@ -22,7 +22,7 @@ defined( 'ABSPATH' ) || exit;
  * here only:
  *
  * - a HEJ Location location (_hej_location_exact) on an enabled post type,
- *   geo_public = 1, status publish, no password; otherwise null,
+ *   geo_public = 1 (Visibility), status publish, no password; otherwise null,
  * - name and parts as in the block "Post location" (geo_address as stored or
  *   typed; parts from Place_Parts, never finer than the output precision),
  * - coordinates only at the output precision (geo_*), never from

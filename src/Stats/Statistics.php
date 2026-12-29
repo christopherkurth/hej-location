@@ -11,6 +11,7 @@ namespace HejChris\Location\Stats;
 
 use HejChris\Location\Location\Location;
 use HejChris\Location\Location\Precision;
+use HejChris\Location\Location\Visibility;
 use HejChris\Location\Map\Map_Data;
 use HejChris\Location\Map\Points;
 use HejChris\Location\Meta\Meta_Registry;
@@ -26,7 +27,7 @@ defined( 'ABSPATH' ) || exit;
  * revision: Map\Invalidator raises it on every change a count depends on
  * (location meta, publishing, passwords, settings).
  *
- * Public means geo_public = 1 and no password, as everywhere that data
+ * Public means geo_public = 1 (Visibility) and no password, as everywhere that data
  * leaves the site. Coordinates are only the output coordinates (geo_*);
  * the exact ones are never read here.
  *
@@ -193,43 +194,42 @@ final class Statistics {
 
 		$placeholders = implode( ', ', array_fill( 0, count( $types ), '%s' ) );
 
-		// One query for everything: posts without a location group into one
-		// row per type (their meta joins stay empty through the marker
-		// condition). "Public" needs a geo_public 1 and no other value, so a
-		// conflicting duplicate counts as private, the restrictive reading.
-		// COUNT DISTINCT, because a duplicated meta row must not count a post twice.
-		// phpcs:disable WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare, WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Table names from $wpdb and $placeholders (one %s per post type, filled by the spread arguments) only.
+		// Conditions and columns over the meta rows (m) of one post.
+		$public   = Visibility::group_sql( 'm' );
+		$lat      = Visibility::first_value_sql( 'm', Meta_Registry::GEO_LATITUDE );
+		$lng      = Visibility::first_value_sql( 'm', Meta_Registry::GEO_LONGITUDE );
+		$address  = Visibility::first_value_sql( 'm', Meta_Registry::GEO_ADDRESS );
+		$prec     = Visibility::first_value_sql( 'm', Meta_Registry::PRECISION );
+		$country  = Visibility::first_value_sql( 'm', Meta_Registry::COUNTRY );
+		$keys     = array( Meta_Registry::EXACT, Meta_Registry::GEO_PUBLIC, Meta_Registry::GEO_LATITUDE, Meta_Registry::GEO_LONGITUDE, Meta_Registry::GEO_ADDRESS, Meta_Registry::PRECISION, Meta_Registry::COUNTRY );
+		$key_list = implode( ', ', array_fill( 0, count( $keys ), '%s' ) );
+
+		// One query for everything: inside, one row per post with what the
+		// repository would read of it (visibility and duplicated rows as on the
+		// map); outside, posts with the same place are counted, and those
+		// without a location group into one row per type.
+		// phpcs:disable WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare, WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Table names from $wpdb, prepared expressions from Visibility and generated placeholders (one %s per key and post type, filled by the spread arguments) only.
 		$results = $wpdb->get_results( // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Cached in the transient hej_location_stats.
 			$wpdb->prepare(
-				"SELECT p.post_type AS type,
-					IF( marker.meta_id IS NULL, 0, 1 ) AS located,
-					IF( pub.meta_id IS NOT NULL AND nopub.meta_id IS NULL AND p.post_password = '', 1, 0 ) AS public,
-					COALESCE( lat.meta_value, '' ) AS lat,
-					COALESCE( lng.meta_value, '' ) AS lng,
-					COALESCE( address.meta_value, '' ) AS address,
-					COALESCE( prec.meta_value, '' ) AS prec,
-					COALESCE( country.meta_value, '' ) AS country,
-					COUNT( DISTINCT p.ID ) AS posts
-				FROM {$wpdb->posts} AS p
-				LEFT JOIN {$wpdb->postmeta} AS marker ON marker.post_id = p.ID AND marker.meta_key = %s
-				LEFT JOIN {$wpdb->postmeta} AS pub ON pub.post_id = p.ID AND marker.meta_id IS NOT NULL AND pub.meta_key = %s AND pub.meta_value = '1'
-				LEFT JOIN {$wpdb->postmeta} AS nopub ON nopub.post_id = p.ID AND marker.meta_id IS NOT NULL AND nopub.meta_key = %s AND nopub.meta_value <> '1'
-				LEFT JOIN {$wpdb->postmeta} AS lat ON lat.post_id = p.ID AND marker.meta_id IS NOT NULL AND lat.meta_key = %s
-				LEFT JOIN {$wpdb->postmeta} AS lng ON lng.post_id = p.ID AND marker.meta_id IS NOT NULL AND lng.meta_key = %s
-				LEFT JOIN {$wpdb->postmeta} AS address ON address.post_id = p.ID AND marker.meta_id IS NOT NULL AND address.meta_key = %s
-				LEFT JOIN {$wpdb->postmeta} AS prec ON prec.post_id = p.ID AND marker.meta_id IS NOT NULL AND prec.meta_key = %s
-				LEFT JOIN {$wpdb->postmeta} AS country ON country.post_id = p.ID AND marker.meta_id IS NOT NULL AND country.meta_key = %s
-				WHERE p.post_status = 'publish' AND p.post_type IN ( {$placeholders} )
-				GROUP BY type, located, public, lat, lng, address, prec, country",
-				Meta_Registry::EXACT,
-				Meta_Registry::GEO_PUBLIC,
-				Meta_Registry::GEO_PUBLIC,
-				Meta_Registry::GEO_LATITUDE,
-				Meta_Registry::GEO_LONGITUDE,
-				Meta_Registry::GEO_ADDRESS,
-				Meta_Registry::PRECISION,
-				Meta_Registry::COUNTRY,
-				...$types
+				"SELECT type, located, is_public,
+					IF( located = 1, lat, '' ) AS lat, IF( located = 1, lng, '' ) AS lng,
+					IF( located = 1, address, '' ) AS address, IF( located = 1, prec, '' ) AS prec,
+					IF( located = 1, country, '' ) AS country, COUNT(*) AS posts
+				FROM (
+					SELECT p.ID, p.post_type AS type,
+						IF( COUNT( CASE WHEN m.meta_key = %s THEN 1 END ) > 0, 1, 0 ) AS located,
+						IF( COUNT( CASE WHEN m.meta_key = %s THEN 1 END ) > 0 AND p.post_password = '' AND {$public}, 1, 0 ) AS is_public,
+						COALESCE( {$lat}, '' ) AS lat, COALESCE( {$lng}, '' ) AS lng,
+						COALESCE( {$address}, '' ) AS address,
+						COALESCE( {$prec}, '' ) AS prec,
+						COALESCE( {$country}, '' ) AS country
+					FROM {$wpdb->posts} AS p
+					LEFT JOIN {$wpdb->postmeta} AS m ON m.post_id = p.ID AND m.meta_key IN ( {$key_list} )
+					WHERE p.post_status = 'publish' AND p.post_type IN ( {$placeholders} )
+					GROUP BY p.ID, p.post_type, p.post_password
+				) AS per_post
+				GROUP BY 1, 2, 3, 4, 5, 6, 7, 8",
+				...array_merge( array( Meta_Registry::EXACT, Meta_Registry::EXACT ), $keys, $types )
 			),
 			ARRAY_A
 		);
@@ -252,7 +252,7 @@ final class Statistics {
 				continue;
 			}
 
-			$public     = '1' === (string) $row['public'];
+			$public     = '1' === (string) $row['is_public'];
 			$visibility = $public ? 'public' : 'private';
 
 			$data['types'][ $type ]['located']     += $posts;
