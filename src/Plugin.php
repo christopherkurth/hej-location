@@ -21,6 +21,7 @@ use HejChris\Location\Admin\List_Screen;
 use HejChris\Location\Admin\List_State;
 use HejChris\Location\Blocks\Blocks;
 use HejChris\Location\Bricks\Integration as Bricks_Integration;
+use HejChris\Location\Cleanup\Caches;
 use HejChris\Location\Cli\Adopt_Command;
 use HejChris\Location\Cli\Cleanup_Command;
 use HejChris\Location\Cli\Current_Command;
@@ -45,11 +46,13 @@ use HejChris\Location\Location\Post_Renderer;
 use HejChris\Location\Location\Public_Location;
 use HejChris\Location\Location\Repository;
 use HejChris\Location\Map\Invalidator;
+use HejChris\Location\Map\Points;
 use HejChris\Location\Map\Renderer as Map_Renderer;
 use HejChris\Location\Map\Shortcode as Map_Shortcode;
 use HejChris\Location\Media\Attachment_Gps;
 use HejChris\Location\Media\Gps_Notice;
 use HejChris\Location\Meta\Meta_Registry;
+use HejChris\Location\Meta\Renamed_Fields;
 use HejChris\Location\Privacy\Eraser;
 use HejChris\Location\Privacy\Exporter;
 use HejChris\Location\Privacy\Policy_Text;
@@ -64,6 +67,7 @@ use HejChris\Location\Rest\Post_Field;
 use HejChris\Location\Schema\Schema_Place;
 use HejChris\Location\Settings\Settings;
 use HejChris\Location\Settings\Settings_Page;
+use HejChris\Location\Stats\Statistics;
 use HejChris\Location\Widgets\Widgets;
 
 
@@ -89,9 +93,6 @@ final class Plugin {
 	public function register(): void {
 		$settings = new Settings();
 
-		// Translations on init, not earlier: since WordPress 6.7 loading them
-		// before init triggers a "_load_textdomain_just_in_time" notice.
-		add_action( 'init', array( $this, 'load_textdomain' ) );
 		add_action( 'init', array( $this, 'update_version' ) );
 
 		( new Meta_Registry( $settings ) )->register();
@@ -108,6 +109,7 @@ final class Plugin {
 		$renderer->register();
 		( new Shortcode( $renderer ) )->register();
 
+		( new Renamed_Fields() )->register();
 		( new Invalidator() )->register();
 		$map_renderer = new Map_Renderer( $settings );
 		$map_renderer->register();
@@ -177,24 +179,23 @@ final class Plugin {
 	}
 
 	/**
-	 * Loads the bundled translations.
-	 *
-	 * @return void
-	 */
-	public function load_textdomain(): void {
-		load_plugin_textdomain( 'hej-location', false, dirname( plugin_basename( HEJ_LOCATION_FILE ) ) . '/languages' );
-	}
-
-	/**
 	 * Stores the plugin version per site when it is missing or outdated.
 	 *
 	 * Runs on every site separately, so a network-activated plugin catches up
 	 * on each site the first time it loads there.
 	 *
+	 * Also discards the map points, rendered maps and statistics of the
+	 * previous version, once: they may hold what a corrected rule no longer
+	 * shows (1.0.3: posts with contradicting geo_public rows). The revision
+	 * reaches a persistent object cache too, where transients cannot be listed.
+	 *
 	 * @return void
 	 */
 	public function update_version(): void {
 		if ( HEJ_LOCATION_VERSION !== get_option( self::VERSION_OPTION ) ) {
+			Points::invalidate();
+			Caches::delete_map_caches();
+			Statistics::flush();
 			update_option( self::VERSION_OPTION, HEJ_LOCATION_VERSION );
 		}
 	}

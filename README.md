@@ -9,13 +9,15 @@ Attaches locations to posts of any post type, keeps a current location per site 
 Privacy comes first: a location is private unless it is marked public, and a public location is shown at the town level by default.
 Exact coordinates only go out if you choose the output precision "Exact" for a public location.
 
-> **Status: stable (1.0.2).** Stable since 1.0.0; see `CHANGELOG.md` for what each
+> **Status: stable (1.0.3).** Stable since 1.0.0; see `CHANGELOG.md` for what each
 > version added. On SQLite the place database is switched off for now (see
 > [Requirements](#requirements)); everything else works there.
 
 ## Requirements
 
-- WordPress 6.7 or later (single site or multisite; per site, network activation allowed)
+- WordPress 6.8 or later (single site or multisite; per site, network activation allowed)
+  WordPress loads the bundled German translation itself. Before 7.2 it does so only for plugins activated
+  per site: network-activated, the PHP texts stay English until a language pack is installed.
 - PHP 8.3 or later (optional: `exif` for locations from photos, `ZipArchive` for faster unpacking)
 - MySQL 5.7+ or MariaDB 10.3+ for the place database (indexes over `utf8mb4` columns of 200
   characters need large index prefixes, the default since these versions)
@@ -85,6 +87,16 @@ Microformats check of the block "Post location" (needs `composer install` for th
 
 ```sh
 wp eval-file tests/microformats.php [<post-id>…] --use-include
+```
+
+Privacy and permission checks. They create posts and users, publish posts and delete everything again, so
+run them only on a site without publishing automations; on multisite `database-permissions.php` also checks
+site administrators against network administrators:
+
+```sh
+wp eval-file tests/visibility.php --use-include             # contradicting and duplicated geo_* fields
+wp eval-file tests/database-permissions.php --use-include   # who may change the place database
+wp eval-file tests/current-permissions.php --use-include    # who may set the current location through a post
 ```
 
 Bundled place data (development only, `bin/` is not in the release ZIP):
@@ -241,7 +253,7 @@ Post meta (only for post types enabled in the settings):
 | `_hej_location_exact` | `{ lat, lng }` in the **storage precision** (setting, default exact) |
 | `geo_latitude`, `geo_longitude` | Coordinates in the post's **output precision** only |
 | `geo_address` | Place name, e.g. "Lisbon, Portugal" |
-| `geo_public` | `1` public, `0` private, missing = private |
+| `geo_public` | `1` public, `0` private, missing = private; with several values private unless all are `1` |
 | `_hej_location_country` | ISO 3166-1 alpha-2 country code |
 | `_hej_location_precision` | Output precision: `exact`, `locality`, `region`, `country` |
 | `_hej_location_name_origin` | `auto` or `manual` |
@@ -249,6 +261,7 @@ Post meta (only for post types enabled in the settings):
 | `_hej_location_captured_at` | When the location was taken, ISO 8601 UTC (photo capture time, else time of entry) |
 | `_hej_location_rev` | Change counter for the block editor (no location data, REST `edit` context only) |
 | `_hej_location_use_current` | "Use as current location": missing = automatic (fresh → yes), `1` yes, `0` no (since 0.4.0) |
+| `_hej_location_set_by` | User ID of who last saved the location or the choice, or changed it without the right to set the current location, see [Current location](#current-location) (since 1.0.3) |
 | `_hej_location_parts` | Cache: place, region and country at the output precision, see [Post location](#post-location) (since 0.6.0) |
 
 Attachment meta: `_hej_location_gps` caches the GPS data read from the original image file
@@ -260,6 +273,11 @@ Rules:
 - The output precision is never finer than the storage precision (the coarser level wins).
 - The `geo_*` fields follow the [WordPress Geodata](https://codex.wordpress.org/Geodata) convention and may be shared with other plugins.
   HEJ Location registers them only where no one else did, and on uninstall it deletes them only from posts that have `_hej_location_exact`.
+- A location is public only if there is a `geo_public` of `1` and no `geo_public` with another value.
+  `Location\Visibility` is the one rule for this, in PHP and in SQL. Of other duplicated fields the
+  first one counts (lowest `meta_id`), as in `get_post_meta()`.
+- The plugin's own fields cannot be written as custom fields (XML-RPC, `edit_post_meta`), except the
+  counter `_hej_location_rev`. `geo_*` stay open to everyone who may edit the post.
 - No location field is exposed in the REST API (`show_in_rest => false`). The only
   exception is `_hej_location_rev`, a counter without location data, in the `edit` context.
   The editor reads and writes locations through `hej-location/v1/posts/<id>/location`.
@@ -299,7 +317,7 @@ loaded, places are found at most as countries, and the editor says so.
 **Existing Geodata.** Posts with `geo_*` from other code but without `_hej_location_exact`
 show "Existing location data found" with **Adopt**: coordinates taken as exact (the storage
 precision still rounds), source `adopted`, the name kept as manual name (or looked up when
-empty), the default output precision, public only if `geo_public` is 1. `wp hej-location adopt`
+empty), the default output precision, public only if `geo_public` is 1 without a contradicting value. `wp hej-location adopt`
 does the same for all posts of a site.
 
 **Coordinates 0/0** (both values below 0.0001°) are what devices and importers write without a
@@ -325,7 +343,7 @@ a space (filter `post_states_html`); before, core's " — " stays. The meta cach
 
 Above the list, a select filters by **All locations / With location / Public / Private /
 Without location** (`hej_location_filter=with|public|private|without`). It changes only the
-main list query. Private means `geo_public` missing or not `1`, as everywhere; foreign `geo_*`
+main list query. Private means `geo_public` missing or with any value but `1`, as everywhere; foreign `geo_*`
 without `_hej_location_exact` count as without location.
 
 ### HEJ Microblog
@@ -371,9 +389,26 @@ It is preselected when the public location is fresh:
 Scheduled posts are checked when they are actually published. Ticked on a post that is not
 fresh, "newest wins" decides: a state replaces the stored one only if its `event_at` is later
 (set by hand: now; device or hand-entered post: publication time; photo: capture time), or if
-both come from the same post. The post author needs the capability (cron publishes without a
-user). The current location is emptied when its source post is unpublished, trashed or deleted,
-when its location becomes private or is removed, or when the checkbox is unticked on it.
+both come from the same post. The current location is emptied when its source post is unpublished,
+trashed or deleted, when its location becomes private or is removed, or when the checkbox is unticked
+on it.
+
+**Who may set it through a post.** All of these need the capability, on the source site:
+
+- the post author,
+- the logged-in user who saves or publishes (not in cron, where a login is only that of the visitor
+  who started it),
+- the user recorded in `_hej_location_set_by`. That is who last saved the location or the choice.
+  A user without the capability is also recorded when they schedule a post with a location or add,
+  change, rename or delete one of its `geo_*` fields, for example in the custom fields box. Only
+  saving the location or the choice replaces a record. Posts from before 1.0.3 have none; there the
+  author counts.
+
+So a scheduled post, which cron publishes without a user, follows the same rule. The location itself
+is saved in any case, it just does not become the current one. Emptying needs no capability: whoever
+may edit the post may also hide its location. If someone without the capability moves the location of
+the post the current location came from, the current location keeps the older place until it is set
+again, emptied or its period ends.
 
 **Precision.** The level is stored when the location is set (never finer than the storage
 precision; a region or country answer of the place database makes it that coarse). It is shown at
@@ -432,7 +467,7 @@ projection; each place lights up its nearest dot, in four levels by the number o
 Themes: `echo hej_location_map( array( 'region' => 'continent:EU' ) );` (same arguments,
 same checks; `post_types` may be an array).
 
-**Privacy.** Only public locations (`geo_public` = 1) of published posts without a
+**Privacy.** Only public locations (`geo_public` = 1 without a contradicting value) of published posts without a
 password, of the enabled (or chosen) post types, and only their output coordinates
 (`geo_*`), never `_hej_location_exact`. Places with the precision country are not drawn,
 they are only counted: "3 posts only with a country: Germany, Austria". Every place is
@@ -582,7 +617,7 @@ with it.
 
 Everything that leaves the site in a structured form reads one package: `Location\Public_Location::for_post()`.
 It is `null` unless the post has a HEJ Location location (`_hej_location_exact`) on an enabled content
-type, `geo_public` is `1`, the post is published and has no password. Then:
+type, `geo_public` is `1` without a contradicting value, the post is published and has no password. Then:
 
 | Field | Value |
 |---|---|
@@ -636,7 +671,7 @@ add_filter(
 counts a missing `geo_public` as public and sends coordinates at precision country. HEJ Location
 hooks into `activitypub_post_location` (priority 20, after HEJ Microblog) for its enabled content
 types: with a HEJ Location location the Place is replaced by the package; with foreign `geo_*` only
-(no `_hej_location_exact`), ActivityPub's Place is kept only if `geo_public` is exactly `1`, the
+(no `_hej_location_exact`), ActivityPub's Place is kept only if every `geo_public` is exactly `1`, the
 post is published without a password and the coordinates are valid and not 0/0, otherwise it is
 removed. The data itself is never changed, the content of the post neither. Other content types
 stay untouched.
@@ -692,7 +727,7 @@ Automatic (default), Europe, World, as plain links (`?tab=stats&region=auto|euro
 whitelisted, no JavaScript needed); beside it the small toggle "Show country borders" (`aria-pressed`)
 switches the borders. The state comes only from the query: `&borders=0` is off, without it (or any
 other value) on; the frame links keep it and the toggle keeps the frame.
-`wp eval-file tests/stats-links.php --use-include` checks every combination. Public means `geo_public` = 1 and no password, as everywhere data leaves the site.
+`wp eval-file tests/stats-links.php --use-include` checks every combination. Public means `geo_public` = 1 (without a contradicting value) and no password, as everywhere data leaves the site.
 
 - `Stats\Statistics`: **one** aggregation query per site, cached in the transient
   `hej_location_stats` with the map revision (`hej_location_map_rev`), so every change that
@@ -730,14 +765,15 @@ wp hej-location cleanup <null-island|duplicates|caches|all> [--dry-run] [--all-p
 
 - Settings → Privacy → Policy Guide gets a suggested text (translated): stored coordinates are used
   internally, exact ones only go out with the output precision exact, what becomes public at the output precision (name, coordinates, REST, ActivityPub,
-  Schema.org, microformats), the current location, GPS data of photos, and the one-time GeoNames
-  download (IP address of the server).
+  Schema.org, microformats), the current location, GPS data of photos, who last saved or changed a location, and
+  the one-time GeoNames download (IP address of the server).
 - Personal data export (`wp_privacy_personal_data_exporters`): the current location of the
   **current site** if the user set it (`set_by`), including its coordinates, and a note how many of
-  the user's posts have a location (post locations belong to the posts). A following site only
-  names its source.
+  the user's posts have a location (post locations belong to the posts) and how many posts record
+  the user in `_hej_location_set_by`. A following site only names its source.
 - Erasure (`wp_privacy_personal_data_erasers`): empties the current location of the current site
-  if the user set it. Post locations stay. Privacy requests are handled per site, so a site
+  if the user set it. Post locations stay. So do the records in `_hej_location_set_by`, with a message:
+  without them a scheduled post could set the current location again. Privacy requests are handled per site, so a site
   administrator never sees or changes another site's data.
 
 ## Classic widgets
@@ -757,7 +793,10 @@ data (CC BY 4.0): searching and reverse search never contact another server.
   requests, never on the front end): about 250 countries, 3,800 regions and 240 capitals.
 - **Full version**: GeoNames `cities500` (fallback `cities1000`), loaded only on request
   after consent, in the browser (Settings → Places & Location → Place database) or via WP-CLI.
-  Any site admin (`manage_options`) may load it; the status shows who did it on which site.
+  On multisite only network administrators (`manage_network_options`) may load, update, cancel or reset
+  it, on a single site `manage_options`; `Database\Access` is the one place for this. Site administrators
+  see the state, with who loaded it on which site, and can recalculate the place names of their site.
+  The hint to load it appears on the settings page of the plugin, for users who may.
 - Imports always write into `_new` tables and switch over with one atomic `RENAME TABLE`,
   so the old data stays in use until the new data is complete.
 - The base data is imported automatically only when the tables are missing or empty, or when
@@ -785,10 +824,10 @@ or Application Passwords.
 | Route | Method | Capability | Parameters |
 |---|---|---|---|
 | `/database/status` | GET | `manage_options` | – |
-| `/database/start` | POST | `manage_options` | `dataset`: `cities500` (default) or `cities1000` |
-| `/database/step` | POST | `manage_options` | – (one step of about 10 s) |
-| `/database/cancel` | POST | `manage_options` | – |
-| `/database/reset` | POST | `manage_options` | – (back to the base data) |
+| `/database/start` | POST | `manage_network_options` on multisite, else `manage_options` | `dataset`: `cities500` (default) or `cities1000` |
+| `/database/step` | POST | `manage_network_options` on multisite, else `manage_options` | – (one step of about 10 s) |
+| `/database/cancel` | POST | `manage_network_options` on multisite, else `manage_options` | – |
+| `/database/reset` | POST | `manage_network_options` on multisite, else `manage_options` | – (back to the base data) |
 | `/names/start`, `/names/step`, `/names/cancel` | POST | `manage_options` | – (current site) |
 | `/cleanup/status` | GET | `manage_options` | – (current site) |
 | `/cleanup/<null-island\|duplicates>/start` | POST | `manage_options` | `dry_run` (default true), `token` (of the finished dry run; needed when `dry_run` is false) |

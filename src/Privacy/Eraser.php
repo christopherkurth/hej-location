@@ -19,7 +19,9 @@ defined( 'ABSPATH' ) || exit;
  *
  * Only the current site, and only its own current location: a following
  * site keeps none. Post locations stay; they belong to the posts, which
- * core's erasure leaves in place too.
+ * core's erasure leaves in place too. The same goes for the user ID of who
+ * last saved such a location: without it, a scheduled post would no longer
+ * be checked for that user's rights (Current\Post_Listener).
  */
 final class Eraser {
 
@@ -112,10 +114,21 @@ final class Eraser {
 			$removed = true;
 		}
 
+		$messages = array( __( 'Locations of posts belong to the posts and were kept.', 'hej-location' ) );
+		$records  = $user instanceof WP_User ? Location_Records::count( $user->ID ) : 0;
+
+		if ( $records > 0 ) {
+			$messages[] = sprintf(
+				/* translators: %s: number of posts */
+				_n( '%s post keeps the user ID of who last saved or changed its location. It is needed to check who may set the current location, and it goes when the location or the post is deleted.', '%s posts keep the user ID of who last saved or changed their location. It is needed to check who may set the current location, and it goes when the location or the post is deleted.', $records, 'hej-location' ),
+				number_format_i18n( $records )
+			);
+		}
+
 		return array(
 			'items_removed'  => $removed,
-			'items_retained' => false,
-			'messages'       => array( __( 'Locations of posts belong to the posts and were kept.', 'hej-location' ) ),
+			'items_retained' => $records > 0,
+			'messages'       => $messages,
 			'done'           => true,
 		);
 	}

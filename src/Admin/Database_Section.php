@@ -9,6 +9,7 @@ declare(strict_types=1);
 
 namespace HejChris\Location\Admin;
 
+use HejChris\Location\Database\Access;
 use HejChris\Location\Database\Engine;
 use HejChris\Location\Database\Import_Job;
 use HejChris\Location\Database\Overview;
@@ -69,6 +70,10 @@ final class Database_Section {
 	 * Every state has its own area; assets/js/database.js shows the one that
 	 * applies, also right after the page loads (interrupted or failed import).
 	 *
+	 * Without the capability to change the shared database (Access) only its
+	 * state is shown, without any control or call to update. Recalculating
+	 * the names stays: it only changes posts of this site.
+	 *
 	 * @return void
 	 */
 	public function render(): void {
@@ -79,11 +84,11 @@ final class Database_Section {
 
 		Upgrader::maybe_upgrade();
 
+		$can_manage = Access::can_manage();
+
 		$overview = Overview::get();
 		$display  = self::display( $overview );
 		$is_full  = Status::BASE !== $overview['dataset'];
-		$set      = Import_Job::DATASETS['cities500'];
-		$small    = Import_Job::DATASETS['cities1000'];
 		$rows     = array(
 			'dataset'   => __( 'Dataset', 'hej-location' ),
 			'data_date' => __( 'GeoNames data date', 'hej-location' ),
@@ -108,79 +113,27 @@ final class Database_Section {
 			</table>
 
 			<?php if ( is_multisite() ) : ?>
-				<p class="description"><?php esc_html_e( 'The place database is shared: the data applies to all sites of this network.', 'hej-location' ); ?></p>
+				<p class="description">
+					<?php esc_html_e( 'The place database is shared: the data applies to all sites of this network.', 'hej-location' ); ?>
+					<?php if ( ! $can_manage ) : ?>
+						<?php esc_html_e( 'It is managed by the network administrator; only they can load, update or reset it.', 'hej-location' ); ?>
+					<?php endif; ?>
+				</p>
 			<?php endif; ?>
 
-			<?php if ( Status::UNKNOWN === $overview['dataset'] ) : ?>
+			<?php if ( $can_manage && Status::UNKNOWN === $overview['dataset'] ) : ?>
 				<div class="notice notice-warning inline"><p><?php esc_html_e( 'Data status unknown – please update the place database.', 'hej-location' ); ?></p></div>
 			<?php endif; ?>
 
-			<?php if ( $overview['new_names'] ) : ?>
+			<?php if ( $can_manage && $overview['new_names'] ) : ?>
 				<div class="notice notice-info inline"><p><?php esc_html_e( 'New place names available – update the place database.', 'hej-location' ); ?></p></div>
 			<?php endif; ?>
 
-			<?php // Result of the last action: success, cancelled or error. ?>
-			<div class="notice inline hej-location-db-notice" data-hej-area="notice" hidden>
-				<p data-hej-text="notice" aria-live="polite"></p>
-				<p data-hej-show="fallback" hidden>
-					<?php
-					echo esc_html(
-						sprintf(
-							/* translators: 1: approximate number of places, 2: approximate download size in MB, 3: approximate space in the database in MB */
-							__( 'The smaller version (GeoNames "cities1000", places with 1,000 or more inhabitants) has about %1$s places, a download of about %2$s MB, and needs about %3$s MB in the database.', 'hej-location' ),
-							number_format_i18n( $small['approx_places'] ),
-							number_format_i18n( $small['approx_mb'] ),
-							number_format_i18n( $small['approx_db_mb'] )
-						)
-					);
-					?>
-				</p>
-				<p data-hej-show="fallback" hidden>
-					<button type="button" class="button" data-hej-action="start" data-hej-dataset="cities1000"><?php esc_html_e( 'Load the smaller version', 'hej-location' ); ?></button>
-				</p>
-			</div>
-
-			<?php // Running or interrupted import. ?>
-			<div class="hej-location-progress" data-hej-area="progress" hidden>
-				<progress max="100" value="0" aria-labelledby="hej-location-db-message"></progress>
-				<p id="hej-location-db-message" aria-live="polite"></p>
-				<p>
-					<button type="button" class="button button-primary" data-hej-action="resume" hidden><?php esc_html_e( 'Resume', 'hej-location' ); ?></button>
-					<button type="button" class="button" data-hej-action="cancel"><?php esc_html_e( 'Cancel', 'hej-location' ); ?></button>
-				</p>
-			</div>
-
-			<?php // Idle: closed once the full version is loaded, open with base data only. ?>
-			<details class="hej-location-db-update" data-hej-area="update" <?php echo $is_full ? '' : 'open'; ?>>
-				<summary><?php esc_html_e( 'Update the place database', 'hej-location' ); ?></summary>
-				<p>
-					<?php
-					echo esc_html(
-						sprintf(
-							/* translators: 1: approximate number of places, 2: approximate download size in MB, 3: approximate space in the database in MB */
-							__( 'Only countries, regions and capitals are included with the plugin. The full version adds about %1$s places with 500 or more inhabitants (GeoNames "cities500"). It is a download of about %2$s MB from download.geonames.org and needs about %3$s MB in the database.', 'hej-location' ),
-							number_format_i18n( $set['approx_places'] ),
-							number_format_i18n( $set['approx_mb'] ),
-							number_format_i18n( $set['approx_db_mb'] )
-						)
-					);
-					?>
-				</p>
-				<p>
-					<?php esc_html_e( 'Only this one request goes to GeoNames, without any data about you or your site besides the usual connection data (IP address). The data is licensed under CC BY 4.0. After the import, everything works locally.', 'hej-location' ); ?>
-				</p>
-				<p>
-					<label for="hej-location-db-consent">
-						<input type="checkbox" id="hej-location-db-consent">
-						<?php esc_html_e( 'I agree that the place data is downloaded from GeoNames.', 'hej-location' ); ?>
-					</label>
-				</p>
-				<p>
-					<button type="button" class="button button-primary" data-hej-action="start" data-hej-dataset="cities500" disabled>
-						<?php echo esc_html( $is_full ? __( 'Update', 'hej-location' ) : __( 'Load full place database', 'hej-location' ) ); ?>
-					</button>
-				</p>
-			</details>
+			<?php
+			if ( $can_manage ) {
+				$this->render_controls( $is_full );
+			}
+			?>
 
 			<div class="hej-location-db-box" data-hej-area="names">
 				<h2><?php esc_html_e( 'Recalculate place names', 'hej-location' ); ?></h2>
@@ -215,12 +168,90 @@ final class Database_Section {
 				);
 				?>
 			</p>
-			<noscript><p><?php esc_html_e( 'Loading the place database needs JavaScript. You can also use WP-CLI: wp hej-location db import', 'hej-location' ); ?></p></noscript>
+			<?php if ( $can_manage ) : ?>
+				<noscript><p><?php esc_html_e( 'Loading the place database needs JavaScript. You can also use WP-CLI: wp hej-location db import', 'hej-location' ); ?></p></noscript>
 
-			<p class="hej-location-db-reset" data-hej-show="reset" <?php echo $is_full ? '' : 'hidden'; ?>>
-				<button type="button" class="button-link button-link-delete" data-hej-action="reset"><?php esc_html_e( 'Reset to base data', 'hej-location' ); ?></button>
+				<p class="hej-location-db-reset" data-hej-show="reset" <?php echo $is_full ? '' : 'hidden'; ?>>
+					<button type="button" class="button-link button-link-delete" data-hej-action="reset"><?php esc_html_e( 'Reset to base data', 'hej-location' ); ?></button>
+				</p>
+			<?php endif; ?>
+		</div>
+		<?php
+	}
+
+	/**
+	 * Notice, progress and update box: only for users who may change the database.
+	 *
+	 * @param bool $is_full Whether the full version is loaded.
+	 * @return void
+	 */
+	private function render_controls( bool $is_full ): void {
+		$set   = Import_Job::DATASETS['cities500'];
+		$small = Import_Job::DATASETS['cities1000'];
+
+		// Result of the last action: success, cancelled or error.
+		?>
+		<div class="notice inline hej-location-db-notice" data-hej-area="notice" hidden>
+			<p data-hej-text="notice" aria-live="polite"></p>
+			<p data-hej-show="fallback" hidden>
+				<?php
+				echo esc_html(
+					sprintf(
+						/* translators: 1: approximate number of places, 2: approximate download size in MB, 3: approximate space in the database in MB */
+						__( 'The smaller version (GeoNames "cities1000", places with 1,000 or more inhabitants) has about %1$s places, a download of about %2$s MB, and needs about %3$s MB in the database.', 'hej-location' ),
+						number_format_i18n( $small['approx_places'] ),
+						number_format_i18n( $small['approx_mb'] ),
+						number_format_i18n( $small['approx_db_mb'] )
+					)
+				);
+				?>
+			</p>
+			<p data-hej-show="fallback" hidden>
+				<button type="button" class="button" data-hej-action="start" data-hej-dataset="cities1000"><?php esc_html_e( 'Load the smaller version', 'hej-location' ); ?></button>
 			</p>
 		</div>
+
+		<?php // Running or interrupted import. ?>
+		<div class="hej-location-progress" data-hej-area="progress" hidden>
+			<progress max="100" value="0" aria-labelledby="hej-location-db-message"></progress>
+			<p id="hej-location-db-message" aria-live="polite"></p>
+			<p>
+				<button type="button" class="button button-primary" data-hej-action="resume" hidden><?php esc_html_e( 'Resume', 'hej-location' ); ?></button>
+				<button type="button" class="button" data-hej-action="cancel"><?php esc_html_e( 'Cancel', 'hej-location' ); ?></button>
+			</p>
+		</div>
+
+		<?php // Idle: closed once the full version is loaded, open with base data only. ?>
+		<details class="hej-location-db-update" data-hej-area="update" <?php echo $is_full ? '' : 'open'; ?>>
+			<summary><?php esc_html_e( 'Update the place database', 'hej-location' ); ?></summary>
+			<p>
+				<?php
+				echo esc_html(
+					sprintf(
+						/* translators: 1: approximate number of places, 2: approximate download size in MB, 3: approximate space in the database in MB */
+						__( 'Only countries, regions and capitals are included with the plugin. The full version adds about %1$s places with 500 or more inhabitants (GeoNames "cities500"). It is a download of about %2$s MB from download.geonames.org and needs about %3$s MB in the database.', 'hej-location' ),
+						number_format_i18n( $set['approx_places'] ),
+						number_format_i18n( $set['approx_mb'] ),
+						number_format_i18n( $set['approx_db_mb'] )
+					)
+				);
+				?>
+			</p>
+			<p>
+				<?php esc_html_e( 'Only this one request goes to GeoNames, without any data about you or your site besides the usual connection data (IP address). The data is licensed under CC BY 4.0. After the import, everything works locally.', 'hej-location' ); ?>
+			</p>
+			<p>
+				<label for="hej-location-db-consent">
+					<input type="checkbox" id="hej-location-db-consent">
+					<?php esc_html_e( 'I agree that the place data is downloaded from GeoNames.', 'hej-location' ); ?>
+				</label>
+			</p>
+			<p>
+				<button type="button" class="button button-primary" data-hej-action="start" data-hej-dataset="cities500" disabled>
+					<?php echo esc_html( $is_full ? __( 'Update', 'hej-location' ) : __( 'Load full place database', 'hej-location' ) ); ?>
+				</button>
+			</p>
+		</details>
 		<?php
 	}
 

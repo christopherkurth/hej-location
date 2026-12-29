@@ -30,7 +30,7 @@ defined( 'ABSPATH' ) || exit;
  * - source adopted,
  * - name origin auto if geo_address is empty, else manual (a typed name is kept),
  * - output precision: the default of the settings,
- * - public only if geo_public is 1; missing means private.
+ * - public only if geo_public is 1; missing or contradicting rows mean private (Visibility).
  *
  * Coordinates 0/0 (Location::is_null_island()) are reported as invalid
  * and never adopted; their geo_* stay untouched.
@@ -92,7 +92,7 @@ final class Legacy_Geo {
 			'lat'     => $lat,
 			'lng'     => $lng,
 			'address' => sanitize_text_field( (string) get_post_meta( $post_id, Meta_Registry::GEO_ADDRESS, true ) ),
-			'public'  => '1' === (string) get_post_meta( $post_id, Meta_Registry::GEO_PUBLIC, true ),
+			'public'  => Visibility::is_public( $post_id ),
 			'invalid' => Location::is_null_island( $lat, $lng ) ? self::NULL_ISLAND : '',
 		);
 	}
