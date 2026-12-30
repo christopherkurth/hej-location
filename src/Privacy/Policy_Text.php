@@ -2,12 +2,12 @@
 /**
  * Suggested text for the privacy policy.
  *
- * @package HejChris\Location
+ * @package HejChris\HejLocation
  */
 
 declare(strict_types=1);
 
-namespace HejChris\Location\Privacy;
+namespace HejChris\HejLocation\Privacy;
 
 defined( 'ABSPATH' ) || exit;
 

@@ -2,31 +2,31 @@
 /**
  * The public location of a post, for every output that leaves the site.
  *
- * @package HejChris\Location
+ * @package HejChris\HejLocation
  */
 
 declare(strict_types=1);
 
-namespace HejChris\Location\Location;
+namespace HejChris\HejLocation\Location;
 
-use HejChris\Location\Meta\Meta_Registry;
-use HejChris\Location\Settings\Settings;
+use HejChris\HejLocation\Meta\Meta_Registry;
+use HejChris\HejLocation\Settings\Settings;
 
 defined( 'ABSPATH' ) || exit;
 
 /**
  * Decides what of a post's location is public and returns it as one package.
  *
- * The one source for REST (wp/v2 field hej_location), microformats, Schema.org
+ * The one source for REST (wp/v2 field hejlocation), microformats, Schema.org
  * and ActivityPub. None of them reads location meta itself, so the rules live
  * here only:
  *
- * - a HEJ Location location (_hej_location_exact) on an enabled post type,
+ * - a HEJ Location location (_hejlocation_exact) on an enabled post type,
  *   geo_public = 1 (Visibility), status publish, no password; otherwise null,
  * - name and parts as in the block "Post location" (geo_address as stored or
  *   typed; parts from Place_Parts, never finer than the output precision),
  * - coordinates only at the output precision (geo_*), never from
- *   _hej_location_exact; geo_* is exact only if the output precision "exact"
+ *   _hejlocation_exact; geo_* is exact only if the output precision "exact"
  *   was chosen. None at all at precision country.
  *
  * The password check reads post_password, not post_password_required(): the
@@ -94,7 +94,7 @@ final class Public_Location {
 	 * @return void
 	 */
 	public function register(): void {
-		foreach ( array( 'hej_location_location_saved', 'hej_location_location_deleted', 'hej_location_name_updated', 'save_post', 'clean_post_cache' ) as $hook ) {
+		foreach ( array( 'hejlocation_location_saved', 'hejlocation_location_deleted', 'hejlocation_name_updated', 'save_post', 'clean_post_cache' ) as $hook ) {
 			add_action( $hook, array( self::class, 'forget' ) );
 		}
 	}
@@ -163,7 +163,7 @@ final class Public_Location {
 		 * @param array $package Package (name, place, region, country, country_code, precision, latitude, longitude).
 		 * @param int   $post_id Post ID.
 		 */
-		$filtered = apply_filters( 'hej_location_public_location', $package, $post_id );
+		$filtered = apply_filters( 'hejlocation_public_location', $package, $post_id );
 
 		return self::reduce( $package, $filtered );
 	}

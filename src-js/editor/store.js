@@ -3,7 +3,7 @@
  *
  * The location is not post meta of the editor: it is loaded from and saved
  * to hej-location/v1/posts/<id>/location, so the stored coordinates
- * (_hej_location_exact) never enter the post's REST representation.
+ * (_hejlocation_exact) never enter the post's REST representation.
  */
 import { createReduxStore, register } from '@wordpress/data';
 

@@ -1,20 +1,20 @@
 <?php
 /**
- * Shortcode [hej_location_map].
+ * Shortcode [hejlocation_map].
  *
- * @package HejChris\Location
+ * @package HejChris\HejLocation
  */
 
 declare(strict_types=1);
 
-namespace HejChris\Location\Map;
+namespace HejChris\HejLocation\Map;
 
 defined( 'ABSPATH' ) || exit;
 
 /**
  * Shortcode for the dot map.
  *
- * [hej_location_map region="world|continent:EU|country:DE,AT,CH|auto"
+ * [hejlocation_map region="world|continent:EU|country:DE,AT,CH|auto"
  *   post_types="post,hej_micro" density="normal|fine|coarse"
  *   show_current="0|1" label="…" legend="0|1" borders="1|0"
  *   land="…" accent="…" current_color="…"]
@@ -28,7 +28,7 @@ final class Shortcode {
 	 *
 	 * @var string
 	 */
-	public const string TAG = 'hej_location_map';
+	public const string TAG = 'hejlocation_map';
 
 	/**
 	 * Renderer.

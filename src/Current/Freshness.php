@@ -2,15 +2,15 @@
 /**
  * Freshness of a post location.
  *
- * @package HejChris\Location
+ * @package HejChris\HejLocation
  */
 
 declare(strict_types=1);
 
-namespace HejChris\Location\Current;
+namespace HejChris\HejLocation\Current;
 
-use HejChris\Location\Location\Location;
-use HejChris\Location\Location\Source;
+use HejChris\HejLocation\Location\Location;
+use HejChris\HejLocation\Location\Source;
 use WP_Post;
 
 defined( 'ABSPATH' ) || exit;
@@ -52,7 +52,7 @@ final class Freshness {
 		 *
 		 * @param int $seconds Seconds (default 3600).
 		 */
-		$seconds = apply_filters( 'hej_location_current_publish_window', self::PUBLISH_WINDOW );
+		$seconds = apply_filters( 'hejlocation_current_publish_window', self::PUBLISH_WINDOW );
 
 		return is_numeric( $seconds ) && (int) $seconds > 0 ? (int) $seconds : self::PUBLISH_WINDOW;
 	}
@@ -70,7 +70,7 @@ final class Freshness {
 		 *
 		 * @param int $seconds Seconds (default 86400).
 		 */
-		$seconds = apply_filters( 'hej_location_current_photo_window', self::PHOTO_WINDOW );
+		$seconds = apply_filters( 'hejlocation_current_photo_window', self::PHOTO_WINDOW );
 
 		return is_numeric( $seconds ) && (int) $seconds > 0 ? (int) $seconds : self::PHOTO_WINDOW;
 	}

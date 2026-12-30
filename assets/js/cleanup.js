@@ -242,7 +242,7 @@
 						// Another step still holds the lock (e.g. a second tab).
 						if (
 							error &&
-							'hej_location_job' === error.code &&
+							'hejlocation_job' === error.code &&
 							/wait/i.test( error.message || '' )
 						) {
 							await wait( 3000 );

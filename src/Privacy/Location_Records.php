@@ -2,19 +2,19 @@
 /**
  * Posts that name a user as the one who last saved or changed their location.
  *
- * @package HejChris\Location
+ * @package HejChris\HejLocation
  */
 
 declare(strict_types=1);
 
-namespace HejChris\Location\Privacy;
+namespace HejChris\HejLocation\Privacy;
 
-use HejChris\Location\Meta\Meta_Registry;
+use HejChris\HejLocation\Meta\Meta_Registry;
 
 defined( 'ABSPATH' ) || exit;
 
 /**
- * Counts the records of _hej_location_set_by for the privacy tools.
+ * Counts the records of _hejlocation_set_by for the privacy tools.
  *
  * In all post types, also those no longer enabled: the user ID is stored
  * there as well.

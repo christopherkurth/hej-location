@@ -2,14 +2,14 @@
 /**
  * Bricks element: post location.
  *
- * @package HejChris\Location
+ * @package HejChris\HejLocation
  */
 
 declare(strict_types=1);
 
-namespace HejChris\Location\Bricks;
+namespace HejChris\HejLocation\Bricks;
 
-use HejChris\Location\Location\Post_Renderer;
+use HejChris\HejLocation\Location\Post_Renderer;
 
 defined( 'ABSPATH' ) || exit;
 

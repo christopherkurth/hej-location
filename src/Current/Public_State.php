@@ -2,14 +2,14 @@
 /**
  * Public state of the current location.
  *
- * @package HejChris\Location
+ * @package HejChris\HejLocation
  */
 
 declare(strict_types=1);
 
-namespace HejChris\Location\Current;
+namespace HejChris\HejLocation\Current;
 
-use HejChris\Location\Location\Precision;
+use HejChris\HejLocation\Location\Precision;
 
 defined( 'ABSPATH' ) || exit;
 

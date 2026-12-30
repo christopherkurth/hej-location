@@ -2,14 +2,14 @@
 /**
  * Integration with HEJ Microblog.
  *
- * @package HejChris\Location
+ * @package HejChris\HejLocation
  */
 
 declare(strict_types=1);
 
-namespace HejChris\Location\Integration;
+namespace HejChris\HejLocation\Integration;
 
-use HejChris\Location\Settings\Settings;
+use HejChris\HejLocation\Settings\Settings;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -18,11 +18,11 @@ defined( 'ABSPATH' ) || exit;
  * hej_micro of the HEJ Microblog plugin) where it is enabled.
  *
  * - Hides the location UI of HEJ Microblog in the editor: it writes geo_*
- *   with exact coordinates and without _hej_location_exact, which would
+ *   with exact coordinates and without _hejlocation_exact, which would
  *   undo the output precision.
  * - Transitional: supplies the GPS data HEJ Microblog keeps in
  *   _hej_micro_gps (it removes GPS from the image files) through
- *   hej_location_attachment_gps, until HEJ Microblog serves that filter
+ *   hejlocation_attachment_gps, until HEJ Microblog serves that filter
  *   itself. Runs last and only if nobody answered before, so HEJ Microblog's
  *   own answer always wins, whatever its priority.
  *
@@ -81,7 +81,7 @@ final class Microblog {
 		add_filter( 'hej_microblog_location_ui', array( $this, 'location_ui' ), 20 );
 		// Transitional: name up to HEJ Microblog 1.0.0-beta.1; goes once 1.0.0 is released.
 		add_filter( 'hej_micro/location_ui', array( $this, 'location_ui' ), 20 );
-		add_filter( 'hej_location_attachment_gps', array( $this, 'attachment_gps' ), self::GPS_PRIORITY, 2 );
+		add_filter( 'hejlocation_attachment_gps', array( $this, 'attachment_gps' ), self::GPS_PRIORITY, 2 );
 	}
 
 	/**
@@ -100,7 +100,7 @@ final class Microblog {
 	 * GPS data from HEJ Microblog's attachment meta (transitional).
 	 *
 	 * Answers only if no earlier callback did: once HEJ Microblog serves
-	 * hej_location_attachment_gps itself, its answer wins.
+	 * hejlocation_attachment_gps itself, its answer wins.
 	 *
 	 * Expected format: array( 'latitude' => float|string, 'longitude' => float|string,
 	 * 'timestamp' => ISO 8601 string, … ). Anything else gives null.

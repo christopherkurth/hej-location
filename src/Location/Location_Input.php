@@ -2,14 +2,14 @@
 /**
  * Location input from the editor.
  *
- * @package HejChris\Location
+ * @package HejChris\HejLocation
  */
 
 declare(strict_types=1);
 
-namespace HejChris\Location\Location;
+namespace HejChris\HejLocation\Location;
 
-use HejChris\Location\Meta\Meta_Registry;
+use HejChris\HejLocation\Meta\Meta_Registry;
 use InvalidArgumentException;
 
 defined( 'ABSPATH' ) || exit;

@@ -2,12 +2,12 @@
 /**
  * Form fields and wrappers of the classic widgets.
  *
- * @package HejChris\Location
+ * @package HejChris\HejLocation
  */
 
 declare(strict_types=1);
 
-namespace HejChris\Location\Widgets;
+namespace HejChris\HejLocation\Widgets;
 
 use WP_Widget;
 

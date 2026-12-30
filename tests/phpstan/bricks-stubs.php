@@ -3,7 +3,7 @@
  * Bricks symbols for PHPStan only. Never loaded: Bricks is a theme the
  * plugin integrates with, not a dependency.
  *
- * @package HejChris\Location
+ * @package HejChris\HejLocation
  */
 
 namespace Bricks;

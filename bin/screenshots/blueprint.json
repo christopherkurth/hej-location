@@ -36,7 +36,7 @@
 		},
 		{
 			"step": "wp-cli",
-			"command": "wp --user=admin --exec='define( \"HEJ_LOCATION_SCREENSHOTS_PLAYGROUND\", true );' eval-file /screenshots/seed.php --use-include"
+			"command": "wp --user=admin --exec='define( \"HEJLOCATION_SCREENSHOTS_PLAYGROUND\", true );' eval-file /screenshots/seed.php --use-include"
 		}
 	]
 }

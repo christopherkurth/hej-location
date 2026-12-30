@@ -2,12 +2,12 @@
 /**
  * Editor state of the current location.
  *
- * @package HejChris\Location
+ * @package HejChris\HejLocation
  */
 
 declare(strict_types=1);
 
-namespace HejChris\Location\Current;
+namespace HejChris\HejLocation\Current;
 
 use WP_Post;
 

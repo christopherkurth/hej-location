@@ -2,15 +2,15 @@
 /**
  * Renders the location of a post.
  *
- * @package HejChris\Location
+ * @package HejChris\HejLocation
  */
 
 declare(strict_types=1);
 
-namespace HejChris\Location\Location;
+namespace HejChris\HejLocation\Location;
 
-use HejChris\Location\Places\Formatter;
-use HejChris\Location\Settings\Settings;
+use HejChris\HejLocation\Places\Formatter;
+use HejChris\HejLocation\Settings\Settings;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -45,7 +45,7 @@ final class Post_Renderer {
 	 *
 	 * @var string
 	 */
-	public const string HANDLE = 'hej-location-post';
+	public const string HANDLE = 'hejlocation-post';
 
 	/**
 	 * Values of the argument format.
@@ -111,7 +111,7 @@ final class Post_Renderer {
 	 * @return void
 	 */
 	public function register_assets(): void {
-		wp_register_style( self::HANDLE, HEJ_LOCATION_URL . 'assets/css/post-location.css', array(), HEJ_LOCATION_VERSION );
+		wp_register_style( self::HANDLE, HEJLOCATION_URL . 'assets/css/post-location.css', array(), HEJLOCATION_VERSION );
 	}
 
 	/**
@@ -232,7 +232,7 @@ final class Post_Renderer {
 		 * @param int    $post_id Post ID.
 		 * @param array  $args    Normalized arguments (icon, format, class).
 		 */
-		$filtered = apply_filters( 'hej_location_post_location_html', $markup, $post_id, $args );
+		$filtered = apply_filters( 'hejlocation_post_location_html', $markup, $post_id, $args );
 
 		return is_string( $filtered ) ? $filtered : $markup;
 	}

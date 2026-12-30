@@ -2,14 +2,14 @@
 /**
  * GPS reader for image files.
  *
- * @package HejChris\Location
+ * @package HejChris\HejLocation
  */
 
 declare(strict_types=1);
 
-namespace HejChris\Location\Media;
+namespace HejChris\HejLocation\Media;
 
-use HejChris\Location\Location\Location;
+use HejChris\HejLocation\Location\Location;
 
 defined( 'ABSPATH' ) || exit;
 

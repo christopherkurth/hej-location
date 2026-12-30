@@ -6,26 +6,29 @@
  *
  * Downloads Natural Earth "Admin 0 – Countries" 1:50m (public domain) into
  * .cache/naturalearth/ (once; --refresh downloads again) and writes:
- * - data/map-countries.raster  country raster: one byte per cell of an equal
- *                              lat/lng grid, rows from north to south,
- *                              columns from west to east; 0 = sea, else
- *                              the country index from map-info.json
+ * - data/map-countries.json    country raster of an equal lat/lng grid,
+ *                              run-length encoded: one array per row from
+ *                              north to south, in it value and length
+ *                              alternating from west to east; the value is
+ *                              0 = sea, else the country index from
+ *                              map-info.json
  * - data/map-info.json         resolution, source, license note, checksum
+ *                              of the decoded raster (one byte per cell)
  *                              and the table index => ISO code, continent,
  *                              names (de/en) and main area bounding box
  *
  * Continents come from the GeoNames countryInfo.txt (.cache/geonames/, see
- * bin/build-data.php), names from data/places-base.tsv, so the map uses
+ * bin/build-data.php), names from data/places-base.txt, so the map uses
  * the same codes and names as the place database.
  *
  * This file is not part of the release ZIP (.distignore, .gitattributes).
  *
- * @package HejChris\Location
+ * @package HejChris\HejLocation
  */
 
 declare(strict_types=1);
 
-namespace HejChris\Location\Build;
+namespace HejChris\HejLocation\Build;
 
 use RuntimeException;
 
@@ -245,12 +248,11 @@ final class Map_Builder {
 		$this->log( sprintf( 'rasterized %d countries in %.1f s', count( $paint ), microtime( true ) - $start ) );
 
 		$data_dir = $this->root . '/data';
-		// Unpacked: WordPress.org allows no compressed files in a plugin. Not
-		// ".bin", which Plugin Check reads as an application: it is plain
-		// bytes, one country index per cell, described in map-info.json.
-		$file = $data_dir . '/map-countries.raster';
+		// JSON: WordPress.org allows only common file types in a plugin and no
+		// compressed files.
+		$file = $data_dir . '/map-countries.json';
 
-		if ( false === file_put_contents( $file, $grid ) ) {
+		if ( false === file_put_contents( $file, $this->encode( $grid, $width ) ) ) {
 			throw new RuntimeException( "Cannot write $file" );
 		}
 
@@ -262,7 +264,7 @@ final class Map_Builder {
 			'resolution' => $resolution,
 			'width'      => $width,
 			'height'     => $height,
-			'file'       => 'map-countries.raster',
+			'file'       => 'map-countries.json',
 			'sha256'     => hash( 'sha256', $grid ),
 			'countries'  => $countries,
 		);
@@ -273,8 +275,35 @@ final class Map_Builder {
 		if ( array() !== $missing ) {
 			$this->log( 'not in the GeoNames base data (Natural Earth names used): ' . implode( ', ', $missing ) );
 		}
-		$this->log( sprintf( 'raster %d x %d at %s°: %s bytes', $width, $height, $resolution, number_format( strlen( $grid ) ) ) );
+		$this->log( sprintf( 'raster %d x %d at %s°: %s bytes, as JSON %s bytes', $width, $height, $resolution, number_format( strlen( $grid ) ), number_format( (int) filesize( $file ) ) ) );
 		$this->log( sprintf( 'map-info.json %s bytes', number_format( (int) filesize( $data_dir . '/map-info.json' ) ) ) );
+	}
+
+	/**
+	 * Run-length encodes the raster; Map\Map_Data::decode() reads it.
+	 *
+	 * One line per row, so a change of the data stays readable in a diff.
+	 *
+	 * @param string $grid  Raster, one byte per cell.
+	 * @param int    $width Cells per row.
+	 * @return string JSON: one array per row with value and length alternating.
+	 */
+	private function encode( string $grid, int $width ): string {
+		$rows = array();
+
+		foreach ( str_split( $grid, $width ) as $line ) {
+			$runs = array();
+
+			for ( $col = 0; $col < $width; $col += $length ) {
+				$length = strspn( $line, $line[ $col ], $col );
+				$runs[] = ord( $line[ $col ] );
+				$runs[] = $length;
+			}
+
+			$rows[] = json_encode( $runs );
+		}
+
+		return "[\n" . implode( ",\n", $rows ) . "\n]\n";
 	}
 
 	/**
@@ -464,7 +493,7 @@ final class Map_Builder {
 	 * @throws RuntimeException If the file is missing.
 	 */
 	private function read_names(): array {
-		$path = $this->root . '/data/places-base.tsv';
+		$path = $this->root . '/data/places-base.txt';
 		$file = is_readable( $path ) ? fopen( $path, 'rb' ) : false;
 
 		if ( false === $file ) {

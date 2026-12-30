@@ -2,18 +2,18 @@
 /**
  * Renders the dot map.
  *
- * @package HejChris\Location
+ * @package HejChris\HejLocation
  */
 
 declare(strict_types=1);
 
-namespace HejChris\Location\Map;
+namespace HejChris\HejLocation\Map;
 
-use HejChris\Location\Current\Public_State;
-use HejChris\Location\Location\Precision;
-use HejChris\Location\Places\Language;
-use HejChris\Location\Rest\Database_Controller;
-use HejChris\Location\Settings\Settings;
+use HejChris\HejLocation\Current\Public_State;
+use HejChris\HejLocation\Location\Precision;
+use HejChris\HejLocation\Places\Language;
+use HejChris\HejLocation\Rest\Database_Controller;
+use HejChris\HejLocation\Settings\Settings;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -52,14 +52,14 @@ final class Renderer {
 	 *
 	 * @var string
 	 */
-	public const string HANDLE = 'hej-location-map';
+	public const string HANDLE = 'hejlocation-map';
 
 	/**
 	 * Transient prefix of rendered maps.
 	 *
 	 * @var string
 	 */
-	public const string CACHE_PREFIX = 'hej_location_map_svg_';
+	public const string CACHE_PREFIX = 'hejlocation_map_svg_';
 
 	/**
 	 * Transient prefix of admin maps (tab Statistics). Never matches the
@@ -67,14 +67,14 @@ final class Renderer {
 	 *
 	 * @var string
 	 */
-	public const string ADMIN_CACHE_PREFIX = 'hej_location_map_admin_';
+	public const string ADMIN_CACHE_PREFIX = 'hejlocation_map_admin_';
 
 	/**
 	 * Placeholder for the per-page ID in cached markup.
 	 *
 	 * @var string
 	 */
-	private const string UID = '__HEJ_MAP_UID__';
+	private const string UID = '__HEJLOCATION_MAP_UID__';
 
 	/**
 	 * Fallback colours as presentation attributes (feeds, no CSS). The
@@ -148,12 +148,12 @@ final class Renderer {
 	 * @return void
 	 */
 	public function register_assets(): void {
-		wp_register_style( self::HANDLE, HEJ_LOCATION_URL . 'assets/css/map.css', array(), HEJ_LOCATION_VERSION );
+		wp_register_style( self::HANDLE, HEJLOCATION_URL . 'assets/css/map.css', array(), HEJLOCATION_VERSION );
 		wp_register_script(
 			self::HANDLE,
-			HEJ_LOCATION_URL . 'assets/js/map.js',
+			HEJLOCATION_URL . 'assets/js/map.js',
 			array(),
-			HEJ_LOCATION_VERSION,
+			HEJLOCATION_VERSION,
 			array(
 				'in_footer' => true,
 				'strategy'  => 'defer',
@@ -222,7 +222,7 @@ final class Renderer {
 		 * @param array  $args   Normalized arguments (region, post_types, density, show_current, label,
 		 *                       legend, borders, land, accent, current_color).
 		 */
-		$filtered = apply_filters( 'hej_location_map_svg', $markup, $args );
+		$filtered = apply_filters( 'hejlocation_map_svg', $markup, $args );
 
 		return is_string( $filtered ) ? $filtered : $markup;
 	}
@@ -242,7 +242,7 @@ final class Renderer {
 		$args                 = $this->args( $raw );
 		$args['show_current'] = false;
 		$args['legend']       = true;
-		$key                  = self::ADMIN_CACHE_PREFIX . md5( (string) wp_json_encode( array( $args, self::border_style( $args ), get_locale(), Map_Data::hash(), HEJ_LOCATION_VERSION ) ) );
+		$key                  = self::ADMIN_CACHE_PREFIX . md5( (string) wp_json_encode( array( $args, self::border_style( $args ), get_locale(), Map_Data::hash(), HEJLOCATION_VERSION ) ) );
 		$revision             = Points::revision();
 		$stored               = get_transient( $key );
 
@@ -337,7 +337,7 @@ final class Renderer {
 	 * @return string
 	 */
 	public function cache_key( array $args ): string {
-		return self::CACHE_PREFIX . md5( (string) wp_json_encode( array( $args, self::border_style( $args ), get_locale(), Map_Data::hash(), HEJ_LOCATION_VERSION ) ) );
+		return self::CACHE_PREFIX . md5( (string) wp_json_encode( array( $args, self::border_style( $args ), get_locale(), Map_Data::hash(), HEJLOCATION_VERSION ) ) );
 	}
 
 	/**
@@ -370,7 +370,7 @@ final class Renderer {
 		 * @param string $style auto, gap or shade.
 		 * @param array  $args  Normalized arguments of the map.
 		 */
-		$style = apply_filters( 'hej_location_map_border_style', 'auto', $args );
+		$style = apply_filters( 'hejlocation_map_border_style', 'auto', $args );
 
 		return in_array( $style, array( 'auto', 'gap', 'shade' ), true ) ? $style : 'auto';
 	}
@@ -613,7 +613,7 @@ final class Renderer {
 		 * @param int $count Posts at the dot.
 		 * @param int $max   Posts at the strongest dot of the map.
 		 */
-		$filtered = apply_filters( 'hej_location_map_level', $level, $count, $max );
+		$filtered = apply_filters( 'hejlocation_map_level', $level, $count, $max );
 
 		return is_numeric( $filtered ) ? max( 1, min( 4, (int) $filtered ) ) : $level;
 	}

@@ -2,18 +2,18 @@
 /**
  * Public post locations of a site, for the map.
  *
- * @package HejChris\Location
+ * @package HejChris\HejLocation
  */
 
 declare(strict_types=1);
 
-namespace HejChris\Location\Map;
+namespace HejChris\HejLocation\Map;
 
-use HejChris\Location\Location\Location;
-use HejChris\Location\Location\Precision;
-use HejChris\Location\Location\Visibility;
-use HejChris\Location\Meta\Meta_Registry;
-use HejChris\Location\Settings\Settings;
+use HejChris\HejLocation\Location\Location;
+use HejChris\HejLocation\Location\Precision;
+use HejChris\HejLocation\Location\Visibility;
+use HejChris\HejLocation\Meta\Meta_Registry;
+use HejChris\HejLocation\Settings\Settings;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -22,9 +22,9 @@ defined( 'ABSPATH' ) || exit;
  * coordinates, with the number of posts.
  *
  * Only what may be shown: geo_public = 1 (Visibility), the output coordinates (geo_*,
- * never _hej_location_exact), published posts without a password, enabled
+ * never _hejlocation_exact), published posts without a password, enabled
  * post types, and only posts with a HEJ Location location (the marker
- * _hej_location_exact). The result is cached with the revision it was built
+ * _hejlocation_exact). The result is cached with the revision it was built
  * for; Invalidator raises the revision on every change that matters.
  *
  * @phpstan-type Point array{type: string, lat: float, lng: float, address: string, precision: string, country: string, count: int}
@@ -36,17 +36,17 @@ final class Points {
 	 *
 	 * @var string
 	 */
-	public const string REVISION_OPTION = 'hej_location_map_rev';
+	public const string REVISION_OPTION = 'hejlocation_map_rev';
 
 	/**
 	 * Transient with { rev, rows } (one per site, overwritten on change).
 	 *
 	 * @var string
 	 */
-	public const string CACHE = 'hej_location_map_points';
+	public const string CACHE = 'hejlocation_map_points';
 
 	/**
-	 * Pattern of a stored _hej_location_exact that Repository::get() can read:
+	 * Pattern of a stored _hejlocation_exact that Repository::get() can read:
 	 * a serialized array of lat (up to 90) and lng (up to 180).
 	 *
 	 * Written without backslashes and lookarounds, for MySQL 5.7 and MariaDB.
@@ -189,7 +189,7 @@ final class Points {
 		// they are never selected or grouped by, so neither the cache nor the
 		// filter below can hold them.
 		// phpcs:disable WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare, WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Table names from $wpdb, prepared expressions from Visibility and generated placeholders (one %s per key and post type, filled by the spread arguments) only.
-		$results = $wpdb->get_results( // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Cached in the transient hej_location_map_points.
+		$results = $wpdb->get_results( // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Cached in the transient hejlocation_map_points.
 			$wpdb->prepare(
 				"SELECT type, lat, lng, address, prec, country, COUNT(*) AS posts
 				FROM (
@@ -249,7 +249,7 @@ final class Points {
 		 *
 		 * @param array $rows Rows.
 		 */
-		$filtered = apply_filters( 'hej_location_map_points', $rows );
+		$filtered = apply_filters( 'hejlocation_map_points', $rows );
 
 		return is_array( $filtered ) ? self::clean( $filtered ) : $rows;
 	}

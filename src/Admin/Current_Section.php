@@ -2,17 +2,17 @@
 /**
  * Settings section "Current location".
  *
- * @package HejChris\Location
+ * @package HejChris\HejLocation
  */
 
 declare(strict_types=1);
 
-namespace HejChris\Location\Admin;
+namespace HejChris\HejLocation\Admin;
 
-use HejChris\Location\Current\Network;
-use HejChris\Location\Current\Shortcode;
-use HejChris\Location\Current\Store;
-use HejChris\Location\Settings\Settings;
+use HejChris\HejLocation\Current\Network;
+use HejChris\HejLocation\Current\Shortcode;
+use HejChris\HejLocation\Current\Store;
+use HejChris\HejLocation\Settings\Settings;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -28,7 +28,7 @@ final class Current_Section {
 	 *
 	 * @var string
 	 */
-	public const string SECTION = 'hej_location_current';
+	public const string SECTION = 'hejlocation_current';
 
 	/**
 	 * Row class of the fields that only matter while the main switch is on

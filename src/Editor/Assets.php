@@ -2,23 +2,23 @@
 /**
  * Editor scripts.
  *
- * @package HejChris\Location
+ * @package HejChris\HejLocation
  */
 
 declare(strict_types=1);
 
-namespace HejChris\Location\Editor;
+namespace HejChris\HejLocation\Editor;
 
-use HejChris\Location\Current\Freshness;
-use HejChris\Location\Current\Store;
-use HejChris\Location\Database\Access;
-use HejChris\Location\Location\Location;
-use HejChris\Location\Location\Precision;
-use HejChris\Location\Meta\Meta_Registry;
-use HejChris\Location\Places\Language;
-use HejChris\Location\Places\Providers;
-use HejChris\Location\Settings\Settings;
-use HejChris\Location\Settings\Settings_Page;
+use HejChris\HejLocation\Current\Freshness;
+use HejChris\HejLocation\Current\Store;
+use HejChris\HejLocation\Database\Access;
+use HejChris\HejLocation\Location\Location;
+use HejChris\HejLocation\Location\Precision;
+use HejChris\HejLocation\Meta\Meta_Registry;
+use HejChris\HejLocation\Places\Language;
+use HejChris\HejLocation\Places\Providers;
+use HejChris\HejLocation\Settings\Settings;
+use HejChris\HejLocation\Settings\Settings_Page;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -36,7 +36,7 @@ final class Assets {
 	 *
 	 * @var string
 	 */
-	public const string HANDLE = 'hej-location-';
+	public const string HANDLE = 'hejlocation-';
 
 	/**
 	 * GPS accuracy limits in metres for the suggested precision of a device
@@ -109,9 +109,9 @@ final class Assets {
 		$ver    = $asset['version'];
 
 		wp_enqueue_script( $handle, Build::url( $name . '.js' ), $asset['dependencies'], $ver, array( 'in_footer' => true ) );
-		wp_set_script_translations( $handle, 'hej-location', HEJ_LOCATION_PATH . 'languages' );
+		wp_set_script_translations( $handle, 'hej-location', HEJLOCATION_PATH . 'languages' );
 		// The entry point's own values win (the dashboard uses the source site's precisions).
-		wp_add_inline_script( $handle, 'window.hejLocationConfig = ' . wp_json_encode( array_merge( $this->config(), $extra ) ) . ';', 'before' );
+		wp_add_inline_script( $handle, 'window.hejlocationConfig = ' . wp_json_encode( array_merge( $this->config(), $extra ) ) . ';', 'before' );
 
 		if ( is_readable( Build::path( $name . '.css' ) ) ) {
 			wp_enqueue_style( $handle, Build::url( $name . '.css' ), array( 'wp-components' ), $ver );
@@ -185,7 +185,7 @@ final class Assets {
 		 *
 		 * @param array{exact: int, locality: int, region: int} $thresholds Limits per level.
 		 */
-		$filtered = apply_filters( 'hej_location_accuracy_thresholds', self::ACCURACY_THRESHOLDS );
+		$filtered = apply_filters( 'hejlocation_accuracy_thresholds', self::ACCURACY_THRESHOLDS );
 		$result   = self::ACCURACY_THRESHOLDS;
 
 		if ( is_array( $filtered ) ) {

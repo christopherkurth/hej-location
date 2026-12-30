@@ -2,18 +2,18 @@
 /**
  * Integration with the ActivityPub plugin.
  *
- * @package HejChris\Location
+ * @package HejChris\HejLocation
  */
 
 declare(strict_types=1);
 
-namespace HejChris\Location\Integration;
+namespace HejChris\HejLocation\Integration;
 
-use HejChris\Location\Location\Location;
-use HejChris\Location\Location\Public_Location;
-use HejChris\Location\Location\Visibility;
-use HejChris\Location\Meta\Meta_Registry;
-use HejChris\Location\Settings\Settings;
+use HejChris\HejLocation\Location\Location;
+use HejChris\HejLocation\Location\Public_Location;
+use HejChris\HejLocation\Location\Visibility;
+use HejChris\HejLocation\Meta\Meta_Registry;
+use HejChris\HejLocation\Settings\Settings;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -29,7 +29,7 @@ defined( 'ABSPATH' ) || exit;
  * - with a HEJ Location location: replaced by Public_Location's package,
  *   { type: Place, name, latitude, longitude }, coordinates only where the
  *   package has them; null if nothing is public,
- * - with foreign geo_* only (no _hej_location_exact): ActivityPub's Place is
+ * - with foreign geo_* only (no _hejlocation_exact): ActivityPub's Place is
  *   kept only if geo_public is public (Visibility), the post is published without a
  *   password and its coordinates are valid and not 0/0; else null.
  *

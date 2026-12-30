@@ -65,7 +65,7 @@ setup() {
 
 	echo "== Site and admin"
 	# Site creation runs in the main site's context: the constant switches the mail/HTTP guard on.
-	wp_net --exec='define( "HEJ_LOCATION_SCREENSHOTS_GUARD", true );' \
+	wp_net --exec='define( "HEJLOCATION_SCREENSHOTS_GUARD", true );' \
 		site create --slug="$SLUG" --title="Field Notes" --email="$EMAIL"
 	PASS="$(openssl rand -hex 16)"
 	printf '%s' "$PASS" > "$STATE/pass"
@@ -76,7 +76,7 @@ setup() {
 	wp_net user meta update "$LOGIN" show_admin_bar_front false
 	wp_net user meta update "$LOGIN" manageedit-postcolumnshidden '["author","tags","comments"]' --format=json
 	wp_net user meta update "$LOGIN" meta-box-order_dashboard \
-		'{"normal":"dashboard_right_now,dashboard_activity","side":"hej_location_current,dashboard_quick_press,dashboard_primary","column3":"","column4":""}' --format=json
+		'{"normal":"dashboard_right_now,dashboard_activity","side":"hejlocation_current,dashboard_quick_press,dashboard_primary","column3":"","column4":""}' --format=json
 	wp_net user meta update "$LOGIN" metaboxhidden_dashboard \
 		'["dashboard_activity","dashboard_primary","dashboard_quick_press","dashboard_site_health"]' --format=json
 
@@ -126,7 +126,7 @@ teardown() {
 	id="$(site_id)"
 	echo "== Teardown"
 	if [ -n "$id" ]; then
-		wp_net --exec='define( "HEJ_LOCATION_SCREENSHOTS_GUARD", true );' site delete "$id" --yes
+		wp_net --exec='define( "HEJLOCATION_SCREENSHOTS_GUARD", true );' site delete "$id" --yes
 		# wp_upload_dir() during the deletion creates the folder again, empty; rmdir only takes it if empty.
 		rmdir "$WP_ROOT/wp-content/uploads/sites/$id" 2> /dev/null || true
 	fi
@@ -154,7 +154,7 @@ teardown() {
 	if [ -e "$GUARD" ]; then echo "FAIL guard still in mu-plugins"; fail=1; else echo "ok   guard removed"; fi
 	if [ -f "$STATE/before.txt" ]; then
 		wp_net eval-file "$DIR/snapshot.php" --use-include > "$STATE/after.txt"
-		if diff -u "$STATE/before.txt" "$STATE/after.txt"; then echo "ok   network state unchanged (place tables, network options, hej_location options of all sites, users, table count)"; else echo "DIFF see above"; fail=1; fi
+		if diff -u "$STATE/before.txt" "$STATE/after.txt"; then echo "ok   network state unchanged (place tables, network options, hejlocation options of all sites, users, table count)"; else echo "DIFF see above"; fail=1; fi
 	fi
 	return "$fail"
 }

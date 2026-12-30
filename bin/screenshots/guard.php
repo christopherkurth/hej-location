@@ -4,21 +4,21 @@
  *
  * Copied to wp-content/mu-plugins/ by bin/screenshots/run.sh for the duration of a run and removed
  * afterwards. Acts only on the site at the path /screenshots/, or in a WP-CLI process that defines
- * HEJ_LOCATION_SCREENSHOTS_GUARD (site creation, which runs in the main site's context).
+ * HEJLOCATION_SCREENSHOTS_GUARD (site creation, which runs in the main site's context).
  *
  * Nothing may leave the machine: no mail, no HTTP to other hosts, no pings, no search engine
  * visibility, and no network-activated plugins (SEOPress instant indexing, ActivityPub & co.).
  *
- * @package HejChris\Location
+ * @package HejChris\HejLocation
  */
 
 declare(strict_types=1);
 
 defined( 'ABSPATH' ) || exit;
 
-$hej_location_guard_site = is_multisite() && isset( $GLOBALS['current_blog'] ) && '/screenshots/' === $GLOBALS['current_blog']->path;
+$hejlocation_guard_site = is_multisite() && isset( $GLOBALS['current_blog'] ) && '/screenshots/' === $GLOBALS['current_blog']->path;
 
-if ( ! $hej_location_guard_site && ! defined( 'HEJ_LOCATION_SCREENSHOTS_GUARD' ) ) {
+if ( ! $hejlocation_guard_site && ! defined( 'HEJLOCATION_SCREENSHOTS_GUARD' ) ) {
 	return;
 }
 
@@ -35,7 +35,7 @@ add_filter(
 			return $response;
 		}
 
-		return new WP_Error( 'hej_location_screenshots_guard', 'External requests are blocked on the screenshot site.' );
+		return new WP_Error( 'hejlocation_screenshots_guard', 'External requests are blocked on the screenshot site.' );
 	},
 	PHP_INT_MAX,
 	3
@@ -53,7 +53,7 @@ add_filter(
 	}
 );
 
-if ( ! $hej_location_guard_site ) {
+if ( ! $hejlocation_guard_site ) {
 	return;
 }
 

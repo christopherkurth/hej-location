@@ -2,12 +2,12 @@
 /**
  * Temporary import folder.
  *
- * @package HejChris\Location
+ * @package HejChris\HejLocation
  */
 
 declare(strict_types=1);
 
-namespace HejChris\Location\Database;
+namespace HejChris\HejLocation\Database;
 
 use RuntimeException;
 

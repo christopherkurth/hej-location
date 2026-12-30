@@ -2,19 +2,20 @@
 /**
  * Settings page section: place database.
  *
- * @package HejChris\Location
+ * @package HejChris\HejLocation
  */
 
 declare(strict_types=1);
 
-namespace HejChris\Location\Admin;
+namespace HejChris\HejLocation\Admin;
 
-use HejChris\Location\Database\Access;
-use HejChris\Location\Database\Engine;
-use HejChris\Location\Database\Import_Job;
-use HejChris\Location\Database\Overview;
-use HejChris\Location\Database\Status;
-use HejChris\Location\Database\Upgrader;
+use HejChris\HejLocation\Database\Access;
+use HejChris\HejLocation\Database\Engine;
+use HejChris\HejLocation\Database\Import_Job;
+use HejChris\HejLocation\Database\Overview;
+use HejChris\HejLocation\Database\Schema;
+use HejChris\HejLocation\Database\Status;
+use HejChris\HejLocation\Database\Upgrader;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -31,7 +32,7 @@ final class Database_Section {
 	 *
 	 * @var string
 	 */
-	public const string SCRIPT = 'hej-location-database';
+	public const string SCRIPT = 'hejlocation-database';
 
 	/**
 	 * Anchor of the section on the settings page.
@@ -55,13 +56,13 @@ final class Database_Section {
 
 		wp_enqueue_script(
 			self::SCRIPT,
-			HEJ_LOCATION_URL . 'assets/js/database.js',
+			HEJLOCATION_URL . 'assets/js/database.js',
 			array( 'wp-api-fetch', 'wp-i18n' ),
-			HEJ_LOCATION_VERSION,
+			HEJLOCATION_VERSION,
 			array( 'in_footer' => true )
 		);
-		wp_set_script_translations( self::SCRIPT, 'hej-location', HEJ_LOCATION_PATH . 'languages' );
-		wp_add_inline_script( self::SCRIPT, 'window.hejLocationDatabase = ' . wp_json_encode( $overview + array( 'display' => self::display( $overview ) ) ) . ';', 'before' );
+		wp_set_script_translations( self::SCRIPT, 'hej-location', HEJLOCATION_PATH . 'languages' );
+		wp_add_inline_script( self::SCRIPT, 'window.hejlocationDatabase = ' . wp_json_encode( $overview + array( 'display' => self::display( $overview ) ) ) . ';', 'before' );
 	}
 
 	/**
@@ -100,6 +101,8 @@ final class Database_Section {
 		<div id="<?php echo esc_attr( self::ANCHOR ); ?>" class="hej-location-database">
 			<p><?php esc_html_e( 'Place names are looked up in a local place database. Searching and finding places never sends a request to another server.', 'hej-location' ); ?></p>
 
+			<?php Database_Retry::render(); ?>
+
 			<table class="widefat striped hej-location-db-status">
 				<caption class="screen-reader-text"><?php esc_html_e( 'State of the place database', 'hej-location' ); ?></caption>
 				<tbody>
@@ -130,7 +133,8 @@ final class Database_Section {
 			<?php endif; ?>
 
 			<?php
-			if ( $can_manage ) {
+			// Without tables there is nothing to load into; the retry comes first.
+			if ( $can_manage && Schema::is_ready() ) {
 				$this->render_controls( $is_full );
 			}
 			?>

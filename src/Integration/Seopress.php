@@ -2,14 +2,14 @@
 /**
  * Integration with SEOPress.
  *
- * @package HejChris\Location
+ * @package HejChris\HejLocation
  */
 
 declare(strict_types=1);
 
-namespace HejChris\Location\Integration;
+namespace HejChris\HejLocation\Integration;
 
-use HejChris\Location\Schema\Schema_Place;
+use HejChris\HejLocation\Schema\Schema_Place;
 
 defined( 'ABSPATH' ) || exit;
 

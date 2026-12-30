@@ -2,18 +2,18 @@
 /**
  * REST routes of the cleanup tools.
  *
- * @package HejChris\Location
+ * @package HejChris\HejLocation
  */
 
 declare(strict_types=1);
 
-namespace HejChris\Location\Rest;
+namespace HejChris\HejLocation\Rest;
 
-use HejChris\Location\Cleanup\Caches;
-use HejChris\Location\Cleanup\Duplicates_Job;
-use HejChris\Location\Cleanup\Null_Island_Job;
-use HejChris\Location\Jobs\Job_Runner;
-use HejChris\Location\Jobs\Jobs;
+use HejChris\HejLocation\Cleanup\Caches;
+use HejChris\HejLocation\Cleanup\Duplicates_Job;
+use HejChris\HejLocation\Cleanup\Null_Island_Job;
+use HejChris\HejLocation\Jobs\Job_Runner;
+use HejChris\HejLocation\Jobs\Jobs;
 use RuntimeException;
 use WP_Error;
 use WP_REST_Request;
@@ -254,13 +254,13 @@ final class Cleanup_Controller {
 		$runner = isset( self::TASKS[ $task ] ) ? Jobs::runner( self::TASKS[ $task ] ) : null;
 
 		if ( null === $runner ) {
-			return new WP_Error( 'hej_location_no_job', __( 'Unknown task.', 'hej-location' ), array( 'status' => 404 ) );
+			return new WP_Error( 'hejlocation_no_job', __( 'Unknown task.', 'hej-location' ), array( 'status' => 404 ) );
 		}
 
 		try {
 			$action( $runner );
 		} catch ( RuntimeException $e ) {
-			return new WP_Error( 'hej_location_job', wp_specialchars_decode( $e->getMessage(), ENT_QUOTES ), array( 'status' => 409 ) );
+			return new WP_Error( 'hejlocation_job', wp_specialchars_decode( $e->getMessage(), ENT_QUOTES ), array( 'status' => 409 ) );
 		}
 
 		return new WP_REST_Response( self::summary( $runner->status() ) );

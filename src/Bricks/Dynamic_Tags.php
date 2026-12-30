@@ -2,15 +2,15 @@
 /**
  * Bricks dynamic tags.
  *
- * @package HejChris\Location
+ * @package HejChris\HejLocation
  */
 
 declare(strict_types=1);
 
-namespace HejChris\Location\Bricks;
+namespace HejChris\HejLocation\Bricks;
 
-use HejChris\Location\Current\Public_State;
-use HejChris\Location\Location\Post_Renderer;
+use HejChris\HejLocation\Current\Public_State;
+use HejChris\HejLocation\Location\Post_Renderer;
 use WP_Post;
 
 defined( 'ABSPATH' ) || exit;

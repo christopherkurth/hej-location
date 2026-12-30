@@ -2,14 +2,14 @@
 /**
  * Classic widget: current location.
  *
- * @package HejChris\Location
+ * @package HejChris\HejLocation
  */
 
 declare(strict_types=1);
 
-namespace HejChris\Location\Widgets;
+namespace HejChris\HejLocation\Widgets;
 
-use HejChris\Location\Current\Renderer;
+use HejChris\HejLocation\Current\Renderer;
 use WP_Widget;
 
 defined( 'ABSPATH' ) || exit;
@@ -24,7 +24,7 @@ final class Current_Widget extends WP_Widget {
 	 *
 	 * @var string
 	 */
-	public const string ID = 'hej_location_current';
+	public const string ID = 'hejlocation_current';
 
 	/**
 	 * Renderer.

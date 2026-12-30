@@ -2,23 +2,23 @@
 /**
  * Recalculate place names job.
  *
- * @package HejChris\Location
+ * @package HejChris\HejLocation
  */
 
 declare(strict_types=1);
 
-namespace HejChris\Location\Names;
+namespace HejChris\HejLocation\Names;
 
-use HejChris\Location\Database\Status;
-use HejChris\Location\Jobs\Job;
-use HejChris\Location\Jobs\Step_Result;
-use HejChris\Location\Location\Place_Parts;
-use HejChris\Location\Location\Repository;
-use HejChris\Location\Meta\Meta_Registry;
-use HejChris\Location\Places\Formatter;
-use HejChris\Location\Places\Language;
-use HejChris\Location\Places\Providers;
-use HejChris\Location\Settings\Settings;
+use HejChris\HejLocation\Database\Status;
+use HejChris\HejLocation\Jobs\Job;
+use HejChris\HejLocation\Jobs\Step_Result;
+use HejChris\HejLocation\Location\Place_Parts;
+use HejChris\HejLocation\Location\Repository;
+use HejChris\HejLocation\Meta\Meta_Registry;
+use HejChris\HejLocation\Places\Formatter;
+use HejChris\HejLocation\Places\Language;
+use HejChris\HejLocation\Places\Providers;
+use HejChris\HejLocation\Settings\Settings;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -42,7 +42,7 @@ final class Recalculate_Job implements Job {
 	 *
 	 * @var string
 	 */
-	public const string DONE_OPTION = 'hej_location_names_db_date';
+	public const string DONE_OPTION = 'hejlocation_names_db_date';
 
 	/**
 	 * Posts per query.

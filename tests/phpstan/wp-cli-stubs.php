@@ -4,7 +4,7 @@
  *
  * Kept local instead of adding php-stubs/wp-cli-stubs as a dependency.
  *
- * @package HejChris\Location
+ * @package HejChris\HejLocation
  */
 
 // phpcs:disable

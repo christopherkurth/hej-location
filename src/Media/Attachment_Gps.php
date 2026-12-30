@@ -2,15 +2,15 @@
 /**
  * GPS data of attachments.
  *
- * @package HejChris\Location
+ * @package HejChris\HejLocation
  */
 
 declare(strict_types=1);
 
-namespace HejChris\Location\Media;
+namespace HejChris\HejLocation\Media;
 
-use HejChris\Location\Location\Location;
-use HejChris\Location\Meta\Meta_Registry;
+use HejChris\HejLocation\Location\Location;
+use HejChris\HejLocation\Meta\Meta_Registry;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -18,9 +18,9 @@ defined( 'ABSPATH' ) || exit;
  * Coordinates and capture time of an image, for "location from photo".
  *
  * Order of lookup:
- * 1. Filter hej_location_attachment_gps, before any file access: code that
+ * 1. Filter hejlocation_attachment_gps, before any file access: code that
  *    removed GPS from the files (HEJ Microblog) can supply it. Not cached.
- * 2. Cache _hej_location_gps (attachment meta).
+ * 2. Cache _hejlocation_gps (attachment meta).
  * 3. EXIF of the original file. wp_get_original_image_path(), because
  *    "-scaled" copies and sizes are written without EXIF.
  *
@@ -95,7 +95,7 @@ final class Attachment_Gps {
 		 * @param array|null $gps           GPS data, null by default.
 		 * @param int        $attachment_id Attachment ID.
 		 */
-		$filtered = apply_filters( 'hej_location_attachment_gps', null, $attachment_id );
+		$filtered = apply_filters( 'hejlocation_attachment_gps', null, $attachment_id );
 		$filtered = self::validate( $filtered );
 
 		if ( null !== $filtered ) {

@@ -2,17 +2,18 @@
 /**
  * Admin notice: only base data loaded.
  *
- * @package HejChris\Location
+ * @package HejChris\HejLocation
  */
 
 declare(strict_types=1);
 
-namespace HejChris\Location\Admin;
+namespace HejChris\HejLocation\Admin;
 
-use HejChris\Location\Database\Access;
-use HejChris\Location\Database\Engine;
-use HejChris\Location\Database\Status;
-use HejChris\Location\Settings\Settings_Page;
+use HejChris\HejLocation\Database\Access;
+use HejChris\HejLocation\Database\Engine;
+use HejChris\HejLocation\Database\Failure;
+use HejChris\HejLocation\Database\Status;
+use HejChris\HejLocation\Settings\Settings_Page;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -29,14 +30,14 @@ final class Database_Notice {
 	 *
 	 * @var string
 	 */
-	public const string USER_META = 'hej_location_db_notice_dismissed';
+	public const string USER_META = 'hejlocation_db_notice_dismissed';
 
 	/**
 	 * Action of admin-post.php and of the nonce.
 	 *
 	 * @var string
 	 */
-	private const string ACTION = 'hej_location_dismiss_db_notice';
+	private const string ACTION = 'hejlocation_dismiss_db_notice';
 
 	/**
 	 * Registers the hooks.
@@ -61,7 +62,7 @@ final class Database_Notice {
 		}
 
 		// On SQLite there is nothing to load; the tab says so.
-		if ( ! Engine::is_supported() || ! Access::can_manage() || Status::is_full() || get_user_meta( get_current_user_id(), self::USER_META, true ) ) {
+		if ( ! Engine::is_supported() || ! Access::can_manage() || null !== Failure::get() || Status::is_full() || get_user_meta( get_current_user_id(), self::USER_META, true ) ) {
 			return;
 		}
 

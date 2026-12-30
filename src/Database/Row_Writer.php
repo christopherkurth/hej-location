@@ -2,12 +2,12 @@
 /**
  * Batched row writer.
  *
- * @package HejChris\Location
+ * @package HejChris\HejLocation
  */
 
 declare(strict_types=1);
 
-namespace HejChris\Location\Database;
+namespace HejChris\HejLocation\Database;
 
 use RuntimeException;
 
@@ -180,7 +180,7 @@ final class Row_Writer {
 		$values = array_merge( ...$rows );
 		$sql    = "INSERT IGNORE INTO `{$table}` {$columns} VALUES " . implode( ', ', array_fill( 0, count( $rows ), $placeholder ) );
 
-		$result = $wpdb->query( $wpdb->prepare( $sql, $values ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.NotPrepared -- Table and columns from constants, values prepared.
+		$result = Schema::quietly( static fn() => $wpdb->query( $wpdb->prepare( $sql, $values ) ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.NotPrepared -- Table and columns from constants, values prepared.
 
 		if ( false === $result ) {
 			throw new RuntimeException( 'Database insert failed: ' . esc_html( $wpdb->last_error ) );

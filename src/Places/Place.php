@@ -2,14 +2,14 @@
 /**
  * Place value object.
  *
- * @package HejChris\Location
+ * @package HejChris\HejLocation
  */
 
 declare(strict_types=1);
 
-namespace HejChris\Location\Places;
+namespace HejChris\HejLocation\Places;
 
-use HejChris\Location\Location\Precision;
+use HejChris\HejLocation\Location\Precision;
 
 defined( 'ABSPATH' ) || exit;
 

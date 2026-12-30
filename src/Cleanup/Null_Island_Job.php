@@ -2,16 +2,16 @@
 /**
  * Cleanup: invalid 0/0 Geodata.
  *
- * @package HejChris\Location
+ * @package HejChris\HejLocation
  */
 
 declare(strict_types=1);
 
-namespace HejChris\Location\Cleanup;
+namespace HejChris\HejLocation\Cleanup;
 
-use HejChris\Location\Jobs\Step_Result;
-use HejChris\Location\Location\Location;
-use HejChris\Location\Meta\Meta_Registry;
+use HejChris\HejLocation\Jobs\Step_Result;
+use HejChris\HejLocation\Location\Location;
+use HejChris\HejLocation\Meta\Meta_Registry;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -20,7 +20,7 @@ defined( 'ABSPATH' ) || exit;
  * HEJ Location location.
  *
  * Such data is a broken leftover (an app that saved "no position" as 0/0);
- * it is never adopted and never shown. Posts with _hej_location_exact are
+ * it is never adopted and never shown. Posts with _hejlocation_exact are
  * never touched: there geo_* is ours and follows the exact location.
  * Only the enabled post types, unless all_post_types is set (WP-CLI).
  */

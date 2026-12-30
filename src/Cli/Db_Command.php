@@ -2,19 +2,19 @@
 /**
  * WP-CLI: wp hej-location db.
  *
- * @package HejChris\Location
+ * @package HejChris\HejLocation
  */
 
 declare(strict_types=1);
 
-namespace HejChris\Location\Cli;
+namespace HejChris\HejLocation\Cli;
 
-use HejChris\Location\Database\Base_Importer;
-use HejChris\Location\Database\Import_Job;
-use HejChris\Location\Database\Overview;
-use HejChris\Location\Database\Upgrader;
-use HejChris\Location\Jobs\Job_Runner;
-use HejChris\Location\Jobs\Jobs;
+use HejChris\HejLocation\Database\Base_Importer;
+use HejChris\HejLocation\Database\Import_Job;
+use HejChris\HejLocation\Database\Overview;
+use HejChris\HejLocation\Database\Upgrader;
+use HejChris\HejLocation\Jobs\Job_Runner;
+use HejChris\HejLocation\Jobs\Jobs;
 use RuntimeException;
 use WP_CLI;
 
@@ -181,8 +181,10 @@ final class Db_Command {
 
 		WP_CLI::confirm( 'Replace the place database of all sites with the base data?', $assoc_args );
 
-		if ( ! ( new Base_Importer() )->import_and_swap() ) {
-			WP_CLI::error( 'The base data could not be loaded. The previous place database stays active.' );
+		$importer = new Base_Importer();
+
+		if ( ! $importer->import_and_swap() ) {
+			WP_CLI::error( trim( 'The base data could not be loaded. The previous place database stays active. ' . $importer->error() ) );
 		}
 
 		WP_CLI::success( 'The place database contains the base data only.' );

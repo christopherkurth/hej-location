@@ -2,12 +2,12 @@
 /**
  * Place database status.
  *
- * @package HejChris\Location
+ * @package HejChris\HejLocation
  */
 
 declare(strict_types=1);
 
-namespace HejChris\Location\Database;
+namespace HejChris\HejLocation\Database;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -23,7 +23,7 @@ final class Status {
 	 *
 	 * @var string
 	 */
-	public const string OPTION = 'hej_location_db';
+	public const string OPTION = 'hejlocation_db';
 
 	/**
 	 * Only the bundled base data.

@@ -2,12 +2,12 @@
 /**
  * GPS hint in the attachment details.
  *
- * @package HejChris\Location
+ * @package HejChris\HejLocation
  */
 
 declare(strict_types=1);
 
-namespace HejChris\Location\Media;
+namespace HejChris\HejLocation\Media;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -60,7 +60,7 @@ final class Gps_Notice {
 			return $fields;
 		}
 
-		$fields['hej_location_gps'] = array(
+		$fields['hejlocation_gps'] = array(
 			'label' => __( 'Location', 'hej-location' ),
 			'input' => 'html',
 			'html'  => '<p class="hej-location-gps-notice">' . esc_html__( 'This image contains GPS data.', 'hej-location' ) . '</p>',

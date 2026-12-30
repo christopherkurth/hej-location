@@ -2,25 +2,41 @@
 /**
  * Base data importer.
  *
- * @package HejChris\Location
+ * @package HejChris\HejLocation
  */
 
 declare(strict_types=1);
 
-namespace HejChris\Location\Database;
+namespace HejChris\HejLocation\Database;
 
-use HejChris\Location\Places\Place_Type;
+use HejChris\HejLocation\Places\Place_Type;
 use RuntimeException;
 
 defined( 'ABSPATH' ) || exit;
 
 /**
- * Imports data/places-base.tsv: countries, regions and capitals.
+ * Imports data/places-base.txt: countries, regions and capitals.
  *
  * Small enough (a few thousand rows) for a single request. Also used by the
  * full import, which always contains the base data.
  */
 final class Base_Importer {
+
+	/**
+	 * Why the last import_and_swap() failed.
+	 *
+	 * @var string
+	 */
+	private string $error = '';
+
+	/**
+	 * Why the last import_and_swap() failed; empty if unknown.
+	 *
+	 * @return string Plain text.
+	 */
+	public function error(): string {
+		return $this->error;
+	}
 
 	/**
 	 * Writes the base data through a writer (without flushing).
@@ -75,6 +91,8 @@ final class Base_Importer {
 			return false;
 		}
 
+		$this->error = '';
+
 		try {
 			Schema::create_new_tables();
 
@@ -83,10 +101,12 @@ final class Base_Importer {
 			$writer->flush();
 
 			if ( $count <= 0 || ! Schema::swap() ) {
+				$this->error = $count <= 0 ? 'The base data file is empty.' : Schema::last_error();
 				Schema::drop( Schema::NEW );
 				return false;
 			}
-		} catch ( RuntimeException ) {
+		} catch ( RuntimeException $e ) {
+			$this->error = wp_specialchars_decode( $e->getMessage(), ENT_QUOTES );
 			Schema::drop( Schema::NEW );
 			return false;
 		}
@@ -100,7 +120,7 @@ final class Base_Importer {
 		 *
 		 * @param string $dataset Dataset now loaded.
 		 */
-		do_action( 'hej_location_database_updated', Status::BASE );
+		do_action( 'hejlocation_database_updated', Status::BASE );
 
 		return true;
 	}

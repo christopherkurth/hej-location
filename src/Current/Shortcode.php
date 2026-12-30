@@ -1,20 +1,20 @@
 <?php
 /**
- * Shortcode [hej_location_current].
+ * Shortcode [hejlocation_current].
  *
- * @package HejChris\Location
+ * @package HejChris\HejLocation
  */
 
 declare(strict_types=1);
 
-namespace HejChris\Location\Current;
+namespace HejChris\HejLocation\Current;
 
 defined( 'ABSPATH' ) || exit;
 
 /**
  * Shortcode for the current location.
  *
- * [hej_location_current prefix="" stale_prefix="" show_time="auto|always|never"]
+ * [hejlocation_current prefix="" stale_prefix="" show_time="auto|always|never"]
  *
  * The attribute show_time: auto shows the relative time only after the period, always
  * also before, never not at all.
@@ -26,7 +26,7 @@ final class Shortcode {
 	 *
 	 * @var string
 	 */
-	public const string TAG = 'hej_location_current';
+	public const string TAG = 'hejlocation_current';
 
 	/**
 	 * Renderer.

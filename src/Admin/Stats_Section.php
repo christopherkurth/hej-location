@@ -2,19 +2,19 @@
 /**
  * Tab "Statistics" of the settings page.
  *
- * @package HejChris\Location
+ * @package HejChris\HejLocation
  */
 
 declare(strict_types=1);
 
-namespace HejChris\Location\Admin;
+namespace HejChris\HejLocation\Admin;
 
-use HejChris\Location\Map\Map_Data;
-use HejChris\Location\Map\Renderer as Map_Renderer;
-use HejChris\Location\Places\Language;
-use HejChris\Location\Settings\Settings;
-use HejChris\Location\Settings\Settings_Page;
-use HejChris\Location\Stats\Statistics;
+use HejChris\HejLocation\Map\Map_Data;
+use HejChris\HejLocation\Map\Renderer as Map_Renderer;
+use HejChris\HejLocation\Places\Language;
+use HejChris\HejLocation\Settings\Settings;
+use HejChris\HejLocation\Settings\Settings_Page;
+use HejChris\HejLocation\Stats\Statistics;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -124,7 +124,7 @@ final class Stats_Section {
 
 				<p class="hej-location-stats__countries">
 					<?php
-					$countries = $this->statistics->country_count();
+					$countries = $this->statistics->country_count( true );
 					echo esc_html(
 						sprintf(
 							/* translators: %s: number of countries */

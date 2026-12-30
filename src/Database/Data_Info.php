@@ -2,12 +2,12 @@
 /**
  * Bundled data info.
  *
- * @package HejChris\Location
+ * @package HejChris\HejLocation
  */
 
 declare(strict_types=1);
 
-namespace HejChris\Location\Database;
+namespace HejChris\HejLocation\Database;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -21,14 +21,14 @@ final class Data_Info {
 	 *
 	 * @var string
 	 */
-	public const string BASE_FILE = 'places-base.tsv';
+	public const string BASE_FILE = 'places-base.txt';
 
 	/**
 	 * Name list file.
 	 *
 	 * @var string
 	 */
-	public const string NAMES_FILE = 'names-cities15000.tsv';
+	public const string NAMES_FILE = 'names-cities15000.txt';
 
 	/**
 	 * Parsed info, cached per request.
@@ -103,6 +103,6 @@ final class Data_Info {
 	 * @return string
 	 */
 	public static function path( string $file ): string {
-		return HEJ_LOCATION_PATH . 'data/' . basename( $file );
+		return HEJLOCATION_PATH . 'data/' . basename( $file );
 	}
 }

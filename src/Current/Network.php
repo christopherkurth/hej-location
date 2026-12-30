@@ -2,14 +2,14 @@
 /**
  * Sites of the network for the follow model.
  *
- * @package HejChris\Location
+ * @package HejChris\HejLocation
  */
 
 declare(strict_types=1);
 
-namespace HejChris\Location\Current;
+namespace HejChris\HejLocation\Current;
 
-use HejChris\Location\Settings\Settings;
+use HejChris\HejLocation\Settings\Settings;
 use Throwable;
 
 defined( 'ABSPATH' ) || exit;
@@ -34,7 +34,7 @@ final class Network {
 			return true;
 		}
 
-		$plugin  = plugin_basename( HEJ_LOCATION_FILE );
+		$plugin  = plugin_basename( HEJLOCATION_FILE );
 		$network = get_site_option( 'active_sitewide_plugins', array() );
 
 		if ( is_array( $network ) && isset( $network[ $plugin ] ) ) {

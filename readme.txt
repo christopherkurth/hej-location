@@ -4,7 +4,7 @@ Tags: location, geolocation, map, privacy, geodata
 Requires at least: 6.8
 Tested up to: 7.2
 Requires PHP: 8.3
-Stable tag: 1.0.3
+Stable tag: 1.0.4
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -44,7 +44,7 @@ A public location is shown only at the output precision you choose, by default t
 = Output =
 
 * Blocks "Dot map", "Current location" and "Post location", shortcodes, classic widgets and Bricks Builder elements and dynamic tags.
-* Public locations in the REST API (`hej_location` field), as microformats (`h-adr`), as Schema.org `Place` for SEOPress, and as `location` for ActivityPub.
+* Public locations in the REST API (`hejlocation` field), as microformats (`h-adr`), as Schema.org `Place` for SEOPress, and as `location` for ActivityPub.
 
 = For administrators =
 
@@ -134,6 +134,13 @@ To build them yourself, run `npm ci` and then `npm run build` in the plugin fold
 
 == Changelog ==
 
+= 1.0.4 =
+* Changed: the prefix of the plugin is now hejlocation_. Shortcodes ([hejlocation_map], [hejlocation_current]), hooks, functions (hejlocation_map(), hejlocation_schema_place()), the REST field (hejlocation in wp/v2), options and post meta have new names; there are no aliases. Sites with data from an older version need the migration script from the GitHub repository.
+* Security: the location filter of the post list and the private locations in "At a Glance" are only for users who may edit other people's published posts.
+* Security: the nonce of the classic meta box is valid for one post only.
+* Fixed: the tables of the place database can also be created on database servers with short index limits. If the server refuses, the tab Place database shows the reason and a button to try again.
+* Changed: the bundled map and place data are now .json and .txt files.
+
 = 1.0.3 =
 * Security: a post whose private and public flags contradict each other (several `geo_public` fields) is now private everywhere, also on the dot map, in the statistics and in the post list filter. Maps from older versions are discarded once after the update.
 * Security: on multisite, only network administrators can load, update, cancel or reset the shared place database. Site administrators see its state.
@@ -156,7 +163,7 @@ To build them yourself, run `npm ci` and then `npm run build` in the plugin fold
 * Added: on SQLite the place database is switched off cleanly (notice in the tab Place database and in the system status, no import, empty place search). SQLite support follows in a later version.
 
 = 0.10.0 =
-* Changed: all hooks of the plugin are renamed from hej_location/… to hej_location_… (for example hej_location_current_text). Code that uses the old names must be updated; there are no aliases.
+* Changed: all hooks of the plugin are renamed; they no longer contain a slash. Code that uses the old names must be updated; there are no aliases.
 * Removed: the prepared WordPress.org deploy job; SVN releases are made by hand.
 
 = 0.9.0 =
@@ -199,6 +206,9 @@ To build them yourself, run `npm ci` and then `npm run build` in the plugin fold
 
 == Upgrade Notice ==
 
+= 1.0.4 =
+New prefix hejlocation_: shortcodes, hooks and functions have new names. Coming from 1.0.3 or older, run the migration script from GitHub together with the update.
+
 = 1.0.3 =
 Security update, recommended for all sites. On multisite, only network administrators can now load, update or reset the place database. Requires WordPress 6.8 or later.
 
@@ -212,7 +222,7 @@ Needed for HEJ Microblog 1.0.0-beta.2 and later, so HEJ Location keeps hiding it
 First stable version. No data changes on update. The place database needs MySQL or MariaDB; on SQLite it is switched off, everything else works.
 
 = 0.10.0 =
-Hooks are renamed from hej_location/… to hej_location_…; update custom code that uses them. No data changes on update.
+Hooks are renamed and no longer contain a slash; update custom code that uses them. No data changes on update.
 
 = 0.9.0 =
 Dot maps show country borders by default (a gap or a darker line, by scale); turn them off with borders="0" or the new option. No data changes on update.

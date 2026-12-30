@@ -2,20 +2,20 @@
 /**
  * Location statistics of a site.
  *
- * @package HejChris\Location
+ * @package HejChris\HejLocation
  */
 
 declare(strict_types=1);
 
-namespace HejChris\Location\Stats;
+namespace HejChris\HejLocation\Stats;
 
-use HejChris\Location\Location\Location;
-use HejChris\Location\Location\Precision;
-use HejChris\Location\Location\Visibility;
-use HejChris\Location\Map\Map_Data;
-use HejChris\Location\Map\Points;
-use HejChris\Location\Meta\Meta_Registry;
-use HejChris\Location\Settings\Settings;
+use HejChris\HejLocation\Location\Location;
+use HejChris\HejLocation\Location\Precision;
+use HejChris\HejLocation\Location\Visibility;
+use HejChris\HejLocation\Map\Map_Data;
+use HejChris\HejLocation\Map\Points;
+use HejChris\HejLocation\Meta\Meta_Registry;
+use HejChris\HejLocation\Settings\Settings;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -42,7 +42,7 @@ final class Statistics {
 	 *
 	 * @var string
 	 */
-	public const string CACHE = 'hej_location_stats';
+	public const string CACHE = 'hejlocation_stats';
 
 	/**
 	 * Settings.
@@ -117,23 +117,31 @@ final class Statistics {
 	}
 
 	/**
-	 * Posts with a location (public and private).
+	 * Posts with a location.
 	 *
+	 * @param string[] $with_private Post types whose private locations count too.
 	 * @return int
 	 */
-	public function located(): int {
-		return (int) array_sum( array_column( $this->data()['types'], 'located' ) );
+	public function located( array $with_private ): int {
+		$sum = 0;
+
+		foreach ( $this->data()['types'] as $type => $counts ) {
+			$sum += in_array( $type, $with_private, true ) ? $counts['located'] : $counts['public'];
+		}
+
+		return $sum;
 	}
 
 	/**
-	 * Number of countries with at least one post (public and private).
+	 * Number of countries with at least one post.
 	 *
+	 * @param bool $with_private Whether private locations count too.
 	 * @return int
 	 */
-	public function country_count(): int {
+	public function country_count( bool $with_private ): int {
 		$countries = $this->data()['countries'];
 
-		return count( $countries['public'] + $countries['private'] );
+		return count( $with_private ? $countries['public'] + $countries['private'] : $countries['public'] );
 	}
 
 	/**
@@ -209,7 +217,7 @@ final class Statistics {
 		// map); outside, posts with the same place are counted, and those
 		// without a location group into one row per type.
 		// phpcs:disable WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare, WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Table names from $wpdb, prepared expressions from Visibility and generated placeholders (one %s per key and post type, filled by the spread arguments) only.
-		$results = $wpdb->get_results( // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Cached in the transient hej_location_stats.
+		$results = $wpdb->get_results( // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Cached in the transient hejlocation_stats.
 			$wpdb->prepare(
 				"SELECT type, located, is_public,
 					IF( located = 1, lat, '' ) AS lat, IF( located = 1, lng, '' ) AS lng,

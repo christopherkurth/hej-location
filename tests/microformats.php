@@ -8,25 +8,25 @@
  * Without IDs it checks post 27063 of Site 2. For every post the h-adr found
  * by php-mf2 inside an h-entry must match Public_Location's package exactly;
  * a post without package must render no microformats. Further cases reduce
- * the package through hej_location_public_location (region, country,
+ * the package through hejlocation_public_location (region, country,
  * private) and so check the markup without writing anything.
  *
- * @package HejChris\Location
+ * @package HejChris\HejLocation
  */
 
 declare(strict_types=1);
 
-use HejChris\Location\Location\Post_Renderer;
-use HejChris\Location\Location\Public_Location;
+use HejChris\HejLocation\Location\Post_Renderer;
+use HejChris\HejLocation\Location\Public_Location;
 
 defined( 'ABSPATH' ) || exit;
 
 require_once dirname( __DIR__ ) . '/vendor/autoload.php';
 
-$hej_location_ids = array_values( array_filter( array_map( 'absint', isset( $args ) && is_array( $args ) ? $args : array() ) ) );
+$hejlocation_ids = array_values( array_filter( array_map( 'absint', isset( $args ) && is_array( $args ) ? $args : array() ) ) );
 
-if ( array() === $hej_location_ids ) {
-	$hej_location_ids = array( 27063 );
+if ( array() === $hejlocation_ids ) {
+	$hejlocation_ids = array( 27063 );
 }
 
 /**
@@ -36,7 +36,7 @@ if ( array() === $hej_location_ids ) {
  * @param int $post_id Post ID.
  * @return array{markup: string, location: array<string, mixed>|string|null}
  */
-function hej_location_test_parse( int $post_id ): array {
+function hejlocation_test_parse( int $post_id ): array {
 	Public_Location::flush();
 
 	$markup = ( new Post_Renderer() )->render( array( 'post_id' => $post_id ) );
@@ -57,7 +57,7 @@ function hej_location_test_parse( int $post_id ): array {
  * @param array<string, mixed>|null        $package  Package.
  * @return string[]
  */
-function hej_location_test_diff( $location, ?array $package ): array {
+function hejlocation_test_diff( $location, ?array $package ): array {
 	if ( null === $package ) {
 		return null === $location ? array() : array( 'location found without a public package' );
 	}
@@ -102,56 +102,56 @@ function hej_location_test_diff( $location, ?array $package ): array {
 }
 
 // Reductions applied through the public filter: name => fields set to null (or null for "private").
-$hej_location_reductions = array(
+$hejlocation_reductions = array(
 	'as stored' => array(),
 	'region'    => array( 'place', 'latitude', 'longitude' ),
 	'country'   => array( 'place', 'region', 'latitude', 'longitude' ),
 	'private'   => null,
 );
 
-$hej_location_failed = 0;
-$hej_location_count  = 0;
+$hejlocation_failed = 0;
+$hejlocation_count  = 0;
 
-foreach ( $hej_location_ids as $hej_location_id ) {
-	foreach ( $hej_location_reductions as $hej_location_case => $hej_location_fields ) {
-		$hej_location_filter = static function ( $package ) use ( $hej_location_fields ) {
-			if ( null === $hej_location_fields || ! is_array( $package ) ) {
+foreach ( $hejlocation_ids as $hejlocation_id ) {
+	foreach ( $hejlocation_reductions as $hejlocation_case => $hejlocation_fields ) {
+		$hejlocation_filter = static function ( $package ) use ( $hejlocation_fields ) {
+			if ( null === $hejlocation_fields || ! is_array( $package ) ) {
 				return null;
 			}
 
-			foreach ( $hej_location_fields as $field ) {
+			foreach ( $hejlocation_fields as $field ) {
 				$package[ $field ] = null;
 			}
 
 			return $package;
 		};
 
-		add_filter( 'hej_location_public_location', $hej_location_filter );
+		add_filter( 'hejlocation_public_location', $hejlocation_filter );
 		Public_Location::flush();
-		$hej_location_package = ( new Public_Location() )->for_post( $hej_location_id );
-		$hej_location_result  = hej_location_test_parse( $hej_location_id );
-		remove_filter( 'hej_location_public_location', $hej_location_filter );
+		$hejlocation_package = ( new Public_Location() )->for_post( $hejlocation_id );
+		$hejlocation_result  = hejlocation_test_parse( $hejlocation_id );
+		remove_filter( 'hejlocation_public_location', $hejlocation_filter );
 
-		$hej_location_diffs = hej_location_test_diff( $hej_location_result['location'], $hej_location_package );
+		$hejlocation_diffs = hejlocation_test_diff( $hejlocation_result['location'], $hejlocation_package );
 
 		// The coordinates must never be visible text.
-		if ( '' !== $hej_location_result['markup'] && 1 === preg_match( '/>[^<]*\d+\.\d+[^<]*</', $hej_location_result['markup'] ) ) {
-			$hej_location_diffs[] = 'a coordinate is visible text';
+		if ( '' !== $hejlocation_result['markup'] && 1 === preg_match( '/>[^<]*\d+\.\d+[^<]*</', $hejlocation_result['markup'] ) ) {
+			$hejlocation_diffs[] = 'a coordinate is visible text';
 		}
 
-		++$hej_location_count;
+		++$hejlocation_count;
 
-		if ( array() !== $hej_location_diffs ) {
-			++$hej_location_failed;
+		if ( array() !== $hejlocation_diffs ) {
+			++$hejlocation_failed;
 		}
 
 		WP_CLI::log(
 			sprintf(
 				'%s #%d %-9s %s',
-				array() === $hej_location_diffs ? 'OK  ' : 'FAIL',
-				$hej_location_id,
-				$hej_location_case,
-				array() === $hej_location_diffs ? wp_json_encode( $hej_location_result['location']['properties'] ?? null, JSON_UNESCAPED_UNICODE ) : implode( '; ', $hej_location_diffs )
+				array() === $hejlocation_diffs ? 'OK  ' : 'FAIL',
+				$hejlocation_id,
+				$hejlocation_case,
+				array() === $hejlocation_diffs ? wp_json_encode( $hejlocation_result['location']['properties'] ?? null, JSON_UNESCAPED_UNICODE ) : implode( '; ', $hejlocation_diffs )
 			)
 		);
 	}
@@ -159,8 +159,8 @@ foreach ( $hej_location_ids as $hej_location_id ) {
 
 Public_Location::flush();
 
-if ( $hej_location_failed > 0 ) {
-	WP_CLI::error( sprintf( '%d of %d cases failed.', $hej_location_failed, $hej_location_count ) );
+if ( $hejlocation_failed > 0 ) {
+	WP_CLI::error( sprintf( '%d of %d cases failed.', $hejlocation_failed, $hejlocation_count ) );
 }
 
-WP_CLI::success( sprintf( 'All %d cases passed.', $hej_location_count ) );
+WP_CLI::success( sprintf( 'All %d cases passed.', $hejlocation_count ) );

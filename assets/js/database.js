@@ -226,7 +226,7 @@
 				onStep( result.job );
 			} catch ( error ) {
 				// Another step still holds the lock (e.g. a second tab).
-				if ( error && 'hej_location_job' === error.code && /wait/i.test( error.message || '' ) ) {
+				if ( error && 'hejlocation_job' === error.code && /wait/i.test( error.message || '' ) ) {
 					await wait( 3000 );
 					continue;
 				}
@@ -421,7 +421,7 @@
 	} );
 
 	// State after loading the page: a finished import is history, not news.
-	const initial = ( window.hejLocationDatabase || {} ).import;
+	const initial = ( window.hejlocationDatabase || {} ).import;
 
 	if ( initial && 'running' === initial.status ) {
 		showImport( 'interrupted', initial );

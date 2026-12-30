@@ -2,12 +2,12 @@
 /**
  * Place name language.
  *
- * @package HejChris\Location
+ * @package HejChris\HejLocation
  */
 
 declare(strict_types=1);
 
-namespace HejChris\Location\Places;
+namespace HejChris\HejLocation\Places;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -55,7 +55,7 @@ final class Language {
 		 * @param string $lang   Language ('' = GeoNames standard name).
 		 * @param string $locale Locale.
 		 */
-		$filtered = apply_filters( 'hej_location_place_language', $lang, $locale );
+		$filtered = apply_filters( 'hejlocation_place_language', $lang, $locale );
 
 		return self::sanitize( $filtered ) ?? $lang;
 	}

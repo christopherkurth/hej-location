@@ -2,21 +2,21 @@
 /**
  * REST endpoints for the place database.
  *
- * @package HejChris\Location
+ * @package HejChris\HejLocation
  */
 
 declare(strict_types=1);
 
-namespace HejChris\Location\Rest;
+namespace HejChris\HejLocation\Rest;
 
-use HejChris\Location\Admin\Database_Section;
-use HejChris\Location\Database\Access;
-use HejChris\Location\Database\Base_Importer;
-use HejChris\Location\Database\Engine;
-use HejChris\Location\Database\Import_Job;
-use HejChris\Location\Database\Overview;
-use HejChris\Location\Jobs\Jobs;
-use HejChris\Location\Names\Recalculate_Job;
+use HejChris\HejLocation\Admin\Database_Section;
+use HejChris\HejLocation\Database\Access;
+use HejChris\HejLocation\Database\Base_Importer;
+use HejChris\HejLocation\Database\Engine;
+use HejChris\HejLocation\Database\Import_Job;
+use HejChris\HejLocation\Database\Overview;
+use HejChris\HejLocation\Jobs\Jobs;
+use HejChris\HejLocation\Names\Recalculate_Job;
 use RuntimeException;
 use WP_Error;
 use WP_REST_Request;
@@ -202,11 +202,13 @@ final class Database_Controller {
 		$runner = Jobs::runner( Import_Job::ID );
 
 		if ( null !== $runner && $runner->is_running() ) {
-			return new WP_Error( 'hej_location_busy', __( 'An import is running. Cancel it first.', 'hej-location' ), array( 'status' => 409 ) );
+			return new WP_Error( 'hejlocation_busy', __( 'An import is running. Cancel it first.', 'hej-location' ), array( 'status' => 409 ) );
 		}
 
-		if ( ! ( new Base_Importer() )->import_and_swap() ) {
-			return new WP_Error( 'hej_location_reset_failed', __( 'The base data could not be loaded. The previous place database stays active.', 'hej-location' ), array( 'status' => 500 ) );
+		$importer = new Base_Importer();
+
+		if ( ! $importer->import_and_swap() ) {
+			return new WP_Error( 'hejlocation_reset_failed', trim( __( 'The base data could not be loaded. The previous place database stays active.', 'hej-location' ) . ' ' . $importer->error() ), array( 'status' => 500 ) );
 		}
 
 		return $this->status();
@@ -250,13 +252,13 @@ final class Database_Controller {
 		$runner = Jobs::runner( $job_id );
 
 		if ( null === $runner ) {
-			return new WP_Error( 'hej_location_no_job', __( 'Unknown task.', 'hej-location' ), array( 'status' => 404 ) );
+			return new WP_Error( 'hejlocation_no_job', __( 'Unknown task.', 'hej-location' ), array( 'status' => 404 ) );
 		}
 
 		try {
 			$action( $runner );
 		} catch ( RuntimeException $e ) {
-			return new WP_Error( 'hej_location_job', wp_specialchars_decode( $e->getMessage(), ENT_QUOTES ), array( 'status' => 409 ) );
+			return new WP_Error( 'hejlocation_job', wp_specialchars_decode( $e->getMessage(), ENT_QUOTES ), array( 'status' => 409 ) );
 		}
 
 		return $this->status();

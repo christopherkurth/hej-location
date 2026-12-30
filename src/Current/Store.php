@@ -2,14 +2,14 @@
 /**
  * Current location store.
  *
- * @package HejChris\Location
+ * @package HejChris\HejLocation
  */
 
 declare(strict_types=1);
 
-namespace HejChris\Location\Current;
+namespace HejChris\HejLocation\Current;
 
-use HejChris\Location\Settings\Settings;
+use HejChris\HejLocation\Settings\Settings;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -28,7 +28,7 @@ final class Store {
 	 *
 	 * @var string
 	 */
-	public const string OPTION = 'hej_location_current';
+	public const string OPTION = 'hejlocation_current';
 
 	/**
 	 * Default capability to set the current location.
@@ -219,7 +219,7 @@ final class Store {
 		 * @param Current_Location $location State.
 		 * @param int              $site_id  Site whose option holds it (the source).
 		 */
-		do_action( 'hej_location_current_updated', $location, $this->source_site_id() );
+		do_action( 'hejlocation_current_updated', $location, $this->source_site_id() );
 	}
 
 	/**
@@ -249,7 +249,7 @@ final class Store {
 		 *
 		 * @param int $site_id Site whose option held it (the source).
 		 */
-		do_action( 'hej_location_current_cleared', $this->source_site_id() );
+		do_action( 'hejlocation_current_cleared', $this->source_site_id() );
 	}
 
 	/**
@@ -289,7 +289,7 @@ final class Store {
 		 *
 		 * @param string $capability Capability (default publish_posts).
 		 */
-		$capability = apply_filters( 'hej_location_current_capability', self::CAPABILITY );
+		$capability = apply_filters( 'hejlocation_current_capability', self::CAPABILITY );
 
 		return is_string( $capability ) && '' !== $capability ? $capability : self::CAPABILITY;
 	}

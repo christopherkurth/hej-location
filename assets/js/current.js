@@ -1,12 +1,12 @@
 /**
  * HEJ Location: keeps the current location up to date behind a page cache.
  *
- * The page holds the state at render time ([hej_location_current]). This
+ * The page holds the state at render time ([hejlocation_current]). This
  * script asks hej-location/v1/current once per endpoint and updates text,
  * title and state. Without JavaScript, or when the request fails, the
  * rendered state stays. No dependencies.
  *
- * window.hejLocationCurrentInit() handles elements that are not set up
+ * window.hejlocationCurrentInit() handles elements that are not set up
  * yet; page builders (Bricks) call it after rendering an element again.
  */
 ( function () {
@@ -164,7 +164,7 @@
 	 *
 	 * @param {Element|Document} [root] Where to look; the document if omitted.
 	 */
-	window.hejLocationCurrentInit = function ( root ) {
+	window.hejlocationCurrentInit = function ( root ) {
 		const groups = {};
 
 		Array.prototype.forEach.call(
@@ -209,5 +209,5 @@
 		} );
 	};
 
-	window.hejLocationCurrentInit();
+	window.hejlocationCurrentInit();
 } )();

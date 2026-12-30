@@ -2,20 +2,20 @@
 /**
  * Name of the current location.
  *
- * @package HejChris\Location
+ * @package HejChris\HejLocation
  */
 
 declare(strict_types=1);
 
-namespace HejChris\Location\Current;
+namespace HejChris\HejLocation\Current;
 
-use HejChris\Location\Location\Name_Origin;
-use HejChris\Location\Location\Precision;
-use HejChris\Location\Places\Formatter;
-use HejChris\Location\Places\Language;
-use HejChris\Location\Places\Place;
-use HejChris\Location\Places\Providers;
-use HejChris\Location\Settings\Settings;
+use HejChris\HejLocation\Location\Name_Origin;
+use HejChris\HejLocation\Location\Precision;
+use HejChris\HejLocation\Places\Formatter;
+use HejChris\HejLocation\Places\Language;
+use HejChris\HejLocation\Places\Place;
+use HejChris\HejLocation\Places\Providers;
+use HejChris\HejLocation\Settings\Settings;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -41,7 +41,7 @@ final class Resolver {
 	 *
 	 * @var string
 	 */
-	public const string CACHE = 'hej_location_current_name';
+	public const string CACHE = 'hejlocation_current_name';
 
 	/**
 	 * How long a name is cached.

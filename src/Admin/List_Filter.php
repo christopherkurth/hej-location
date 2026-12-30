@@ -2,15 +2,15 @@
 /**
  * Location filter in the post list.
  *
- * @package HejChris\Location
+ * @package HejChris\HejLocation
  */
 
 declare(strict_types=1);
 
-namespace HejChris\Location\Admin;
+namespace HejChris\HejLocation\Admin;
 
-use HejChris\Location\Location\Visibility;
-use HejChris\Location\Meta\Meta_Registry;
+use HejChris\HejLocation\Location\Visibility;
+use HejChris\HejLocation\Meta\Meta_Registry;
 use WP_Query;
 
 defined( 'ABSPATH' ) || exit;
@@ -19,8 +19,12 @@ defined( 'ABSPATH' ) || exit;
  * Filters the post list by location: with, public, private, without.
  *
  * Mirrors the rules of the repository: a post has a location only with
- * _hej_location_exact, and only geo_public = 1 is public (Visibility). Foreign geo_*
- * without _hej_location_exact counts as "without location".
+ * _hejlocation_exact, and only geo_public = 1 is public (Visibility). Foreign geo_*
+ * without _hejlocation_exact counts as "without location".
+ *
+ * Only for users who may edit the posts of others (Visibility::can_list_private()):
+ * the list shows contributors and authors the posts of others too, and the
+ * filter would tell them which of these have a private location.
  */
 final class List_Filter {
 
@@ -29,7 +33,7 @@ final class List_Filter {
 	 *
 	 * @var string
 	 */
-	public const string VAR = 'hej_location_filter';
+	public const string VAR = 'hejlocation_filter';
 
 	/**
 	 * Query variable that marks the list query for where().
@@ -38,7 +42,7 @@ final class List_Filter {
 	 *
 	 * @var string
 	 */
-	private const string QUERY_VAR = 'hej_location_visibility';
+	private const string QUERY_VAR = 'hejlocation_visibility';
 
 	/**
 	 * Screen check.
@@ -104,7 +108,7 @@ final class List_Filter {
 	 * @return void
 	 */
 	public function render( $post_type, $which = 'top' ): void {
-		if ( 'top' !== $which || ! is_string( $post_type ) || $post_type !== $this->screen->post_type() ) {
+		if ( 'top' !== $which || ! is_string( $post_type ) || $post_type !== $this->screen->post_type() || ! Visibility::can_list_private( $post_type ) ) {
 			return;
 		}
 
@@ -137,6 +141,11 @@ final class List_Filter {
 		$post_type = $this->screen->post_type();
 
 		if ( null === $post_type || $post_type !== $query->get( 'post_type' ) ) {
+			return;
+		}
+
+		// The address can be typed without the select, so the right is checked here too.
+		if ( ! Visibility::can_list_private( $post_type ) ) {
 			return;
 		}
 

@@ -2,19 +2,19 @@
 /**
  * GeoNames provider.
  *
- * @package HejChris\Location
+ * @package HejChris\HejLocation
  */
 
 declare(strict_types=1);
 
-namespace HejChris\Location\Places;
+namespace HejChris\HejLocation\Places;
 
-use HejChris\Location\Database\Engine;
-use HejChris\Location\Database\Schema;
-use HejChris\Location\Database\Search_Key;
-use HejChris\Location\Database\Status;
-use HejChris\Location\Database\Upgrader;
-use HejChris\Location\Location\Precision;
+use HejChris\HejLocation\Database\Engine;
+use HejChris\HejLocation\Database\Schema;
+use HejChris\HejLocation\Database\Search_Key;
+use HejChris\HejLocation\Database\Status;
+use HejChris\HejLocation\Database\Upgrader;
+use HejChris\HejLocation\Location\Precision;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -139,6 +139,11 @@ final class GeoNames_Provider implements Provider {
 
 		Upgrader::maybe_upgrade();
 
+		// The tables could not be created: like SQLite, places are just not found.
+		if ( ! Schema::is_ready() ) {
+			return array();
+		}
+
 		$names  = Schema::table( Schema::NAMES );
 		$places = Schema::table( Schema::PLACES );
 
@@ -219,6 +224,11 @@ final class GeoNames_Provider implements Provider {
 
 		Upgrader::maybe_upgrade();
 
+		// The tables could not be created: like SQLite, places are just not found.
+		if ( ! Schema::is_ready() ) {
+			return null;
+		}
+
 		$lang = Language::sanitize( $lang ) ?? '';
 
 		if ( $this->is_limited() ) {
@@ -276,6 +286,11 @@ final class GeoNames_Provider implements Provider {
 		}
 
 		Upgrader::maybe_upgrade();
+
+		// The tables could not be created: like SQLite, places are just not found.
+		if ( ! Schema::is_ready() ) {
+			return null;
+		}
 
 		return $this->hydrate( array( (int) $id ), Language::sanitize( $lang ) ?? '' )[0] ?? null;
 	}

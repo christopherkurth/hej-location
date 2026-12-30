@@ -2,12 +2,12 @@
 /**
  * Country borders of a dot grid.
  *
- * @package HejChris\Location
+ * @package HejChris\HejLocation
  */
 
 declare(strict_types=1);
 
-namespace HejChris\Location\Map;
+namespace HejChris\HejLocation\Map;
 
 defined( 'ABSPATH' ) || exit;
 

@@ -2,12 +2,12 @@
 /**
  * Remembers meta fields that get another key.
  *
- * @package HejChris\Location
+ * @package HejChris\HejLocation
  */
 
 declare(strict_types=1);
 
-namespace HejChris\Location\Meta;
+namespace HejChris\HejLocation\Meta;
 
 defined( 'ABSPATH' ) || exit;
 

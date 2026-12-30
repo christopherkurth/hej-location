@@ -69,7 +69,7 @@
 			"padding": true
 		}
 	},
-	"editorScript": "hej-location-blocks",
-	"style": "hej-location-map",
-	"viewScript": "hej-location-map"
+	"editorScript": "hejlocation-blocks",
+	"style": "hejlocation-map",
+	"viewScript": "hejlocation-map"
 }

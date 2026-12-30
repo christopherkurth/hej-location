@@ -2,16 +2,16 @@
 /**
  * Dashboard widget "Update location".
  *
- * @package HejChris\Location
+ * @package HejChris\HejLocation
  */
 
 declare(strict_types=1);
 
-namespace HejChris\Location\Current;
+namespace HejChris\HejLocation\Current;
 
-use HejChris\Location\Editor\Assets;
-use HejChris\Location\Places\Language;
-use HejChris\Location\Settings\Settings_Page;
+use HejChris\HejLocation\Editor\Assets;
+use HejChris\HejLocation\Places\Language;
+use HejChris\HejLocation\Settings\Settings_Page;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -32,7 +32,7 @@ final class Dashboard_Widget {
 	 *
 	 * @var string
 	 */
-	public const string ID = 'hej_location_current';
+	public const string ID = 'hejlocation_current';
 
 	/**
 	 * Assets.

@@ -8,8 +8,8 @@ msgstr ""
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "MIME-Version: 1.0\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"POT-Creation-Date: 2026-12-29T18:30:50+00:00\n"
-"Project-Id-Version: HEJ Location 1.0.3\n"
+"POT-Creation-Date: 2026-12-30T20:37:48+00:00\n"
+"Project-Id-Version: HEJ Location 1.0.4\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/hej-location\n"
 "X-Domain: hej-location\n"
 "X-Generator: WP-CLI 3.0.1\n"
@@ -88,8 +88,8 @@ msgid "Clean up now"
 msgstr ""
 
 #: src/Admin/Cleanup_Section.php:83
-#: src/Admin/Database_Section.php:150
-#: src/Admin/Database_Section.php:220
+#: src/Admin/Database_Section.php:154
+#: src/Admin/Database_Section.php:224
 #: build/dashboard.js:12
 #: build/dashboard.js:17
 #: build/editor.js:11
@@ -182,201 +182,225 @@ msgstr ""
 msgid "After the period"
 msgstr ""
 
-#: src/Admin/Database_Notice.php:73
+#: src/Admin/Database_Notice.php:74
 msgid "HEJ Location only knows countries, regions and capitals so far. Load the full place database to find towns and villages too."
 msgstr ""
 
-#: src/Admin/Database_Notice.php:76
+#: src/Admin/Database_Notice.php:77
 msgid "Go to the place database"
 msgstr ""
 
-#: src/Admin/Database_Notice.php:77
+#: src/Admin/Database_Notice.php:78
 msgid "Do not show again"
 msgstr ""
 
-#: src/Admin/Database_Section.php:93
-msgid "Dataset"
+#: src/Admin/Database_Retry.php:60
+msgid "The place database could not be set up."
+msgstr ""
+
+#: src/Admin/Database_Retry.php:64
+msgid "The base data (countries, regions and capitals) could not be loaded. Data that was there before stays in use."
+msgstr ""
+
+#: src/Admin/Database_Retry.php:66
+msgid "The database tables could not be created, so places are not found by name. Maps, the current location and entering coordinates work. The database user needs the permissions CREATE, ALTER, DROP and INDEX; your host can check this."
+msgstr ""
+
+#: src/Admin/Database_Retry.php:72
+msgid "Message of the database:"
+msgstr ""
+
+#: src/Admin/Database_Retry.php:79
+msgid "Try again"
+msgstr ""
+
+#: src/Admin/Database_Retry.php:94
+msgid "You are not allowed to change the place database."
 msgstr ""
 
 #: src/Admin/Database_Section.php:94
-msgid "GeoNames data date"
+msgid "Dataset"
 msgstr ""
 
 #: src/Admin/Database_Section.php:95
+msgid "GeoNames data date"
+msgstr ""
+
+#: src/Admin/Database_Section.php:96
 #: build/dashboard.js:5
 #: build/editor.js:2
 #: build/metabox.js:2
 msgid "Places"
 msgstr ""
 
-#: src/Admin/Database_Section.php:96
+#: src/Admin/Database_Section.php:97
 msgid "Size in the database"
 msgstr ""
 
-#: src/Admin/Database_Section.php:97
+#: src/Admin/Database_Section.php:98
 msgid "Last update"
 msgstr ""
 
-#: src/Admin/Database_Section.php:101
+#: src/Admin/Database_Section.php:102
 msgid "Place names are looked up in a local place database. Searching and finding places never sends a request to another server."
 msgstr ""
 
-#: src/Admin/Database_Section.php:104
+#: src/Admin/Database_Section.php:107
 msgid "State of the place database"
 msgstr ""
 
-#: src/Admin/Database_Section.php:117
+#: src/Admin/Database_Section.php:120
 msgid "The place database is shared: the data applies to all sites of this network."
 msgstr ""
 
-#: src/Admin/Database_Section.php:119
+#: src/Admin/Database_Section.php:122
 msgid "It is managed by the network administrator; only they can load, update or reset it."
 msgstr ""
 
-#: src/Admin/Database_Section.php:125
+#: src/Admin/Database_Section.php:128
 msgid "Data status unknown – please update the place database."
 msgstr ""
 
-#: src/Admin/Database_Section.php:129
+#: src/Admin/Database_Section.php:132
 #: src/Cli/Db_Command.php:78
 msgid "New place names available – update the place database."
 msgstr ""
 
-#: src/Admin/Database_Section.php:139
-#: src/Admin/Database_Section.php:149
+#: src/Admin/Database_Section.php:143
+#: src/Admin/Database_Section.php:153
 msgid "Recalculate place names"
 msgstr ""
 
-#: src/Admin/Database_Section.php:140
+#: src/Admin/Database_Section.php:144
 msgid "After an update of the place database, the automatic place names of this site can be built again from the new data. Names you typed yourself stay unchanged."
 msgstr ""
 
-#: src/Admin/Database_Section.php:142
+#: src/Admin/Database_Section.php:146
 msgid "Recommended: the place database was updated since the names were last calculated."
 msgstr ""
 
 #. translators: %s: link to geonames.org
-#: src/Admin/Database_Section.php:158
+#: src/Admin/Database_Section.php:162
 #, php-format
 msgid "Place data: %s, CC BY 4.0"
 msgstr ""
 
 #. translators: %s: link to naturalearthdata.com
-#: src/Admin/Database_Section.php:166
-#: src/Admin/Database_Section.php:276
+#: src/Admin/Database_Section.php:170
+#: src/Admin/Database_Section.php:280
 #, php-format
 msgid "Map data: %s, public domain"
 msgstr ""
 
-#: src/Admin/Database_Section.php:172
+#: src/Admin/Database_Section.php:176
 msgid "Loading the place database needs JavaScript. You can also use WP-CLI: wp hej-location db import"
 msgstr ""
 
-#: src/Admin/Database_Section.php:175
+#: src/Admin/Database_Section.php:179
 msgid "Reset to base data"
 msgstr ""
 
 #. translators: 1: approximate number of places, 2: approximate download size in MB, 3: approximate space in the database in MB
-#: src/Admin/Database_Section.php:201
+#: src/Admin/Database_Section.php:205
 #, php-format
 msgid "The smaller version (GeoNames \"cities1000\", places with 1,000 or more inhabitants) has about %1$s places, a download of about %2$s MB, and needs about %3$s MB in the database."
 msgstr ""
 
-#: src/Admin/Database_Section.php:210
+#: src/Admin/Database_Section.php:214
 msgid "Load the smaller version"
 msgstr ""
 
-#: src/Admin/Database_Section.php:219
+#: src/Admin/Database_Section.php:223
 msgid "Resume"
 msgstr ""
 
-#: src/Admin/Database_Section.php:226
+#: src/Admin/Database_Section.php:230
 msgid "Update the place database"
 msgstr ""
 
 #. translators: 1: approximate number of places, 2: approximate download size in MB, 3: approximate space in the database in MB
-#: src/Admin/Database_Section.php:232
+#: src/Admin/Database_Section.php:236
 #, php-format
 msgid "Only countries, regions and capitals are included with the plugin. The full version adds about %1$s places with 500 or more inhabitants (GeoNames \"cities500\"). It is a download of about %2$s MB from download.geonames.org and needs about %3$s MB in the database."
 msgstr ""
 
-#: src/Admin/Database_Section.php:241
+#: src/Admin/Database_Section.php:245
 msgid "Only this one request goes to GeoNames, without any data about you or your site besides the usual connection data (IP address). The data is licensed under CC BY 4.0. After the import, everything works locally."
 msgstr ""
 
-#: src/Admin/Database_Section.php:246
+#: src/Admin/Database_Section.php:250
 msgid "I agree that the place data is downloaded from GeoNames."
 msgstr ""
 
-#: src/Admin/Database_Section.php:251
+#: src/Admin/Database_Section.php:255
 #: assets/js/database.js:182
 msgid "Update"
 msgstr ""
 
-#: src/Admin/Database_Section.php:251
+#: src/Admin/Database_Section.php:255
 #: assets/js/database.js:183
 msgid "Load full place database"
 msgstr ""
 
-#: src/Admin/Database_Section.php:270
+#: src/Admin/Database_Section.php:274
 msgid "Until then, places are not found by name: enter locations as coordinates or use your device location. Maps, the current location and everything else work."
 msgstr ""
 
-#: src/Admin/Database_Section.php:310
+#: src/Admin/Database_Section.php:314
 msgid "Full version (places with 500+ inhabitants)"
 msgstr ""
 
-#: src/Admin/Database_Section.php:311
+#: src/Admin/Database_Section.php:315
 msgid "Full version (places with 1,000+ inhabitants)"
 msgstr ""
 
-#: src/Admin/Database_Section.php:312
+#: src/Admin/Database_Section.php:316
 msgid "Unknown"
 msgstr ""
 
-#: src/Admin/Database_Section.php:313
+#: src/Admin/Database_Section.php:317
 msgid "Base data (countries, regions, capitals)"
 msgstr ""
 
 #. translators: 1: total size, 2: size of the places table, 3: size of the names table, all in MB
-#: src/Admin/Database_Section.php:330
+#: src/Admin/Database_Section.php:334
 #, php-format
 msgid "%1$s MB (places %2$s MB, names %3$s MB)"
 msgstr ""
 
 #. translators: 1: date, 2: time
-#: src/Admin/Database_Section.php:364
+#: src/Admin/Database_Section.php:368
 #, php-format
 msgid "%1$s, %2$s"
 msgstr ""
 
 #. translators: %s: date and time
-#: src/Admin/Database_Section.php:374
+#: src/Admin/Database_Section.php:378
 #, php-format
 msgid "%s · via WP-CLI"
 msgstr ""
 
 #. translators: %s: date and time
-#: src/Admin/Database_Section.php:379
+#: src/Admin/Database_Section.php:383
 #, php-format
 msgid "%s · automatically by the plugin"
 msgstr ""
 
 #. translators: 1: date and time, 2: user name
-#: src/Admin/Database_Section.php:389
-#: src/Admin/Database_Section.php:396
+#: src/Admin/Database_Section.php:393
+#: src/Admin/Database_Section.php:400
 #, php-format
 msgid "%1$s · by %2$s"
 msgstr ""
 
 #. translators: 1: date and time, 2: user name, 3: site name
-#: src/Admin/Database_Section.php:400
+#: src/Admin/Database_Section.php:404
 #, php-format
 msgid "%1$s · by %2$s on %3$s"
 msgstr ""
 
 #. translators: %s: number of posts with a location
-#: src/Admin/Glance.php:89
+#: src/Admin/Glance.php:96
 #, php-format
 msgid "%s post with a location"
 msgid_plural "%s posts with a location"
@@ -384,23 +408,23 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %s: number of countries
-#: src/Admin/Glance.php:97
+#: src/Admin/Glance.php:104
 #, php-format
 msgid "%s country"
 msgid_plural "%s countries"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/Admin/List_Filter.php:77
+#: src/Admin/List_Filter.php:81
 msgid "All locations"
 msgstr ""
 
-#: src/Admin/List_Filter.php:78
+#: src/Admin/List_Filter.php:82
 #: src/Admin/Stats_Section.php:96
 msgid "With location"
 msgstr ""
 
-#: src/Admin/List_Filter.php:79
+#: src/Admin/List_Filter.php:83
 #: src/Admin/Stats_Section.php:97
 #: src/Admin/Stats_Section.php:265
 #: build/dashboard.js:10
@@ -409,17 +433,17 @@ msgstr ""
 msgid "Public"
 msgstr ""
 
-#: src/Admin/List_Filter.php:80
+#: src/Admin/List_Filter.php:84
 #: src/Admin/Stats_Section.php:98
 #: src/Admin/Stats_Section.php:266
 msgid "Private"
 msgstr ""
 
-#: src/Admin/List_Filter.php:81
+#: src/Admin/List_Filter.php:85
 msgid "Without location"
 msgstr ""
 
-#: src/Admin/List_Filter.php:113
+#: src/Admin/List_Filter.php:117
 msgid "Filter by location"
 msgstr ""
 
@@ -1093,6 +1117,12 @@ msgstr ""
 msgid "Done. The place database now contains %s places."
 msgstr ""
 
+#. translators: %s: error message of the database
+#: src/Database/Schema.php:266
+#, php-format
+msgid "The tables of the place database cannot be created: %s"
+msgstr ""
+
 #: src/Database/Temp_Dir.php:64
 msgid "The temporary folder in the uploads folder cannot be created."
 msgstr ""
@@ -1103,7 +1133,7 @@ msgctxt "editor panel title"
 msgid "Location"
 msgstr ""
 
-#: src/Editor/Meta_Box.php:170
+#: src/Editor/Meta_Box.php:178
 msgid "The location can only be edited with JavaScript enabled."
 msgstr ""
 
@@ -1428,7 +1458,7 @@ msgid "Done. %1$s and %2$s were reset, as well as the map points, statistics and
 msgstr ""
 
 #: src/Rest/Cleanup_Controller.php:257
-#: src/Rest/Database_Controller.php:253
+#: src/Rest/Database_Controller.php:255
 msgid "Unknown task."
 msgstr ""
 
@@ -1456,7 +1486,7 @@ msgstr ""
 msgid "An import is running. Cancel it first."
 msgstr ""
 
-#: src/Rest/Database_Controller.php:209
+#: src/Rest/Database_Controller.php:211
 msgid "The base data could not be loaded. The previous place database stays active."
 msgstr ""
 

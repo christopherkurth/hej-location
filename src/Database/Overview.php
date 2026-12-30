@@ -2,16 +2,16 @@
 /**
  * Place database overview.
  *
- * @package HejChris\Location
+ * @package HejChris\HejLocation
  */
 
 declare(strict_types=1);
 
-namespace HejChris\Location\Database;
+namespace HejChris\HejLocation\Database;
 
-use HejChris\Location\Jobs\Job_Runner;
-use HejChris\Location\Jobs\Jobs;
-use HejChris\Location\Names\Recalculate_Job;
+use HejChris\HejLocation\Jobs\Job_Runner;
+use HejChris\HejLocation\Jobs\Jobs;
+use HejChris\HejLocation\Names\Recalculate_Job;
 
 defined( 'ABSPATH' ) || exit;
 

@@ -2,14 +2,14 @@
 /**
  * Cleanup tools in the tab "Advanced".
  *
- * @package HejChris\Location
+ * @package HejChris\HejLocation
  */
 
 declare(strict_types=1);
 
-namespace HejChris\Location\Admin;
+namespace HejChris\HejLocation\Admin;
 
-use HejChris\Location\Cleanup\Cleanup_Job;
+use HejChris\HejLocation\Cleanup\Cleanup_Job;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -27,7 +27,7 @@ final class Cleanup_Section {
 	 *
 	 * @var string
 	 */
-	private const string SCRIPT = 'hej-location-cleanup';
+	private const string SCRIPT = 'hejlocation-cleanup';
 
 	/**
 	 * Enqueues the script (tab Advanced only).
@@ -37,12 +37,12 @@ final class Cleanup_Section {
 	public static function enqueue(): void {
 		wp_enqueue_script(
 			self::SCRIPT,
-			HEJ_LOCATION_URL . 'assets/js/cleanup.js',
+			HEJLOCATION_URL . 'assets/js/cleanup.js',
 			array( 'wp-api-fetch', 'wp-i18n' ),
-			HEJ_LOCATION_VERSION,
+			HEJLOCATION_VERSION,
 			array( 'in_footer' => true )
 		);
-		wp_set_script_translations( self::SCRIPT, 'hej-location', HEJ_LOCATION_PATH . 'languages' );
+		wp_set_script_translations( self::SCRIPT, 'hej-location', HEJLOCATION_PATH . 'languages' );
 	}
 
 	/**

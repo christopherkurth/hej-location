@@ -2,22 +2,22 @@
 /**
  * Blocks.
  *
- * @package HejChris\Location
+ * @package HejChris\HejLocation
  */
 
 declare(strict_types=1);
 
-namespace HejChris\Location\Blocks;
+namespace HejChris\HejLocation\Blocks;
 
-use HejChris\Location\Current\Renderer as Current_Renderer;
-use HejChris\Location\Current\Store;
-use HejChris\Location\Editor\Build;
-use HejChris\Location\Location\Post_Renderer;
-use HejChris\Location\Map\Map_Data;
-use HejChris\Location\Map\Region;
-use HejChris\Location\Map\Renderer as Map_Renderer;
-use HejChris\Location\Places\Language;
-use HejChris\Location\Settings\Settings;
+use HejChris\HejLocation\Current\Renderer as Current_Renderer;
+use HejChris\HejLocation\Current\Store;
+use HejChris\HejLocation\Editor\Build;
+use HejChris\HejLocation\Location\Post_Renderer;
+use HejChris\HejLocation\Map\Map_Data;
+use HejChris\HejLocation\Map\Region;
+use HejChris\HejLocation\Map\Renderer as Map_Renderer;
+use HejChris\HejLocation\Places\Language;
+use HejChris\HejLocation\Settings\Settings;
 use WP_Block;
 
 defined( 'ABSPATH' ) || exit;
@@ -40,7 +40,7 @@ final class Blocks {
 	 *
 	 * @var string
 	 */
-	public const string EDITOR_HANDLE = 'hej-location-blocks';
+	public const string EDITOR_HANDLE = 'hejlocation-blocks';
 
 	/**
 	 * Settings.
@@ -111,11 +111,11 @@ final class Blocks {
 		}
 
 		wp_register_script( self::EDITOR_HANDLE, Build::url( 'blocks.js' ), $asset['dependencies'], $asset['version'], array( 'in_footer' => true ) );
-		wp_set_script_translations( self::EDITOR_HANDLE, 'hej-location', HEJ_LOCATION_PATH . 'languages' );
+		wp_set_script_translations( self::EDITOR_HANDLE, 'hej-location', HEJLOCATION_PATH . 'languages' );
 
-		register_block_type( HEJ_LOCATION_PATH . 'blocks/map', array( 'render_callback' => array( $this, 'render_map' ) ) );
-		register_block_type( HEJ_LOCATION_PATH . 'blocks/current', array( 'render_callback' => array( $this, 'render_current' ) ) );
-		register_block_type( HEJ_LOCATION_PATH . 'blocks/post-location', array( 'render_callback' => array( $this, 'render_post_location' ) ) );
+		register_block_type( HEJLOCATION_PATH . 'blocks/map', array( 'render_callback' => array( $this, 'render_map' ) ) );
+		register_block_type( HEJLOCATION_PATH . 'blocks/current', array( 'render_callback' => array( $this, 'render_current' ) ) );
+		register_block_type( HEJLOCATION_PATH . 'blocks/post-location', array( 'render_callback' => array( $this, 'render_post_location' ) ) );
 	}
 
 	/**
@@ -162,7 +162,7 @@ final class Blocks {
 			'currentEnabled' => ( new Store() )->is_active(),
 		);
 
-		wp_add_inline_script( self::EDITOR_HANDLE, 'window.hejLocationBlocks = ' . wp_json_encode( $config ) . ';', 'before' );
+		wp_add_inline_script( self::EDITOR_HANDLE, 'window.hejlocationBlocks = ' . wp_json_encode( $config ) . ';', 'before' );
 	}
 
 	/**

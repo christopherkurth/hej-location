@@ -2,12 +2,12 @@
 /**
  * Images of a saved post.
  *
- * @package HejChris\Location
+ * @package HejChris\HejLocation
  */
 
 declare(strict_types=1);
 
-namespace HejChris\Location\Media;
+namespace HejChris\HejLocation\Media;
 
 defined( 'ABSPATH' ) || exit;
 

@@ -2,12 +2,12 @@
 /**
  * Place database upgrade routine.
  *
- * @package HejChris\Location
+ * @package HejChris\HejLocation
  */
 
 declare(strict_types=1);
 
-namespace HejChris\Location\Database;
+namespace HejChris\HejLocation\Database;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -25,7 +25,7 @@ final class Upgrader {
 	 *
 	 * @var string
 	 */
-	private const string LOCK = 'hej_location_db_upgrade_lock';
+	private const string LOCK = 'hejlocation_db_upgrade_lock';
 
 	/**
 	 * Registers the hook.
@@ -62,6 +62,11 @@ final class Upgrader {
 			return false;
 		}
 
+		// Not again on every request: the tab "Place database" has the retry.
+		if ( null !== Failure::get() ) {
+			return false;
+		}
+
 		if ( Schema::VERSION !== get_site_option( Schema::VERSION_OPTION ) ) {
 			return true;
 		}
@@ -87,6 +92,9 @@ final class Upgrader {
 	 * by the base data automatically. Nothing at all happens on SQLite
 	 * (Engine::is_supported()).
 	 *
+	 * If the tables or the base data cannot be set up, nothing is stored as
+	 * done, only the failure (Failure), which stops further attempts.
+	 *
 	 * @return void
 	 */
 	public static function maybe_upgrade(): void {
@@ -96,20 +104,50 @@ final class Upgrader {
 
 		set_site_transient( self::LOCK, time(), 5 * MINUTE_IN_SECONDS );
 
-		if ( Schema::VERSION !== get_site_option( Schema::VERSION_OPTION ) ) {
-			Schema::install();
+		$error = self::upgrade();
+
+		if ( null !== $error ) {
+			Failure::set( $error );
 		}
 
-		$places = Schema::exists() ? Schema::count_places() : 0;
-		$status = Status::get();
+		delete_site_transient( self::LOCK );
+	}
 
-		if ( 0 === $places ) {
-			( new Base_Importer() )->import_and_swap();
-		} elseif ( null === $status ) {
+	/**
+	 * Tries again after a failure, on request of a user.
+	 *
+	 * @return bool Whether the place database is ready now.
+	 */
+	public static function retry(): bool {
+		Failure::clear();
+		// Also when the tables were removed behind the plugin's back.
+		delete_site_option( Schema::VERSION_OPTION );
+		delete_site_transient( self::LOCK );
+
+		self::maybe_upgrade();
+
+		return null === Failure::get() && Schema::is_ready();
+	}
+
+	/**
+	 * The steps of maybe_upgrade().
+	 *
+	 * @return string|null Null if everything worked, else the database message (may be empty).
+	 */
+	private static function upgrade(): ?string {
+		if ( Schema::VERSION !== get_site_option( Schema::VERSION_OPTION ) && ! Schema::install() ) {
+			return Schema::last_error();
+		}
+
+		$places = Schema::count_places();
+		$status = Status::get();
+		$import = 0 === $places;
+
+		if ( ! $import && null === $status ) {
 			Status::reconstruct( $places );
-		} elseif ( self::base_outdated( $status ) ) {
+		} elseif ( ! $import && null !== $status && self::base_outdated( $status ) ) {
 			if ( $places <= Status::base_limit() ) {
-				( new Base_Importer() )->import_and_swap();
+				$import = true;
 			} else {
 				// "base" in the status, but far more places in the table:
 				// the status is wrong, not the data.
@@ -117,7 +155,13 @@ final class Upgrader {
 			}
 		}
 
-		delete_site_transient( self::LOCK );
+		if ( ! $import ) {
+			return null;
+		}
+
+		$importer = new Base_Importer();
+
+		return $importer->import_and_swap() ? null : $importer->error();
 	}
 
 	/**

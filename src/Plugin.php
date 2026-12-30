@@ -2,73 +2,74 @@
 /**
  * Plugin wiring.
  *
- * @package HejChris\Location
+ * @package HejChris\HejLocation
  */
 
 declare(strict_types=1);
 
-namespace HejChris\Location;
+namespace HejChris\HejLocation;
 
 // Before the long use list: Plugin Check looks for this guard near the top.
 defined( 'ABSPATH' ) || exit;
 
-use HejChris\Location\Admin\Build_Notice;
-use HejChris\Location\Admin\Database_Notice;
-use HejChris\Location\Admin\Database_Section;
-use HejChris\Location\Admin\Glance;
-use HejChris\Location\Admin\List_Filter;
-use HejChris\Location\Admin\List_Screen;
-use HejChris\Location\Admin\List_State;
-use HejChris\Location\Blocks\Blocks;
-use HejChris\Location\Bricks\Integration as Bricks_Integration;
-use HejChris\Location\Cleanup\Caches;
-use HejChris\Location\Cli\Adopt_Command;
-use HejChris\Location\Cli\Cleanup_Command;
-use HejChris\Location\Cli\Current_Command;
-use HejChris\Location\Cli\Db_Command;
-use HejChris\Location\Cli\Map_Command;
-use HejChris\Location\Cli\Names_Command;
-use HejChris\Location\Cli\Places_Command;
-use HejChris\Location\Current\Dashboard_Widget;
-use HejChris\Location\Current\Post_Listener;
-use HejChris\Location\Current\Renderer;
-use HejChris\Location\Current\Shortcode;
-use HejChris\Location\Current\Store;
-use HejChris\Location\Database\Engine;
-use HejChris\Location\Database\Upgrader;
-use HejChris\Location\Editor\Assets;
-use HejChris\Location\Editor\Meta_Box;
-use HejChris\Location\Integration\ActivityPub;
-use HejChris\Location\Integration\Microblog;
-use HejChris\Location\Integration\Seopress;
-use HejChris\Location\Location\Place_Parts;
-use HejChris\Location\Location\Post_Renderer;
-use HejChris\Location\Location\Public_Location;
-use HejChris\Location\Location\Repository;
-use HejChris\Location\Map\Invalidator;
-use HejChris\Location\Map\Points;
-use HejChris\Location\Map\Renderer as Map_Renderer;
-use HejChris\Location\Map\Shortcode as Map_Shortcode;
-use HejChris\Location\Media\Attachment_Gps;
-use HejChris\Location\Media\Gps_Notice;
-use HejChris\Location\Meta\Meta_Registry;
-use HejChris\Location\Meta\Renamed_Fields;
-use HejChris\Location\Privacy\Eraser;
-use HejChris\Location\Privacy\Exporter;
-use HejChris\Location\Privacy\Policy_Text;
-use HejChris\Location\Rest\Attachments_Controller;
-use HejChris\Location\Rest\Cleanup_Controller;
-use HejChris\Location\Rest\Current_Controller;
-use HejChris\Location\Rest\Database_Controller;
-use HejChris\Location\Rest\Location_Controller;
-use HejChris\Location\Rest\Map_Controller;
-use HejChris\Location\Rest\Places_Controller;
-use HejChris\Location\Rest\Post_Field;
-use HejChris\Location\Schema\Schema_Place;
-use HejChris\Location\Settings\Settings;
-use HejChris\Location\Settings\Settings_Page;
-use HejChris\Location\Stats\Statistics;
-use HejChris\Location\Widgets\Widgets;
+use HejChris\HejLocation\Admin\Build_Notice;
+use HejChris\HejLocation\Admin\Database_Notice;
+use HejChris\HejLocation\Admin\Database_Retry;
+use HejChris\HejLocation\Admin\Database_Section;
+use HejChris\HejLocation\Admin\Glance;
+use HejChris\HejLocation\Admin\List_Filter;
+use HejChris\HejLocation\Admin\List_Screen;
+use HejChris\HejLocation\Admin\List_State;
+use HejChris\HejLocation\Blocks\Blocks;
+use HejChris\HejLocation\Bricks\Integration as Bricks_Integration;
+use HejChris\HejLocation\Cleanup\Caches;
+use HejChris\HejLocation\Cli\Adopt_Command;
+use HejChris\HejLocation\Cli\Cleanup_Command;
+use HejChris\HejLocation\Cli\Current_Command;
+use HejChris\HejLocation\Cli\Db_Command;
+use HejChris\HejLocation\Cli\Map_Command;
+use HejChris\HejLocation\Cli\Names_Command;
+use HejChris\HejLocation\Cli\Places_Command;
+use HejChris\HejLocation\Current\Dashboard_Widget;
+use HejChris\HejLocation\Current\Post_Listener;
+use HejChris\HejLocation\Current\Renderer;
+use HejChris\HejLocation\Current\Shortcode;
+use HejChris\HejLocation\Current\Store;
+use HejChris\HejLocation\Database\Engine;
+use HejChris\HejLocation\Database\Upgrader;
+use HejChris\HejLocation\Editor\Assets;
+use HejChris\HejLocation\Editor\Meta_Box;
+use HejChris\HejLocation\Integration\ActivityPub;
+use HejChris\HejLocation\Integration\Microblog;
+use HejChris\HejLocation\Integration\Seopress;
+use HejChris\HejLocation\Location\Place_Parts;
+use HejChris\HejLocation\Location\Post_Renderer;
+use HejChris\HejLocation\Location\Public_Location;
+use HejChris\HejLocation\Location\Repository;
+use HejChris\HejLocation\Map\Invalidator;
+use HejChris\HejLocation\Map\Points;
+use HejChris\HejLocation\Map\Renderer as Map_Renderer;
+use HejChris\HejLocation\Map\Shortcode as Map_Shortcode;
+use HejChris\HejLocation\Media\Attachment_Gps;
+use HejChris\HejLocation\Media\Gps_Notice;
+use HejChris\HejLocation\Meta\Meta_Registry;
+use HejChris\HejLocation\Meta\Renamed_Fields;
+use HejChris\HejLocation\Privacy\Eraser;
+use HejChris\HejLocation\Privacy\Exporter;
+use HejChris\HejLocation\Privacy\Policy_Text;
+use HejChris\HejLocation\Rest\Attachments_Controller;
+use HejChris\HejLocation\Rest\Cleanup_Controller;
+use HejChris\HejLocation\Rest\Current_Controller;
+use HejChris\HejLocation\Rest\Database_Controller;
+use HejChris\HejLocation\Rest\Location_Controller;
+use HejChris\HejLocation\Rest\Map_Controller;
+use HejChris\HejLocation\Rest\Places_Controller;
+use HejChris\HejLocation\Rest\Post_Field;
+use HejChris\HejLocation\Schema\Schema_Place;
+use HejChris\HejLocation\Settings\Settings;
+use HejChris\HejLocation\Settings\Settings_Page;
+use HejChris\HejLocation\Stats\Statistics;
+use HejChris\HejLocation\Widgets\Widgets;
 
 
 /**
@@ -83,7 +84,7 @@ final class Plugin {
 	 *
 	 * @var string
 	 */
-	public const string VERSION_OPTION = 'hej_location_version';
+	public const string VERSION_OPTION = 'hejlocation_version';
 
 	/**
 	 * Registers all hooks.
@@ -149,6 +150,7 @@ final class Plugin {
 			( new Gps_Notice( $gps ) )->register();
 			( new Settings_Page( $settings, new Database_Section() ) )->register();
 			( new Database_Notice() )->register();
+			( new Database_Retry() )->register();
 			( new Build_Notice() )->register();
 			( new Glance( $settings ) )->register();
 			( new Policy_Text() )->register();
@@ -192,11 +194,11 @@ final class Plugin {
 	 * @return void
 	 */
 	public function update_version(): void {
-		if ( HEJ_LOCATION_VERSION !== get_option( self::VERSION_OPTION ) ) {
+		if ( HEJLOCATION_VERSION !== get_option( self::VERSION_OPTION ) ) {
 			Points::invalidate();
 			Caches::delete_map_caches();
 			Statistics::flush();
-			update_option( self::VERSION_OPTION, HEJ_LOCATION_VERSION );
+			update_option( self::VERSION_OPTION, HEJLOCATION_VERSION );
 		}
 	}
 }

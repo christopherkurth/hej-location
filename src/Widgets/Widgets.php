@@ -2,16 +2,16 @@
 /**
  * Classic widgets.
  *
- * @package HejChris\Location
+ * @package HejChris\HejLocation
  */
 
 declare(strict_types=1);
 
-namespace HejChris\Location\Widgets;
+namespace HejChris\HejLocation\Widgets;
 
-use HejChris\Location\Current\Renderer as Current_Renderer;
-use HejChris\Location\Map\Renderer as Map_Renderer;
-use HejChris\Location\Settings\Settings;
+use HejChris\HejLocation\Current\Renderer as Current_Renderer;
+use HejChris\HejLocation\Map\Renderer as Map_Renderer;
+use HejChris\HejLocation\Settings\Settings;
 
 defined( 'ABSPATH' ) || exit;
 

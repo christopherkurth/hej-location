@@ -2,19 +2,19 @@
 /**
  * REST endpoints for place search.
  *
- * @package HejChris\Location
+ * @package HejChris\HejLocation
  */
 
 declare(strict_types=1);
 
-namespace HejChris\Location\Rest;
+namespace HejChris\HejLocation\Rest;
 
-use HejChris\Location\Location\Precision;
-use HejChris\Location\Places\Formatter;
-use HejChris\Location\Places\GeoNames_Provider;
-use HejChris\Location\Places\Language;
-use HejChris\Location\Places\Place;
-use HejChris\Location\Places\Providers;
+use HejChris\HejLocation\Location\Precision;
+use HejChris\HejLocation\Places\Formatter;
+use HejChris\HejLocation\Places\GeoNames_Provider;
+use HejChris\HejLocation\Places\Language;
+use HejChris\HejLocation\Places\Place;
+use HejChris\HejLocation\Places\Providers;
 use WP_REST_Request;
 use WP_REST_Response;
 use WP_REST_Server;

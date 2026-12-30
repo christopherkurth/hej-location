@@ -2,12 +2,12 @@
 /**
  * Dot grid of a map.
  *
- * @package HejChris\Location
+ * @package HejChris\HejLocation
  */
 
 declare(strict_types=1);
 
-namespace HejChris\Location\Map;
+namespace HejChris\HejLocation\Map;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -85,7 +85,7 @@ final class Grid {
 	 *
 	 * @var string
 	 */
-	public const string CACHE_GROUP = 'hej_location_map';
+	public const string CACHE_GROUP = 'hejlocation_map';
 
 	/**
 	 * Left edge (projected).
@@ -204,7 +204,7 @@ final class Grid {
 		 * @param int    $target  Land dots (100 to 20,000).
 		 * @param string $density coarse, normal or fine.
 		 */
-		$filtered = apply_filters( 'hej_location_map_density', $target, $density );
+		$filtered = apply_filters( 'hejlocation_map_density', $target, $density );
 
 		return is_numeric( $filtered ) ? max( 100, min( 20000, (int) $filtered ) ) : $target;
 	}

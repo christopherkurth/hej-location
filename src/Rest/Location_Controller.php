@@ -2,17 +2,17 @@
 /**
  * REST endpoint for the location of a post.
  *
- * @package HejChris\Location
+ * @package HejChris\HejLocation
  */
 
 declare(strict_types=1);
 
-namespace HejChris\Location\Rest;
+namespace HejChris\HejLocation\Rest;
 
-use HejChris\Location\Location\Legacy_Geo;
-use HejChris\Location\Location\Location_Input;
-use HejChris\Location\Location\Repository;
-use HejChris\Location\Settings\Settings;
+use HejChris\HejLocation\Location\Legacy_Geo;
+use HejChris\HejLocation\Location\Location_Input;
+use HejChris\HejLocation\Location\Repository;
+use HejChris\HejLocation\Settings\Settings;
 use InvalidArgumentException;
 use WP_Error;
 use WP_REST_Request;

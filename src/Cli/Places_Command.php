@@ -2,19 +2,19 @@
 /**
  * WP-CLI: wp hej-location places.
  *
- * @package HejChris\Location
+ * @package HejChris\HejLocation
  */
 
 declare(strict_types=1);
 
-namespace HejChris\Location\Cli;
+namespace HejChris\HejLocation\Cli;
 
-use HejChris\Location\Location\Precision;
-use HejChris\Location\Places\Formatter;
-use HejChris\Location\Places\GeoNames_Provider;
-use HejChris\Location\Places\Language;
-use HejChris\Location\Places\Place;
-use HejChris\Location\Places\Providers;
+use HejChris\HejLocation\Location\Precision;
+use HejChris\HejLocation\Places\Formatter;
+use HejChris\HejLocation\Places\GeoNames_Provider;
+use HejChris\HejLocation\Places\Language;
+use HejChris\HejLocation\Places\Place;
+use HejChris\HejLocation\Places\Providers;
 use WP_CLI;
 
 defined( 'ABSPATH' ) || exit;

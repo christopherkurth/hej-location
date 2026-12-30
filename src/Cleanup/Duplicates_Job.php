@@ -2,15 +2,15 @@
 /**
  * Cleanup: duplicated location meta.
  *
- * @package HejChris\Location
+ * @package HejChris\HejLocation
  */
 
 declare(strict_types=1);
 
-namespace HejChris\Location\Cleanup;
+namespace HejChris\HejLocation\Cleanup;
 
-use HejChris\Location\Jobs\Step_Result;
-use HejChris\Location\Meta\Meta_Registry;
+use HejChris\HejLocation\Jobs\Step_Result;
+use HejChris\HejLocation\Meta\Meta_Registry;
 
 defined( 'ABSPATH' ) || exit;
 

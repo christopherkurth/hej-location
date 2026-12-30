@@ -2,21 +2,21 @@
 /**
  * Settings page.
  *
- * @package HejChris\Location
+ * @package HejChris\HejLocation
  */
 
 declare(strict_types=1);
 
-namespace HejChris\Location\Settings;
+namespace HejChris\HejLocation\Settings;
 
-use HejChris\Location\Admin\Cleanup_Section;
-use HejChris\Location\Admin\Current_Section;
-use HejChris\Location\Admin\Database_Section;
-use HejChris\Location\Admin\Stats_Section;
-use HejChris\Location\Database\Engine;
-use HejChris\Location\Database\Temp_Dir;
-use HejChris\Location\Location\Precision;
-use HejChris\Location\Map\Renderer as Map_Renderer;
+use HejChris\HejLocation\Admin\Cleanup_Section;
+use HejChris\HejLocation\Admin\Current_Section;
+use HejChris\HejLocation\Admin\Database_Section;
+use HejChris\HejLocation\Admin\Stats_Section;
+use HejChris\HejLocation\Database\Engine;
+use HejChris\HejLocation\Database\Temp_Dir;
+use HejChris\HejLocation\Location\Precision;
+use HejChris\HejLocation\Map\Renderer as Map_Renderer;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -42,7 +42,7 @@ final class Settings_Page {
 	 *
 	 * @var string
 	 */
-	public const string GROUP = 'hej_location';
+	public const string GROUP = 'hejlocation';
 
 	/**
 	 * Capability for the page and for saving.
@@ -63,7 +63,7 @@ final class Settings_Page {
 	 *
 	 * @var string
 	 */
-	private const string ASSET = 'hej-location-settings';
+	private const string ASSET = 'hejlocation-settings';
 
 	/**
 	 * Post type of HEJ Microblog, recommended when present.
@@ -106,7 +106,7 @@ final class Settings_Page {
 		add_action( 'admin_menu', array( $this, 'add_page' ) );
 		add_action( 'admin_init', array( $this, 'register_settings' ) );
 		add_action( 'admin_enqueue_scripts', array( $this, 'enqueue' ) );
-		add_filter( 'plugin_action_links_' . plugin_basename( HEJ_LOCATION_FILE ), array( $this, 'action_links' ) );
+		add_filter( 'plugin_action_links_' . plugin_basename( HEJLOCATION_FILE ), array( $this, 'action_links' ) );
 	}
 
 	/**
@@ -122,7 +122,7 @@ final class Settings_Page {
 			return;
 		}
 
-		wp_enqueue_style( self::ASSET, HEJ_LOCATION_URL . 'assets/css/settings.css', array(), HEJ_LOCATION_VERSION );
+		wp_enqueue_style( self::ASSET, HEJLOCATION_URL . 'assets/css/settings.css', array(), HEJLOCATION_VERSION );
 
 		// Only where it is used: the database overview measures the tables.
 		if ( 'database' === self::current_tab() ) {
@@ -130,7 +130,7 @@ final class Settings_Page {
 		}
 
 		if ( 'current' === self::current_tab() ) {
-			wp_enqueue_script( self::ASSET, HEJ_LOCATION_URL . 'assets/js/settings.js', array(), HEJ_LOCATION_VERSION, array( 'in_footer' => true ) );
+			wp_enqueue_script( self::ASSET, HEJLOCATION_URL . 'assets/js/settings.js', array(), HEJLOCATION_VERSION, array( 'in_footer' => true ) );
 		}
 
 		// In the head, not late from inside the tab.
@@ -235,16 +235,16 @@ final class Settings_Page {
 			)
 		);
 
-		add_settings_section( 'hej_location_post_types', __( 'Post types', 'hej-location' ), array( $this, 'render_post_types_intro' ), self::page( 'general' ) );
-		add_settings_field( 'hej_location_post_types', __( 'Enabled post types', 'hej-location' ), array( $this, 'render_post_types' ), self::page( 'general' ), 'hej_location_post_types' );
+		add_settings_section( 'hejlocation_post_types', __( 'Post types', 'hej-location' ), array( $this, 'render_post_types_intro' ), self::page( 'general' ) );
+		add_settings_field( 'hejlocation_post_types', __( 'Enabled post types', 'hej-location' ), array( $this, 'render_post_types' ), self::page( 'general' ), 'hejlocation_post_types' );
 
-		add_settings_section( 'hej_location_precision', __( 'Precision', 'hej-location' ), array( $this, 'render_precision_intro' ), self::page( 'general' ) );
+		add_settings_section( 'hejlocation_precision', __( 'Precision', 'hej-location' ), array( $this, 'render_precision_intro' ), self::page( 'general' ) );
 		add_settings_field(
-			'hej_location_storage_precision',
+			'hejlocation_storage_precision',
 			__( 'Storage precision', 'hej-location' ),
 			array( $this, 'render_precision_field' ),
 			self::page( 'general' ),
-			'hej_location_precision',
+			'hejlocation_precision',
 			array(
 				'key'         => 'storage_precision',
 				'label_for'   => 'hej-location-storage-precision',
@@ -252,11 +252,11 @@ final class Settings_Page {
 			)
 		);
 		add_settings_field(
-			'hej_location_output_precision',
+			'hejlocation_output_precision',
 			__( 'Default output precision', 'hej-location' ),
 			array( $this, 'render_precision_field' ),
 			self::page( 'general' ),
-			'hej_location_precision',
+			'hejlocation_precision',
 			array(
 				'key'         => 'output_precision',
 				'label_for'   => 'hej-location-output-precision',
@@ -264,19 +264,19 @@ final class Settings_Page {
 			)
 		);
 
-		add_settings_section( 'hej_location_output', __( 'Output', 'hej-location' ), '__return_false', self::page( 'general' ) );
-		add_settings_field( 'hej_location_name_format', __( 'Place name format', 'hej-location' ), array( $this, 'render_name_format' ), self::page( 'general' ), 'hej_location_output' );
-		add_settings_field( 'hej_location_schema', __( 'Schema.org', 'hej-location' ), array( $this, 'render_schema' ), self::page( 'general' ), 'hej_location_output' );
-		add_settings_field( 'hej_location_glance', __( 'Dashboard', 'hej-location' ), array( $this, 'render_glance' ), self::page( 'general' ), 'hej_location_output' );
+		add_settings_section( 'hejlocation_output', __( 'Output', 'hej-location' ), '__return_false', self::page( 'general' ) );
+		add_settings_field( 'hejlocation_name_format', __( 'Place name format', 'hej-location' ), array( $this, 'render_name_format' ), self::page( 'general' ), 'hejlocation_output' );
+		add_settings_field( 'hejlocation_schema', __( 'Schema.org', 'hej-location' ), array( $this, 'render_schema' ), self::page( 'general' ), 'hejlocation_output' );
+		add_settings_field( 'hejlocation_glance', __( 'Dashboard', 'hej-location' ), array( $this, 'render_glance' ), self::page( 'general' ), 'hejlocation_output' );
 
 		$current   = new Current_Section( $this->settings );
 		$page      = self::page( 'current' );
 		$dependent = Current_Section::DEPENDENT;
 		add_settings_section( Current_Section::SECTION, '', array( $current, 'render_intro' ), $page );
-		add_settings_field( 'hej_location_current_enabled', __( 'Use current location', 'hej-location' ), array( $current, 'render_enabled' ), $page, Current_Section::SECTION );
+		add_settings_field( 'hejlocation_current_enabled', __( 'Use current location', 'hej-location' ), array( $current, 'render_enabled' ), $page, Current_Section::SECTION );
 		if ( is_multisite() ) {
 			add_settings_field(
-				'hej_location_current_source',
+				'hejlocation_current_source',
 				__( 'Source', 'hej-location' ),
 				array( $current, 'render_source' ),
 				$page,
@@ -289,7 +289,7 @@ final class Settings_Page {
 			);
 		}
 		add_settings_field(
-			'hej_location_current_precision',
+			'hejlocation_current_precision',
 			__( 'Precision of the current location', 'hej-location' ),
 			array( $this, 'render_precision_field' ),
 			$page,
@@ -302,7 +302,7 @@ final class Settings_Page {
 			)
 		);
 		add_settings_field(
-			'hej_location_current_ttl',
+			'hejlocation_current_ttl',
 			__( 'Period', 'hej-location' ),
 			array( $current, 'render_ttl' ),
 			$page,
@@ -312,10 +312,10 @@ final class Settings_Page {
 				'class'     => $dependent,
 			)
 		);
-		add_settings_field( 'hej_location_current_stale_mode', __( 'After the period', 'hej-location' ), array( $current, 'render_stale_mode' ), $page, Current_Section::SECTION, array( 'class' => $dependent ) );
+		add_settings_field( 'hejlocation_current_stale_mode', __( 'After the period', 'hej-location' ), array( $current, 'render_stale_mode' ), $page, Current_Section::SECTION, array( 'class' => $dependent ) );
 
-		add_settings_section( 'hej_location_uninstall', __( 'Uninstall', 'hej-location' ), '__return_false', self::page( 'advanced' ) );
-		add_settings_field( 'hej_location_delete_data', __( 'Location data', 'hej-location' ), array( $this, 'render_delete_data' ), self::page( 'advanced' ), 'hej_location_uninstall' );
+		add_settings_section( 'hejlocation_uninstall', __( 'Uninstall', 'hej-location' ), '__return_false', self::page( 'advanced' ) );
+		add_settings_field( 'hejlocation_delete_data', __( 'Location data', 'hej-location' ), array( $this, 'render_delete_data' ), self::page( 'advanced' ), 'hejlocation_uninstall' );
 	}
 
 	/**
