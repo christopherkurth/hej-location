@@ -7,7 +7,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
-## [1.0.4] - 2026-12-30
+## [1.0.4] - 2026-12-31
 
 Second release after the review of the WordPress.org Plugins Team. **Breaking:** the prefix is now
 `hejlocation_`. Existing sites need `bin/migrate-prefix.php` once, in one go with the update; see
