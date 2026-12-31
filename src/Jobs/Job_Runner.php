@@ -2,12 +2,12 @@
 /**
  * Job runner.
  *
- * @package HejChris\Location
+ * @package HejChris\HejLocation
  */
 
 declare(strict_types=1);
 
-namespace HejChris\Location\Jobs;
+namespace HejChris\HejLocation\Jobs;
 
 use RuntimeException;
 use Throwable;
@@ -18,7 +18,7 @@ defined( 'ABSPATH' ) || exit;
  * Starts, steps and cancels a job and stores its state.
  *
  * State: option (site jobs) or site option (network jobs)
- * "hej_location_job_{id}". A transient lock with expiry keeps two requests
+ * "hejlocation_job_{id}". A transient lock with expiry keeps two requests
  * from running a step of the same job at once; if a request dies, the lock
  * expires and the job can continue.
  *
@@ -31,14 +31,14 @@ final class Job_Runner {
 	 *
 	 * @var string
 	 */
-	public const string STATE_PREFIX = 'hej_location_job_';
+	public const string STATE_PREFIX = 'hejlocation_job_';
 
 	/**
 	 * Prefix of the lock transient.
 	 *
 	 * @var string
 	 */
-	public const string LOCK_PREFIX = 'hej_location_job_lock_';
+	public const string LOCK_PREFIX = 'hejlocation_job_lock_';
 
 	/**
 	 * Job is running (or was interrupted and can continue).
@@ -251,7 +251,7 @@ final class Job_Runner {
 		 *
 		 * @param int $seconds Seconds (1 to 60).
 		 */
-		$seconds = apply_filters( 'hej_location_job_time_budget', 10 );
+		$seconds = apply_filters( 'hejlocation_job_time_budget', 10 );
 
 		return is_numeric( $seconds ) ? max( 1, min( 60, (int) $seconds ) ) : 10;
 	}

@@ -2,20 +2,20 @@
 /**
  * Parts of a post's place name.
  *
- * @package HejChris\Location
+ * @package HejChris\HejLocation
  */
 
 declare(strict_types=1);
 
-namespace HejChris\Location\Location;
+namespace HejChris\HejLocation\Location;
 
-use HejChris\Location\Database\Status;
-use HejChris\Location\Meta\Meta_Registry;
-use HejChris\Location\Places\Language;
-use HejChris\Location\Places\Place;
-use HejChris\Location\Places\Place_Type;
-use HejChris\Location\Places\Providers;
-use HejChris\Location\Settings\Settings;
+use HejChris\HejLocation\Database\Status;
+use HejChris\HejLocation\Meta\Meta_Registry;
+use HejChris\HejLocation\Places\Language;
+use HejChris\HejLocation\Places\Place;
+use HejChris\HejLocation\Places\Place_Type;
+use HejChris\HejLocation\Places\Providers;
+use HejChris\HejLocation\Settings\Settings;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -24,13 +24,13 @@ defined( 'ABSPATH' ) || exit;
  *
  * The stored geo_address is one finished string, so other formats and
  * single parts need the place itself. It is looked up exactly like the automatic name:
- * reverse search on the stored coordinates (_hej_location_exact) at the
+ * reverse search on the stored coordinates (_hejlocation_exact) at the
  * output precision, limited by Place::limit(). The rounded geo_* would be
  * wrong near small places: rounding to about 1 km can land in the next
  * village, and the parts would contradict the name. The exact coordinates
  * never leave this class; only names no finer than the output precision do.
  *
- * Cache: post meta _hej_location_parts = { key, … } with one entry; a
+ * Cache: post meta _hejlocation_parts = { key, … } with one entry; a
  * different key (coordinates, precision, language, provider, data) is
  * overwritten, never added.
  *
@@ -71,8 +71,8 @@ final class Place_Parts {
 	 * @return void
 	 */
 	public function register(): void {
-		add_action( 'hej_location_location_saved', array( $this, 'on_change' ), 20 );
-		add_action( 'hej_location_name_updated', array( $this, 'on_change' ), 20 );
+		add_action( 'hejlocation_location_saved', array( $this, 'on_change' ), 20 );
+		add_action( 'hejlocation_name_updated', array( $this, 'on_change' ), 20 );
 	}
 
 	/**

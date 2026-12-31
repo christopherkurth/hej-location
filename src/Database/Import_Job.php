@@ -2,16 +2,16 @@
 /**
  * Full dataset import job.
  *
- * @package HejChris\Location
+ * @package HejChris\HejLocation
  */
 
 declare(strict_types=1);
 
-namespace HejChris\Location\Database;
+namespace HejChris\HejLocation\Database;
 
-use HejChris\Location\Jobs\Job;
-use HejChris\Location\Jobs\Step_Result;
-use HejChris\Location\Places\Place_Type;
+use HejChris\HejLocation\Jobs\Job;
+use HejChris\HejLocation\Jobs\Step_Result;
+use HejChris\HejLocation\Places\Place_Type;
 use PclZip;
 use RuntimeException;
 use ZipArchive;
@@ -234,7 +234,7 @@ final class Import_Job implements Job {
 		// information about the site, so this one request goes without it.
 		$user_agent = static function ( $args, $url ) use ( $set ) {
 			if ( is_array( $args ) && $set['url'] === $url ) {
-				$args['user-agent'] = 'HEJ Location/' . HEJ_LOCATION_VERSION;
+				$args['user-agent'] = 'HEJ Location/' . HEJLOCATION_VERSION;
 			}
 			return $args;
 		};
@@ -506,7 +506,7 @@ final class Import_Job implements Job {
 		Status::set( $dataset, (string) $data['data_date'], $count );
 
 		/** This action is documented in src/Database/Base_Importer.php */
-		do_action( 'hej_location_database_updated', $dataset );
+		do_action( 'hejlocation_database_updated', $dataset );
 
 		$data['phase'] = 'done';
 
@@ -536,6 +536,6 @@ final class Import_Job implements Job {
 		$names  = Schema::table( Schema::NAMES, Schema::NEW );
 		$places = Schema::table( Schema::PLACES, Schema::NEW );
 
-		$wpdb->query( "DELETE n FROM `{$names}` AS n LEFT JOIN `{$places}` AS p ON p.geoname_id = n.geoname_id WHERE p.geoname_id IS NULL" ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Table names from constants, no input.
+		Schema::quietly( static fn() => $wpdb->query( "DELETE n FROM `{$names}` AS n LEFT JOIN `{$places}` AS p ON p.geoname_id = n.geoname_id WHERE p.geoname_id IS NULL" ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Table names from constants, no input.
 	}
 }

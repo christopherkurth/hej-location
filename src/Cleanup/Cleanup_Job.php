@@ -2,15 +2,15 @@
 /**
  * Common parts of the cleanup jobs.
  *
- * @package HejChris\Location
+ * @package HejChris\HejLocation
  */
 
 declare(strict_types=1);
 
-namespace HejChris\Location\Cleanup;
+namespace HejChris\HejLocation\Cleanup;
 
-use HejChris\Location\Jobs\Job;
-use HejChris\Location\Settings\Settings;
+use HejChris\HejLocation\Jobs\Job;
+use HejChris\HejLocation\Settings\Settings;
 
 defined( 'ABSPATH' ) || exit;
 

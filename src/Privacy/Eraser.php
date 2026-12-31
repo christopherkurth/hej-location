@@ -2,14 +2,14 @@
 /**
  * Personal data erasure.
  *
- * @package HejChris\Location
+ * @package HejChris\HejLocation
  */
 
 declare(strict_types=1);
 
-namespace HejChris\Location\Privacy;
+namespace HejChris\HejLocation\Privacy;
 
-use HejChris\Location\Current\Store;
+use HejChris\HejLocation\Current\Store;
 use WP_User;
 
 defined( 'ABSPATH' ) || exit;

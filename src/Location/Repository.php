@@ -2,15 +2,15 @@
 /**
  * Location repository.
  *
- * @package HejChris\Location
+ * @package HejChris\HejLocation
  */
 
 declare(strict_types=1);
 
-namespace HejChris\Location\Location;
+namespace HejChris\HejLocation\Location;
 
-use HejChris\Location\Meta\Meta_Registry;
-use HejChris\Location\Settings\Settings;
+use HejChris\HejLocation\Meta\Meta_Registry;
+use HejChris\HejLocation\Settings\Settings;
 use InvalidArgumentException;
 
 defined( 'ABSPATH' ) || exit;
@@ -23,7 +23,7 @@ defined( 'ABSPATH' ) || exit;
  * null or false, so callers need no extra check.
  *
  * Precision rules:
- * - _hej_location_exact is rounded to the storage precision (setting).
+ * - _hejlocation_exact is rounded to the storage precision (setting).
  * - geo_* are rounded to the output precision of the post, which is never
  *   finer than the storage precision (the coarser level wins).
  */
@@ -142,7 +142,7 @@ final class Repository {
 		 * @param int      $post_id  Post ID.
 		 * @param Location $location Location as passed to save(), before rounding.
 		 */
-		do_action( 'hej_location_location_saved', $post_id, $location );
+		do_action( 'hejlocation_location_saved', $post_id, $location );
 	}
 
 	/**
@@ -167,7 +167,7 @@ final class Repository {
 		 *
 		 * @param int $post_id Post ID.
 		 */
-		do_action( 'hej_location_location_deleted', $post_id );
+		do_action( 'hejlocation_location_deleted', $post_id );
 	}
 
 	/**
@@ -187,7 +187,7 @@ final class Repository {
 	/**
 	 * Stores the choice whether the location may become the current location.
 	 *
-	 * Call it before save(): hej_location_location_saved then sees the new
+	 * Call it before save(): hejlocation_location_saved then sees the new
 	 * choice.
 	 *
 	 * @param int    $post_id Post ID.
@@ -215,7 +215,7 @@ final class Repository {
 		 * @param int    $post_id Post ID.
 		 * @param string $value   '' automatic, '1' yes, '0' no.
 		 */
-		do_action( 'hej_location_use_current_changed', $post_id, $value );
+		do_action( 'hejlocation_use_current_changed', $post_id, $value );
 	}
 
 	/**
@@ -335,7 +335,7 @@ final class Repository {
 		 * @param string $address      New place name.
 		 * @param string $country_code Country code.
 		 */
-		do_action( 'hej_location_name_updated', $post_id, $address, $country_code );
+		do_action( 'hejlocation_name_updated', $post_id, $address, $country_code );
 
 		return true;
 	}

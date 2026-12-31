@@ -2,14 +2,14 @@
 /**
  * Bricks element: current location.
  *
- * @package HejChris\Location
+ * @package HejChris\HejLocation
  */
 
 declare(strict_types=1);
 
-namespace HejChris\Location\Bricks;
+namespace HejChris\HejLocation\Bricks;
 
-use HejChris\Location\Current\Renderer;
+use HejChris\HejLocation\Current\Renderer;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -45,7 +45,7 @@ final class Current_Element extends \Bricks\Element {
 	 *
 	 * @var string[]
 	 */
-	public $scripts = array( 'hejLocationCurrentInit' );
+	public $scripts = array( 'hejlocationCurrentInit' );
 
 	/**
 	 * Label.

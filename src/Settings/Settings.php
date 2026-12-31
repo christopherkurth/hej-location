@@ -2,20 +2,20 @@
 /**
  * Site settings.
  *
- * @package HejChris\Location
+ * @package HejChris\HejLocation
  */
 
 declare(strict_types=1);
 
-namespace HejChris\Location\Settings;
+namespace HejChris\HejLocation\Settings;
 
-use HejChris\Location\Current\Network;
-use HejChris\Location\Location\Precision;
+use HejChris\HejLocation\Current\Network;
+use HejChris\HejLocation\Location\Precision;
 
 defined( 'ABSPATH' ) || exit;
 
 /**
- * Reads, defaults and sanitizes the option hej_location_settings.
+ * Reads, defaults and sanitizes the option hejlocation_settings.
  *
  * One option per site. Every reader goes through get(), so a missing or
  * partial option always falls back to the defaults.
@@ -29,7 +29,7 @@ final class Settings {
 	 *
 	 * @var string
 	 */
-	public const string OPTION = 'hej_location_settings';
+	public const string OPTION = 'hejlocation_settings';
 
 	/**
 	 * Name formats offered on the settings page.
@@ -42,7 +42,7 @@ final class Settings {
 	 * Post types left out of the offered list by default.
 	 *
 	 * Public post types that are not content a location belongs to. Removed
-	 * before the filter hej_location_available_post_types, so a site can add
+	 * before the filter hejlocation_available_post_types, so a site can add
 	 * them back (unlike attachment, which is always removed).
 	 *
 	 * - bricks_template: Bricks Builder templates (registered as public so
@@ -146,7 +146,7 @@ final class Settings {
 		 *
 		 * @param array $defaults Default settings.
 		 */
-		$filtered = apply_filters( 'hej_location_default_settings', $defaults );
+		$filtered = apply_filters( 'hejlocation_default_settings', $defaults );
 
 		return is_array( $filtered ) ? self::normalize( $filtered, $defaults ) : $defaults;
 	}
@@ -190,7 +190,7 @@ final class Settings {
 		 *
 		 * @param string[] $post_types Post type names.
 		 */
-		$filtered = apply_filters( 'hej_location_post_types', $post_types );
+		$filtered = apply_filters( 'hejlocation_post_types', $post_types );
 
 		if ( ! is_array( $filtered ) ) {
 			return $post_types;
@@ -309,7 +309,7 @@ final class Settings {
 		 *
 		 * @param string[] $post_types Post type names.
 		 */
-		$filtered = apply_filters( 'hej_location_available_post_types', $post_types );
+		$filtered = apply_filters( 'hejlocation_available_post_types', $post_types );
 
 		if ( ! is_array( $filtered ) ) {
 			$filtered = $post_types;

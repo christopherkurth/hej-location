@@ -2,12 +2,12 @@
 /**
  * Map region.
  *
- * @package HejChris\Location
+ * @package HejChris\HejLocation
  */
 
 declare(strict_types=1);
 
-namespace HejChris\Location\Map;
+namespace HejChris\HejLocation\Map;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -206,7 +206,7 @@ final class Region {
 		 *
 		 * @param array $continents Frames.
 		 */
-		$filtered = apply_filters( 'hej_location_map_continents', self::CONTINENTS );
+		$filtered = apply_filters( 'hejlocation_map_continents', self::CONTINENTS );
 
 		if ( ! is_array( $filtered ) ) {
 			return self::CONTINENTS;

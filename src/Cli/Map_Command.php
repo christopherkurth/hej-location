@@ -2,19 +2,19 @@
 /**
  * WP-CLI: wp hej-location map.
  *
- * @package HejChris\Location
+ * @package HejChris\HejLocation
  */
 
 declare(strict_types=1);
 
-namespace HejChris\Location\Cli;
+namespace HejChris\HejLocation\Cli;
 
-use HejChris\Location\Cleanup\Caches;
-use HejChris\Location\Location\Precision;
-use HejChris\Location\Map\Map_Data;
-use HejChris\Location\Map\Points;
-use HejChris\Location\Map\Region;
-use HejChris\Location\Map\Renderer;
+use HejChris\HejLocation\Cleanup\Caches;
+use HejChris\HejLocation\Location\Precision;
+use HejChris\HejLocation\Map\Map_Data;
+use HejChris\HejLocation\Map\Points;
+use HejChris\HejLocation\Map\Region;
+use HejChris\HejLocation\Map\Renderer;
 use WP_CLI;
 
 defined( 'ABSPATH' ) || exit;
@@ -59,7 +59,7 @@ final class Map_Command {
 	 *
 	 * [--[no-]borders]
 	 * : Draw country borders (default): a gap of one dot where dots are at most 30 km apart, else
-	 * darker dots along the border (filter hej_location_map_border_style). --no-borders draws without.
+	 * darker dots along the border (filter hejlocation_map_border_style). --no-borders draws without.
 	 *
 	 * [--land=<color>]
 	 * : Land colour (hex, rgb(), hsl(), var(--name)).
@@ -154,7 +154,7 @@ final class Map_Command {
 		);
 
 		if ( isset( $assoc_args['output'] ) && is_string( $assoc_args['output'] ) && '' !== $assoc_args['output'] ) {
-			$figure = str_replace( '__HEJ_MAP_UID__', 'hej-location-map-1', $result['svg'] );
+			$figure = str_replace( '__HEJLOCATION_MAP_UID__', 'hej-location-map-1', $result['svg'] );
 			$markup = str_ends_with( strtolower( $assoc_args['output'] ), '.svg' ) ? $this->svg_only( $figure ) : $this->standalone( $figure );
 
 			if ( false === file_put_contents( $assoc_args['output'], $markup ) ) { // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_file_put_contents -- CLI output file chosen by the user.
@@ -203,15 +203,15 @@ final class Map_Command {
 
 		$info  = Map_Data::info();
 		$items = array(
-			'revision'          => (string) Points::revision(),
-			'locations cache'   => $cached ? 'current' : 'rebuilt now',
-			'location groups'   => (string) count( $rows ),
-			'posts'             => (string) $posts,
-			'country only'      => (string) $country,
-			'query ms'          => (string) (int) round( $time * 1000 ),
-			'map cache'         => implode( ', ', $maps ),
-			'map data'          => sprintf( 'Natural Earth %s, %d x %d at %s°, %d countries', $info['version'], $info['width'], $info['height'], $info['resolution'], count( $info['countries'] ) ),
-			'raster file bytes' => (string) ( is_readable( HEJ_LOCATION_PATH . 'data/' . $info['file'] ) ? (int) filesize( HEJ_LOCATION_PATH . 'data/' . $info['file'] ) : 0 ),
+			'revision'        => (string) Points::revision(),
+			'locations cache' => $cached ? 'current' : 'rebuilt now',
+			'location groups' => (string) count( $rows ),
+			'posts'           => (string) $posts,
+			'country only'    => (string) $country,
+			'query ms'        => (string) (int) round( $time * 1000 ),
+			'map cache'       => implode( ', ', $maps ),
+			'map data'        => sprintf( 'Natural Earth %s, %d x %d at %s°, %d countries', $info['version'], $info['width'], $info['height'], $info['resolution'], count( $info['countries'] ) ),
+			'map file bytes'  => (string) ( is_readable( HEJLOCATION_PATH . 'data/' . $info['file'] ) ? (int) filesize( HEJLOCATION_PATH . 'data/' . $info['file'] ) : 0 ),
 		);
 
 		$list = array();
@@ -254,8 +254,8 @@ final class Map_Command {
 	 * @return string
 	 */
 	private function standalone( string $markup ): string {
-		$css = file_get_contents( HEJ_LOCATION_PATH . 'assets/css/map.css' ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- Local file of this plugin.
-		$js  = file_get_contents( HEJ_LOCATION_PATH . 'assets/js/map.js' ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- Local file of this plugin.
+		$css = file_get_contents( HEJLOCATION_PATH . 'assets/css/map.css' ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- Local file of this plugin.
+		$js  = file_get_contents( HEJLOCATION_PATH . 'assets/js/map.js' ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- Local file of this plugin.
 
 		return "<!DOCTYPE html>\n<html lang=\"" . esc_attr( str_replace( '_', '-', get_locale() ) ) . '"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>HEJ Location map</title>'
 			. '<style>body{font-family:system-ui,sans-serif;max-width:960px;margin:2rem auto;padding:0 1rem}' . ( is_string( $css ) ? $css : '' ) . '</style></head><body>'

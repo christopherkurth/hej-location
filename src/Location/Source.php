@@ -2,12 +2,12 @@
 /**
  * Source enum.
  *
- * @package HejChris\Location
+ * @package HejChris\HejLocation
  */
 
 declare(strict_types=1);
 
-namespace HejChris\Location\Location;
+namespace HejChris\HejLocation\Location;
 
 defined( 'ABSPATH' ) || exit;
 

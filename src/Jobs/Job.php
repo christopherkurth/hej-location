@@ -2,12 +2,12 @@
 /**
  * Job interface.
  *
- * @package HejChris\Location
+ * @package HejChris\HejLocation
  */
 
 declare(strict_types=1);
 
-namespace HejChris\Location\Jobs;
+namespace HejChris\HejLocation\Jobs;
 
 use RuntimeException;
 

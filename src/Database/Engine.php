@@ -2,12 +2,12 @@
 /**
  * Database engine check for the place database.
  *
- * @package HejChris\Location
+ * @package HejChris\HejLocation
  */
 
 declare(strict_types=1);
 
-namespace HejChris\Location\Database;
+namespace HejChris\HejLocation\Database;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -72,7 +72,7 @@ final class Engine {
 		 *
 		 * @param bool $supported Whether the place database is available.
 		 */
-		$filtered = apply_filters( 'hej_location_place_database_supported', $supported );
+		$filtered = apply_filters( 'hejlocation_place_database_supported', $supported );
 
 		return $supported && true === $filtered;
 	}

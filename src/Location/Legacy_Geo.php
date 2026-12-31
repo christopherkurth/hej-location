@@ -2,18 +2,18 @@
 /**
  * Geodata written by other code.
  *
- * @package HejChris\Location
+ * @package HejChris\HejLocation
  */
 
 declare(strict_types=1);
 
-namespace HejChris\Location\Location;
+namespace HejChris\HejLocation\Location;
 
-use HejChris\Location\Meta\Meta_Registry;
-use HejChris\Location\Places\Formatter;
-use HejChris\Location\Places\Language;
-use HejChris\Location\Places\Providers;
-use HejChris\Location\Settings\Settings;
+use HejChris\HejLocation\Meta\Meta_Registry;
+use HejChris\HejLocation\Places\Formatter;
+use HejChris\HejLocation\Places\Language;
+use HejChris\HejLocation\Places\Providers;
+use HejChris\HejLocation\Settings\Settings;
 use InvalidArgumentException;
 
 defined( 'ABSPATH' ) || exit;
@@ -23,7 +23,7 @@ defined( 'ABSPATH' ) || exit;
  *
  * Other code (HEJ Microblog, Simple Location) may have written Geodata
  * before HEJ Location was enabled. Such posts have geo_* but no
- * _hej_location_exact. The rules here are the one definition used by the
+ * _hejlocation_exact. The rules here are the one definition used by the
  * editor (REST "legacy" block) and by "wp hej-location adopt":
  *
  * - coordinates are taken as exact (the storage precision still rounds them),

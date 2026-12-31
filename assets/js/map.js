@@ -11,7 +11,7 @@
  * dot, also on a page served from a cache; once its period is over it
  * disappears. No dependencies.
  *
- * window.hejLocationMapInit() sets up maps that are not set up yet; page
+ * window.hejlocationMapInit() sets up maps that are not set up yet; page
  * builders (Bricks) call it after rendering an element again.
  */
 ( function () {
@@ -552,12 +552,12 @@
 	 *
 	 * @param {Element|Document} [root] Where to look; the document if omitted.
 	 */
-	window.hejLocationMapInit = function ( root ) {
+	window.hejlocationMapInit = function ( root ) {
 		Array.prototype.forEach.call(
 			( root || document ).querySelectorAll( '[data-hej-location-map]' ),
 			init
 		);
 	};
 
-	window.hejLocationMapInit();
+	window.hejlocationMapInit();
 } )();

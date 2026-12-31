@@ -2,17 +2,17 @@
 /**
  * Builds current locations.
  *
- * @package HejChris\Location
+ * @package HejChris\HejLocation
  */
 
 declare(strict_types=1);
 
-namespace HejChris\Location\Current;
+namespace HejChris\HejLocation\Current;
 
-use HejChris\Location\Location\Location;
-use HejChris\Location\Location\Name_Origin;
-use HejChris\Location\Location\Precision;
-use HejChris\Location\Places\Providers;
+use HejChris\HejLocation\Location\Location;
+use HejChris\HejLocation\Location\Name_Origin;
+use HejChris\HejLocation\Location\Precision;
+use HejChris\HejLocation\Places\Providers;
 use WP_Post;
 
 defined( 'ABSPATH' ) || exit;

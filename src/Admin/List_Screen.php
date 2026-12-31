@@ -2,14 +2,14 @@
 /**
  * Post list screen check.
  *
- * @package HejChris\Location
+ * @package HejChris\HejLocation
  */
 
 declare(strict_types=1);
 
-namespace HejChris\Location\Admin;
+namespace HejChris\HejLocation\Admin;
 
-use HejChris\Location\Settings\Settings;
+use HejChris\HejLocation\Settings\Settings;
 
 defined( 'ABSPATH' ) || exit;
 

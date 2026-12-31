@@ -2,24 +2,26 @@
 /**
  * Entries in the dashboard widget "At a Glance".
  *
- * @package HejChris\Location
+ * @package HejChris\HejLocation
  */
 
 declare(strict_types=1);
 
-namespace HejChris\Location\Admin;
+namespace HejChris\HejLocation\Admin;
 
-use HejChris\Location\Settings\Settings;
-use HejChris\Location\Settings\Settings_Page;
-use HejChris\Location\Stats\Statistics;
+use HejChris\HejLocation\Location\Visibility;
+use HejChris\HejLocation\Settings\Settings;
+use HejChris\HejLocation\Settings\Settings_Page;
+use HejChris\HejLocation\Stats\Statistics;
 
 defined( 'ABSPATH' ) || exit;
 
 /**
  * Adds "8 posts with a location" and "4 countries" to core's "At a Glance".
  *
- * Only the sums of public and private locations, never a place name: every
- * user with edit_posts sees the widget. Linked to the tab Statistics only
+ * Only sums, never a place name: every user with edit_posts sees the widget.
+ * Private locations count only for users who may edit the posts of others
+ * (Visibility::can_list_private()). Linked to the tab Statistics only
  * for users who may open it.
  */
 final class Glance {
@@ -79,9 +81,14 @@ final class Glance {
 			return $items;
 		}
 
+		// Private locations of others only count for those who may edit their
+		// posts: a difference between the figure and the public posts would
+		// tell everyone else that there are some.
+		$types      = $this->settings->enabled_post_types();
+		$with       = array_values( array_filter( $types, array( Visibility::class, 'can_list_private' ) ) );
 		$statistics = new Statistics( $this->settings );
-		$located    = $statistics->located();
-		$countries  = $statistics->country_count();
+		$located    = $statistics->located( $with );
+		$countries  = $statistics->country_count( count( $with ) === count( $types ) );
 		$link       = current_user_can( Settings_Page::CAPABILITY ) ? Settings_Page::url( 'stats' ) : '';
 
 		$items[] = self::item(

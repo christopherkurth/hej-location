@@ -2,15 +2,15 @@
 /**
  * REST endpoint for the GPS data of images.
  *
- * @package HejChris\Location
+ * @package HejChris\HejLocation
  */
 
 declare(strict_types=1);
 
-namespace HejChris\Location\Rest;
+namespace HejChris\HejLocation\Rest;
 
-use HejChris\Location\Media\Attachment_Gps;
-use HejChris\Location\Media\Post_Images;
+use HejChris\HejLocation\Media\Attachment_Gps;
+use HejChris\HejLocation\Media\Post_Images;
 use WP_REST_Request;
 use WP_REST_Response;
 use WP_REST_Server;

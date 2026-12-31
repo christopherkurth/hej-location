@@ -2,18 +2,18 @@
 /**
  * Personal data export.
  *
- * @package HejChris\Location
+ * @package HejChris\HejLocation
  */
 
 declare(strict_types=1);
 
-namespace HejChris\Location\Privacy;
+namespace HejChris\HejLocation\Privacy;
 
-use HejChris\Location\Current\Network;
-use HejChris\Location\Current\Resolver;
-use HejChris\Location\Current\Store;
-use HejChris\Location\Meta\Meta_Registry;
-use HejChris\Location\Settings\Settings;
+use HejChris\HejLocation\Current\Network;
+use HejChris\HejLocation\Current\Resolver;
+use HejChris\HejLocation\Current\Store;
+use HejChris\HejLocation\Meta\Meta_Registry;
+use HejChris\HejLocation\Settings\Settings;
 use WP_Query;
 use WP_User;
 

@@ -4,7 +4,7 @@
  *
  * Symbols only, never executed: HEJ Microblog is no dependency.
  *
- * @package HejChris\Location
+ * @package HejChris\HejLocation
  */
 
 /**

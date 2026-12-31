@@ -2,30 +2,31 @@
 /**
  * Uninstall routine.
  *
- * @package HejChris\Location
+ * @package HejChris\HejLocation
  */
 
 declare(strict_types=1);
 
-namespace HejChris\Location\Uninstall;
+namespace HejChris\HejLocation\Uninstall;
 
-use HejChris\Location\Admin\Database_Notice;
-use HejChris\Location\Cleanup\Caches;
-use HejChris\Location\Cleanup\Duplicates_Job;
-use HejChris\Location\Cleanup\Null_Island_Job;
-use HejChris\Location\Current\Resolver;
-use HejChris\Location\Current\Store;
-use HejChris\Location\Database\Import_Job;
-use HejChris\Location\Database\Schema;
-use HejChris\Location\Database\Status;
-use HejChris\Location\Database\Temp_Dir;
-use HejChris\Location\Jobs\Job_Runner;
-use HejChris\Location\Map\Points;
-use HejChris\Location\Meta\Meta_Registry;
-use HejChris\Location\Names\Recalculate_Job;
-use HejChris\Location\Plugin;
-use HejChris\Location\Settings\Settings;
-use HejChris\Location\Stats\Statistics;
+use HejChris\HejLocation\Admin\Database_Notice;
+use HejChris\HejLocation\Cleanup\Caches;
+use HejChris\HejLocation\Cleanup\Duplicates_Job;
+use HejChris\HejLocation\Cleanup\Null_Island_Job;
+use HejChris\HejLocation\Current\Resolver;
+use HejChris\HejLocation\Current\Store;
+use HejChris\HejLocation\Database\Failure;
+use HejChris\HejLocation\Database\Import_Job;
+use HejChris\HejLocation\Database\Schema;
+use HejChris\HejLocation\Database\Status;
+use HejChris\HejLocation\Database\Temp_Dir;
+use HejChris\HejLocation\Jobs\Job_Runner;
+use HejChris\HejLocation\Map\Points;
+use HejChris\HejLocation\Meta\Meta_Registry;
+use HejChris\HejLocation\Names\Recalculate_Job;
+use HejChris\HejLocation\Plugin;
+use HejChris\HejLocation\Settings\Settings;
+use HejChris\HejLocation\Stats\Statistics;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -35,11 +36,11 @@ defined( 'ABSPATH' ) || exit;
  * Per site, always: the settings, the version option, the current location
  * and its cached name, the map revision, the map caches, the statistics
  * and the states of the cleanup jobs.
- * Per site, always: the GPS cache of attachments (_hej_location_gps), which
+ * Per site, always: the GPS cache of attachments (_hejlocation_gps), which
  * is only a copy of what the image files hold.
  * Per site, only if "delete_data" is set there: all location meta.
  * The Geodata fields (geo_*) are shared with other plugins, so they are only
- * removed from posts that also have _hej_location_exact.
+ * removed from posts that also have _hejlocation_exact.
  *
  * Network-wide, always, once after all sites: the place database (tables,
  * status, job state, temporary folder). It is only a lookup copy of
@@ -130,10 +131,10 @@ final class Uninstaller {
 		$geo_keys     = Meta_Registry::geo_keys();
 		$placeholders = implode( ', ', array_fill( 0, count( $geo_keys ), '%s' ) );
 
-		// 1. geo_* only where _hej_location_exact exists, so Geodata of other
+		// 1. geo_* only where _hejlocation_exact exists, so Geodata of other
 		// plugins (e.g. HEJ Microblog) stays. A self-join, because MySQL does
 		// not allow a subquery on the table a DELETE removes rows from.
-		// Must run before step 2, which removes the _hej_location_exact marker.
+		// Must run before step 2, which removes the _hejlocation_exact marker.
 		// phpcs:disable WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare, WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber -- $placeholders holds one %s per key, filled by the spread arguments.
 		$wpdb->query( // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- One-time bulk delete on uninstall; caches are flushed below.
 			$wpdb->prepare(
@@ -174,9 +175,10 @@ final class Uninstaller {
 		Temp_Dir::remove();
 		Schema::drop_all();
 		Status::delete();
+		Failure::clear();
 		delete_site_option( Job_Runner::STATE_PREFIX . Import_Job::ID );
 		delete_site_transient( Job_Runner::LOCK_PREFIX . Import_Job::ID );
-		delete_site_transient( 'hej_location_db_upgrade_lock' );
+		delete_site_transient( 'hejlocation_db_upgrade_lock' );
 		delete_site_transient( Schema::SIZE_CACHE );
 
 		// User meta is network-wide, so once here and not per site.
@@ -187,6 +189,6 @@ final class Uninstaller {
 		 *
 		 * @since 0.1.0
 		 */
-		do_action( 'hej_location_uninstalled' );
+		do_action( 'hejlocation_uninstalled' );
 	}
 }

@@ -5,7 +5,7 @@
  * Loaded by WordPress only when the plugin is deleted. Loads the autoloader
  * without the main plugin file, so no hooks are registered.
  *
- * @package HejChris\Location
+ * @package HejChris\HejLocation
  */
 
 declare(strict_types=1);
@@ -17,6 +17,6 @@ defined( 'WP_UNINSTALL_PLUGIN' ) || exit;
 
 require_once __DIR__ . '/src/Autoloader.php';
 
-\HejChris\Location\Autoloader::register();
+\HejChris\HejLocation\Autoloader::register();
 
-\HejChris\Location\Uninstall\Uninstaller::run();
+\HejChris\HejLocation\Uninstall\Uninstaller::run();

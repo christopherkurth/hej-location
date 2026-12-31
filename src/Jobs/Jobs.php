@@ -2,17 +2,17 @@
 /**
  * Job registry.
  *
- * @package HejChris\Location
+ * @package HejChris\HejLocation
  */
 
 declare(strict_types=1);
 
-namespace HejChris\Location\Jobs;
+namespace HejChris\HejLocation\Jobs;
 
-use HejChris\Location\Cleanup\Duplicates_Job;
-use HejChris\Location\Cleanup\Null_Island_Job;
-use HejChris\Location\Database\Import_Job;
-use HejChris\Location\Names\Recalculate_Job;
+use HejChris\HejLocation\Cleanup\Duplicates_Job;
+use HejChris\HejLocation\Cleanup\Null_Island_Job;
+use HejChris\HejLocation\Database\Import_Job;
+use HejChris\HejLocation\Names\Recalculate_Job;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -41,7 +41,7 @@ final class Jobs {
 		 *
 		 * @param array<string, Job> $jobs Jobs keyed by ID.
 		 */
-		$filtered = apply_filters( 'hej_location_jobs', $jobs );
+		$filtered = apply_filters( 'hejlocation_jobs', $jobs );
 
 		if ( ! is_array( $filtered ) ) {
 			return $jobs;

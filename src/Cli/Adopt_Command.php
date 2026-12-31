@@ -2,16 +2,16 @@
 /**
  * WP-CLI: wp hej-location adopt.
  *
- * @package HejChris\Location
+ * @package HejChris\HejLocation
  */
 
 declare(strict_types=1);
 
-namespace HejChris\Location\Cli;
+namespace HejChris\HejLocation\Cli;
 
-use HejChris\Location\Location\Legacy_Geo;
-use HejChris\Location\Meta\Meta_Registry;
-use HejChris\Location\Settings\Settings;
+use HejChris\HejLocation\Location\Legacy_Geo;
+use HejChris\HejLocation\Meta\Meta_Registry;
+use HejChris\HejLocation\Settings\Settings;
 use WP_CLI;
 
 defined( 'ABSPATH' ) || exit;
@@ -138,7 +138,7 @@ final class Adopt_Command {
 	}
 
 	/**
-	 * Posts with geo_latitude or geo_longitude but without _hej_location_exact.
+	 * Posts with geo_latitude or geo_longitude but without _hejlocation_exact.
 	 *
 	 * @param string[] $post_types Post types.
 	 * @param int      $after_id   Return only IDs above this one.

@@ -2,23 +2,23 @@
 /**
  * WP-CLI: wp hej-location current.
  *
- * @package HejChris\Location
+ * @package HejChris\HejLocation
  */
 
 declare(strict_types=1);
 
-namespace HejChris\Location\Cli;
+namespace HejChris\HejLocation\Cli;
 
-use HejChris\Location\Current\Builder;
-use HejChris\Location\Current\Current_Source;
-use HejChris\Location\Current\Editor_State;
-use HejChris\Location\Current\Public_State;
-use HejChris\Location\Current\Store;
-use HejChris\Location\Location\Location_Input;
-use HejChris\Location\Location\Name_Origin;
-use HejChris\Location\Location\Precision;
-use HejChris\Location\Places\Language;
-use HejChris\Location\Places\Providers;
+use HejChris\HejLocation\Current\Builder;
+use HejChris\HejLocation\Current\Current_Source;
+use HejChris\HejLocation\Current\Editor_State;
+use HejChris\HejLocation\Current\Public_State;
+use HejChris\HejLocation\Current\Store;
+use HejChris\HejLocation\Location\Location_Input;
+use HejChris\HejLocation\Location\Name_Origin;
+use HejChris\HejLocation\Location\Precision;
+use HejChris\HejLocation\Places\Language;
+use HejChris\HejLocation\Places\Providers;
 use InvalidArgumentException;
 use WP_CLI;
 

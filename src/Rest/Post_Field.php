@@ -1,17 +1,17 @@
 <?php
 /**
- * REST field hej_location on wp/v2 posts.
+ * REST field hejlocation on wp/v2 posts.
  *
- * @package HejChris\Location
+ * @package HejChris\HejLocation
  */
 
 declare(strict_types=1);
 
-namespace HejChris\Location\Rest;
+namespace HejChris\HejLocation\Rest;
 
-use HejChris\Location\Location\Precision;
-use HejChris\Location\Location\Public_Location;
-use HejChris\Location\Settings\Settings;
+use HejChris\HejLocation\Location\Precision;
+use HejChris\HejLocation\Location\Public_Location;
+use HejChris\HejLocation\Settings\Settings;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -19,7 +19,7 @@ defined( 'ABSPATH' ) || exit;
  * Adds the public location to the wp/v2 responses of enabled post types.
  *
  * The value is Public_Location's package or null, the same in every context:
- * editors get _hej_location_exact only from hej-location/v1, never here.
+ * editors get _hejlocation_exact only from hej-location/v1, never here.
  * Read-only; locations are written through hej-location/v1.
  */
 final class Post_Field {
@@ -29,7 +29,7 @@ final class Post_Field {
 	 *
 	 * @var string
 	 */
-	public const string FIELD = 'hej_location';
+	public const string FIELD = 'hejlocation';
 
 	/**
 	 * Settings.

@@ -2,12 +2,12 @@
 /**
  * Provider registry.
  *
- * @package HejChris\Location
+ * @package HejChris\HejLocation
  */
 
 declare(strict_types=1);
 
-namespace HejChris\Location\Places;
+namespace HejChris\HejLocation\Places;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -28,13 +28,13 @@ final class Providers {
 		/**
 		 * Filters the place providers.
 		 *
-		 * Add an object implementing HejChris\Location\Places\Provider.
+		 * Add an object implementing HejChris\HejLocation\Places\Provider.
 		 *
 		 * @since 0.2.0
 		 *
 		 * @param array<string, Provider> $providers Providers keyed by ID.
 		 */
-		$filtered = apply_filters( 'hej_location_providers', $list );
+		$filtered = apply_filters( 'hejlocation_providers', $list );
 
 		if ( ! is_array( $filtered ) ) {
 			return $list;
@@ -65,7 +65,7 @@ final class Providers {
 		 *
 		 * @param string $id Provider ID.
 		 */
-		$id = apply_filters( 'hej_location_active_provider', GeoNames_Provider::ID );
+		$id = apply_filters( 'hejlocation_active_provider', GeoNames_Provider::ID );
 
 		if ( is_string( $id ) && isset( $all[ $id ] ) ) {
 			return $all[ $id ];

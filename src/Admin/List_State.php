@@ -2,15 +2,15 @@
 /**
  * Location icon in the post list.
  *
- * @package HejChris\Location
+ * @package HejChris\HejLocation
  */
 
 declare(strict_types=1);
 
-namespace HejChris\Location\Admin;
+namespace HejChris\HejLocation\Admin;
 
-use HejChris\Location\Location\Location;
-use HejChris\Location\Location\Repository;
+use HejChris\HejLocation\Location\Location;
+use HejChris\HejLocation\Location\Repository;
 use WP_Post;
 
 defined( 'ABSPATH' ) || exit;
@@ -32,14 +32,14 @@ final class List_State {
 	 *
 	 * @var string
 	 */
-	public const string KEY = 'hej_location';
+	public const string KEY = 'hejlocation';
 
 	/**
 	 * Style handle.
 	 *
 	 * @var string
 	 */
-	public const string STYLE = 'hej-location-list';
+	public const string STYLE = 'hejlocation-list';
 
 	/**
 	 * Outline of the map marker, same shape as the editor icon (src-js/lib/icons.js).
@@ -178,7 +178,7 @@ final class List_State {
 			return;
 		}
 
-		wp_enqueue_style( self::STYLE, HEJ_LOCATION_URL . 'assets/css/list.css', array(), HEJ_LOCATION_VERSION );
+		wp_enqueue_style( self::STYLE, HEJLOCATION_URL . 'assets/css/list.css', array(), HEJLOCATION_VERSION );
 	}
 
 	/**

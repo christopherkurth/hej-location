@@ -2,19 +2,19 @@
 /**
  * Bricks element: dot map.
  *
- * @package HejChris\Location
+ * @package HejChris\HejLocation
  */
 
 declare(strict_types=1);
 
-namespace HejChris\Location\Bricks;
+namespace HejChris\HejLocation\Bricks;
 
-use HejChris\Location\Blocks\Blocks;
-use HejChris\Location\Map\Map_Data;
-use HejChris\Location\Map\Region;
-use HejChris\Location\Map\Renderer;
-use HejChris\Location\Places\Language;
-use HejChris\Location\Settings\Settings;
+use HejChris\HejLocation\Blocks\Blocks;
+use HejChris\HejLocation\Map\Map_Data;
+use HejChris\HejLocation\Map\Region;
+use HejChris\HejLocation\Map\Renderer;
+use HejChris\HejLocation\Places\Language;
+use HejChris\HejLocation\Settings\Settings;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -52,7 +52,7 @@ final class Map_Element extends \Bricks\Element {
 	 *
 	 * @var string[]
 	 */
-	public $scripts = array( 'hejLocationMapInit' );
+	public $scripts = array( 'hejlocationMapInit' );
 
 	/**
 	 * Label.

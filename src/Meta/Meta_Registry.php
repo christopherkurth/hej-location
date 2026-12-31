@@ -2,17 +2,17 @@
 /**
  * Post meta registration.
  *
- * @package HejChris\Location
+ * @package HejChris\HejLocation
  */
 
 declare(strict_types=1);
 
-namespace HejChris\Location\Meta;
+namespace HejChris\HejLocation\Meta;
 
-use HejChris\Location\Location\Name_Origin;
-use HejChris\Location\Location\Precision;
-use HejChris\Location\Location\Source;
-use HejChris\Location\Settings\Settings;
+use HejChris\HejLocation\Location\Name_Origin;
+use HejChris\HejLocation\Location\Precision;
+use HejChris\HejLocation\Location\Source;
+use HejChris\HejLocation\Settings\Settings;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -24,7 +24,7 @@ defined( 'ABSPATH' ) || exit;
  *
  * None of the fields is shown in the REST API. Public locations go out through
  * Location\Public_Location, which reads geo_* at the output precision and
- * never _hej_location_exact.
+ * never _hejlocation_exact.
  */
 final class Meta_Registry {
 
@@ -35,35 +35,35 @@ final class Meta_Registry {
 	 *
 	 * @var string
 	 */
-	public const string EXACT = '_hej_location_exact';
+	public const string EXACT = '_hejlocation_exact';
 
 	/**
 	 * ISO 3166-1 alpha-2 country code.
 	 *
 	 * @var string
 	 */
-	public const string COUNTRY = '_hej_location_country';
+	public const string COUNTRY = '_hejlocation_country';
 
 	/**
 	 * Output precision of the post (a Precision value).
 	 *
 	 * @var string
 	 */
-	public const string PRECISION = '_hej_location_precision';
+	public const string PRECISION = '_hejlocation_precision';
 
 	/**
 	 * Origin of the place name (a Name_Origin value).
 	 *
 	 * @var string
 	 */
-	public const string NAME_ORIGIN = '_hej_location_name_origin';
+	public const string NAME_ORIGIN = '_hejlocation_name_origin';
 
 	/**
 	 * Origin of the coordinates (a Source value).
 	 *
 	 * @var string
 	 */
-	public const string SOURCE = '_hej_location_source';
+	public const string SOURCE = '_hejlocation_source';
 
 	/**
 	 * When the location was taken, ISO 8601 in UTC ("2026-12-21T10:00:00Z").
@@ -73,7 +73,7 @@ final class Meta_Registry {
 	 *
 	 * @var string
 	 */
-	public const string CAPTURED_AT = '_hej_location_captured_at';
+	public const string CAPTURED_AT = '_hejlocation_captured_at';
 
 	/**
 	 * Whether the post location may become the current location of the site.
@@ -84,7 +84,7 @@ final class Meta_Registry {
 	 *
 	 * @var string
 	 */
-	public const string USE_CURRENT = '_hej_location_use_current';
+	public const string USE_CURRENT = '_hejlocation_use_current';
 
 	/**
 	 * User who last saved the location or changed "use as current location"
@@ -96,7 +96,7 @@ final class Meta_Registry {
 	 *
 	 * @var string
 	 */
-	public const string SET_BY = '_hej_location_set_by';
+	public const string SET_BY = '_hejlocation_set_by';
 
 	/**
 	 * Change counter for the block editor (integer, no location data).
@@ -107,7 +107,7 @@ final class Meta_Registry {
 	 *
 	 * @var string
 	 */
-	public const string REV = '_hej_location_rev';
+	public const string REV = '_hejlocation_rev';
 
 	/**
 	 * Cached parts of the place name (place, region, country) at the output
@@ -115,7 +115,7 @@ final class Meta_Registry {
 	 *
 	 * @var string
 	 */
-	public const string PARTS = '_hej_location_parts';
+	public const string PARTS = '_hejlocation_parts';
 
 	/**
 	 * Attachment meta: cached GPS data of the original image file,
@@ -123,7 +123,7 @@ final class Meta_Registry {
 	 *
 	 * @var string
 	 */
-	public const string ATTACHMENT_GPS = '_hej_location_gps';
+	public const string ATTACHMENT_GPS = '_hejlocation_gps';
 
 	/**
 	 * Geodata latitude, in output precision only.
@@ -158,7 +158,7 @@ final class Meta_Registry {
 	 *
 	 * @var string
 	 */
-	public const string OWN_PREFIX = '_hej_location_';
+	public const string OWN_PREFIX = '_hejlocation_';
 
 	/**
 	 * Settings.

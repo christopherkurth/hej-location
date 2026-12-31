@@ -2,14 +2,14 @@
 /**
  * Visibility of a post location (geo_public).
  *
- * @package HejChris\Location
+ * @package HejChris\HejLocation
  */
 
 declare(strict_types=1);
 
-namespace HejChris\Location\Location;
+namespace HejChris\HejLocation\Location;
 
-use HejChris\Location\Meta\Meta_Registry;
+use HejChris\HejLocation\Meta\Meta_Registry;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -113,5 +113,26 @@ final class Visibility {
 			"SUBSTRING( MIN( CASE WHEN {$alias}.meta_key = %s THEN CONCAT( LPAD( {$alias}.meta_id, 20, '0' ), COALESCE( {$alias}.meta_value, '' ) ) END ), 21 )", // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- A table alias given by the calling code.
 			$meta_key
 		);
+	}
+
+	/**
+	 * Whether the current user may learn which posts of others have a private location.
+	 *
+	 * For everything that lists or counts posts without a check per post: who
+	 * may edit the published posts of others sees their locations in the
+	 * editor anyway; everyone else must not find out by filtering or counting.
+	 *
+	 * @param string $post_type Post type.
+	 * @return bool
+	 */
+	public static function can_list_private( string $post_type ): bool {
+		$object = get_post_type_object( $post_type );
+
+		if ( null === $object || ! current_user_can( $object->cap->edit_others_posts ) ) { // phpcs:ignore WordPress.WP.Capabilities.Undetermined -- Capability of the post type object.
+			return false;
+		}
+
+		// Missing on post types without map_meta_cap, which have no such capability.
+		return ! isset( $object->cap->edit_published_posts ) || current_user_can( $object->cap->edit_published_posts ); // phpcs:ignore WordPress.WP.Capabilities.Undetermined -- As above.
 	}
 }

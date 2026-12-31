@@ -2,12 +2,12 @@
 /**
  * Bricks Builder integration.
  *
- * @package HejChris\Location
+ * @package HejChris\HejLocation
  */
 
 declare(strict_types=1);
 
-namespace HejChris\Location\Bricks;
+namespace HejChris\HejLocation\Bricks;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -73,7 +73,7 @@ final class Integration {
 	 */
 	public function register_elements(): void {
 		foreach ( self::ELEMENTS as $name => $class ) {
-			$file = HEJ_LOCATION_PATH . 'src/Bricks/' . substr( $class, (int) strrpos( $class, '\\' ) + 1 ) . '.php';
+			$file = HEJLOCATION_PATH . 'src/Bricks/' . substr( $class, (int) strrpos( $class, '\\' ) + 1 ) . '.php';
 
 			\Bricks\Elements::register_element( $file, $name, $class );
 		}

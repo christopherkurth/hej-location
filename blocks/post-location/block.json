@@ -41,6 +41,6 @@
 			"__experimentalLetterSpacing": true
 		}
 	},
-	"editorScript": "hej-location-blocks",
-	"style": "hej-location-post"
+	"editorScript": "hejlocation-blocks",
+	"style": "hejlocation-post"
 }

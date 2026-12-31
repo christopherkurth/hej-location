@@ -2,12 +2,12 @@
 /**
  * Job step result.
  *
- * @package HejChris\Location
+ * @package HejChris\HejLocation
  */
 
 declare(strict_types=1);
 
-namespace HejChris\Location\Jobs;
+namespace HejChris\HejLocation\Jobs;
 
 defined( 'ABSPATH' ) || exit;
 

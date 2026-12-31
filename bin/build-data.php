@@ -6,19 +6,19 @@
  *
  * Downloads the GeoNames dump files into .cache/geonames/ (once; --refresh
  * downloads again) and writes:
- * - data/places-base.tsv       countries, regions (admin1) and capitals
- * - data/names-cities15000.tsv de/en names of cities >= 15,000 inhabitants
+ * - data/places-base.txt       countries, regions (admin1) and capitals
+ * - data/names-cities15000.txt de/en names of cities >= 15,000 inhabitants
  *                                 where they differ from the standard name
  * - data/data-info.json           data date, row counts, checksums
  *
  * This file is not part of the release ZIP (.distignore, .gitattributes).
  *
- * @package HejChris\Location
+ * @package HejChris\HejLocation
  */
 
 declare(strict_types=1);
 
-namespace HejChris\Location\Build;
+namespace HejChris\HejLocation\Build;
 
 use RuntimeException;
 
@@ -135,21 +135,21 @@ final class Data_Builder {
 			throw new RuntimeException( 'Cannot create ' . $data_dir );
 		}
 
-		$base_rows  = $this->write_base( $data_dir . '/places-base.tsv' );
-		$names_rows = $this->write_names( $data_dir . '/names-cities15000.tsv' );
+		$base_rows  = $this->write_base( $data_dir . '/places-base.txt' );
+		$names_rows = $this->write_names( $data_dir . '/names-cities15000.txt' );
 
 		$info = array(
 			'source'        => 'GeoNames (https://www.geonames.org/), CC BY 4.0',
 			'geonames_date' => gmdate( 'Y-m-d', max( $dates ) ),
 			'built_at'      => gmdate( 'Y-m-d\TH:i:s\Z' ),
 			'files'         => array(
-				'places-base.tsv'       => array(
+				'places-base.txt'       => array(
 					'rows'   => $base_rows,
-					'sha256' => hash_file( 'sha256', $data_dir . '/places-base.tsv' ),
+					'sha256' => hash_file( 'sha256', $data_dir . '/places-base.txt' ),
 				),
-				'names-cities15000.tsv' => array(
+				'names-cities15000.txt' => array(
 					'rows'   => $names_rows,
-					'sha256' => hash_file( 'sha256', $data_dir . '/names-cities15000.tsv' ),
+					'sha256' => hash_file( 'sha256', $data_dir . '/names-cities15000.txt' ),
 				),
 			),
 		);
@@ -482,7 +482,7 @@ final class Data_Builder {
 	}
 
 	/**
-	 * Writes places-base.tsv.
+	 * Writes places-base.txt.
 	 *
 	 * Columns: geoname_id, type, country_code, admin1_code, latitude,
 	 * longitude, population, feature_code, name, name_de, name_en.
@@ -525,7 +525,7 @@ final class Data_Builder {
 	}
 
 	/**
-	 * Writes names-cities15000.tsv (geoname_id, lang, name).
+	 * Writes names-cities15000.txt (geoname_id, lang, name).
 	 *
 	 * Base places are skipped: their names are in the base file already.
 	 *
@@ -587,8 +587,8 @@ final class Data_Builder {
 	private function report( string $data_dir, int $base_rows, int $names_rows ): void {
 		$total = 0;
 		foreach ( array(
-			'places-base.tsv'       => $base_rows,
-			'names-cities15000.tsv' => $names_rows,
+			'places-base.txt'       => $base_rows,
+			'names-cities15000.txt' => $names_rows,
 		) as $file => $rows ) {
 			$size   = (int) filesize( "$data_dir/$file" );
 			$total += $size;

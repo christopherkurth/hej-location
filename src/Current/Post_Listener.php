@@ -2,18 +2,18 @@
 /**
  * Takes the current location from posts.
  *
- * @package HejChris\Location
+ * @package HejChris\HejLocation
  */
 
 declare(strict_types=1);
 
-namespace HejChris\Location\Current;
+namespace HejChris\HejLocation\Current;
 
-use HejChris\Location\Location\Location;
-use HejChris\Location\Location\Repository;
-use HejChris\Location\Meta\Meta_Registry;
-use HejChris\Location\Meta\Renamed_Fields;
-use HejChris\Location\Settings\Settings;
+use HejChris\HejLocation\Location\Location;
+use HejChris\HejLocation\Location\Repository;
+use HejChris\HejLocation\Meta\Meta_Registry;
+use HejChris\HejLocation\Meta\Renamed_Fields;
+use HejChris\HejLocation\Settings\Settings;
 use WP_Post;
 
 defined( 'ABSPATH' ) || exit;
@@ -69,9 +69,9 @@ final class Post_Listener {
 	public function register(): void {
 		add_action( 'transition_post_status', array( $this, 'on_transition' ), 20, 3 );
 		add_action( 'post_updated', array( $this, 'on_updated' ), 10, 3 );
-		add_action( 'hej_location_location_saved', array( $this, 'on_saved' ), 10, 2 );
-		add_action( 'hej_location_location_deleted', array( $this, 'on_removed' ) );
-		add_action( 'hej_location_use_current_changed', array( $this, 'on_choice' ), 10, 2 );
+		add_action( 'hejlocation_location_saved', array( $this, 'on_saved' ), 10, 2 );
+		add_action( 'hejlocation_location_deleted', array( $this, 'on_removed' ) );
+		add_action( 'hejlocation_use_current_changed', array( $this, 'on_choice' ), 10, 2 );
 		add_action( 'wp_trash_post', array( $this, 'on_removed' ) );
 		add_action( 'before_delete_post', array( $this, 'on_removed' ) );
 		add_action( 'before_delete_post', array( $this, 'on_delete' ) );

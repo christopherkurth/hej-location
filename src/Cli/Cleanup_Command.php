@@ -2,19 +2,19 @@
 /**
  * WP-CLI: wp hej-location cleanup.
  *
- * @package HejChris\Location
+ * @package HejChris\HejLocation
  */
 
 declare(strict_types=1);
 
-namespace HejChris\Location\Cli;
+namespace HejChris\HejLocation\Cli;
 
-use HejChris\Location\Cleanup\Caches;
-use HejChris\Location\Cleanup\Duplicates_Job;
-use HejChris\Location\Cleanup\Null_Island_Job;
-use HejChris\Location\Jobs\Job_Runner;
-use HejChris\Location\Jobs\Jobs;
-use HejChris\Location\Rest\Cleanup_Controller;
+use HejChris\HejLocation\Cleanup\Caches;
+use HejChris\HejLocation\Cleanup\Duplicates_Job;
+use HejChris\HejLocation\Cleanup\Null_Island_Job;
+use HejChris\HejLocation\Jobs\Job_Runner;
+use HejChris\HejLocation\Jobs\Jobs;
+use HejChris\HejLocation\Rest\Cleanup_Controller;
 use RuntimeException;
 use WP_CLI;
 

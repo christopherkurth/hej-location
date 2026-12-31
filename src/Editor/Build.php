@@ -2,12 +2,12 @@
 /**
  * Built script entry points.
  *
- * @package HejChris\Location
+ * @package HejChris\HejLocation
  */
 
 declare(strict_types=1);
 
-namespace HejChris\Location\Editor;
+namespace HejChris\HejLocation\Editor;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -55,7 +55,7 @@ final class Build {
 
 		return array(
 			'dependencies' => $deps,
-			'version'      => is_array( $asset ) && isset( $asset['version'] ) && is_string( $asset['version'] ) ? $asset['version'] : HEJ_LOCATION_VERSION,
+			'version'      => is_array( $asset ) && isset( $asset['version'] ) && is_string( $asset['version'] ) ? $asset['version'] : HEJLOCATION_VERSION,
 		);
 	}
 
@@ -75,7 +75,7 @@ final class Build {
 	 * @return string
 	 */
 	public static function path( string $file ): string {
-		return HEJ_LOCATION_PATH . 'build/' . $file;
+		return HEJLOCATION_PATH . 'build/' . $file;
 	}
 
 	/**
@@ -85,6 +85,6 @@ final class Build {
 	 * @return string
 	 */
 	public static function url( string $file ): string {
-		return HEJ_LOCATION_URL . 'build/' . $file;
+		return HEJLOCATION_URL . 'build/' . $file;
 	}
 }

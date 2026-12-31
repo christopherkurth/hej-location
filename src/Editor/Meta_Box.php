@@ -2,18 +2,18 @@
 /**
  * Classic editor meta box.
  *
- * @package HejChris\Location
+ * @package HejChris\HejLocation
  */
 
 declare(strict_types=1);
 
-namespace HejChris\Location\Editor;
+namespace HejChris\HejLocation\Editor;
 
-use HejChris\Location\Location\Legacy_Geo;
-use HejChris\Location\Location\Location_Input;
-use HejChris\Location\Location\Repository;
-use HejChris\Location\Media\Post_Images;
-use HejChris\Location\Settings\Settings;
+use HejChris\HejLocation\Location\Legacy_Geo;
+use HejChris\HejLocation\Location\Location_Input;
+use HejChris\HejLocation\Location\Repository;
+use HejChris\HejLocation\Media\Post_Images;
+use HejChris\HejLocation\Settings\Settings;
 use InvalidArgumentException;
 use WP_Post;
 
@@ -36,18 +36,18 @@ final class Meta_Box {
 	public const string ID = 'hej-location';
 
 	/**
-	 * Nonce action and field name.
+	 * Name of the nonce field and start of the nonce action.
 	 *
 	 * @var string
 	 */
-	public const string NONCE = 'hej_location_meta_box';
+	public const string NONCE = 'hejlocation_meta_box';
 
 	/**
 	 * Name of the submitted field group.
 	 *
 	 * @var string
 	 */
-	public const string FIELD = 'hej_location';
+	public const string FIELD = 'hejlocation';
 
 	/**
 	 * Settings.
@@ -154,15 +154,23 @@ final class Meta_Box {
 	}
 
 	/**
+	 * Nonce action of one post: a nonce of another post is not accepted.
+	 *
+	 * @param int $post_id Post ID.
+	 * @return string
+	 */
+	public static function nonce_action( int $post_id ): string {
+		return self::NONCE . '_' . $post_id;
+	}
+
+	/**
 	 * Renders the container and the hidden fields.
 	 *
 	 * @param WP_Post $post Post.
 	 * @return void
 	 */
 	public function render( WP_Post $post ): void {
-		unset( $post );
-
-		wp_nonce_field( self::NONCE, self::NONCE );
+		wp_nonce_field( self::nonce_action( $post->ID ), self::NONCE );
 		?>
 		<input type="hidden" name="<?php echo esc_attr( self::FIELD ); ?>[action]" id="hej-location-action" value="keep">
 		<input type="hidden" name="<?php echo esc_attr( self::FIELD ); ?>[data]" id="hej-location-data" value="">
@@ -192,13 +200,20 @@ final class Meta_Box {
 			return;
 		}
 
-		$nonce = isset( $_POST[ self::NONCE ] ) ? sanitize_text_field( wp_unslash( $_POST[ self::NONCE ] ) ) : '';
-
-		if ( '' === $nonce || ! wp_verify_nonce( $nonce, self::NONCE ) ) {
+		// Saved without the meta box (block editor, Quick Edit, code).
+		if ( ! isset( $_POST[ self::NONCE ] ) || ! is_string( $_POST[ self::NONCE ] ) ) {
 			return;
 		}
 
-		if ( ! current_user_can( 'edit_post', $post_id ) || ! $this->settings->is_enabled( $post->post_type ) ) {
+		if ( ! wp_verify_nonce( sanitize_text_field( wp_unslash( $_POST[ self::NONCE ] ) ), self::nonce_action( $post_id ) ) ) {
+			return;
+		}
+
+		if ( ! current_user_can( 'edit_post', $post_id ) ) {
+			return;
+		}
+
+		if ( ! $this->settings->is_enabled( $post->post_type ) ) {
 			return;
 		}
 

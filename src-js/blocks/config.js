@@ -1,5 +1,5 @@
 /**
- * Configuration of the blocks from PHP (window.hejLocationBlocks).
+ * Configuration of the blocks from PHP (window.hejlocationBlocks).
  */
 
 /**
@@ -18,7 +18,7 @@ const config = {
 	continents: [],
 	postTypes: [],
 	currentEnabled: false,
-	...( window.hejLocationBlocks || {} ),
+	...( window.hejlocationBlocks || {} ),
 };
 
 export default config;

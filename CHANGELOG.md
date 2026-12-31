@@ -7,6 +7,62 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.0.4] - 2026-12-31
+
+Second release after the review of the WordPress.org Plugins Team. **Breaking:** the prefix is now
+`hejlocation_`. Existing sites need `bin/migrate-prefix.php` once, in one go with the update; see
+"Update from 1.0.3 or older" in `README.md`. The plugin has no aliases and no code for the old names.
+
+### Security
+
+- Post list: the location filter (with the choices "Public" and "Private") and its query now need the
+  capabilities to edit other people's posts and published posts of the post type. Before, authors
+  and contributors could find out which posts of others have a private location. "At a Glance"
+  counts private locations only for the same users.
+- Classic meta box: the nonce belongs to one post. Nonce, permission and post type are checked one
+  after the other before any data is read.
+
+### Changed
+
+- **Breaking:** new names, same meaning:
+
+  | Up to 1.0.3 | Since 1.0.4 |
+  |---|---|
+  | Hooks, options, site options, transients `hej_location_…` | `hejlocation_…` |
+  | Meta `_hej_location_…` | `_hejlocation_…` |
+  | Tables `{base_prefix}hej_location_…` | `{base_prefix}hejlocation_…` |
+  | Shortcodes `[hej_location_map]`, `[hej_location_current]` | `[hejlocation_map]`, `[hejlocation_current]` |
+  | Functions `hej_location_map()`, `hej_location_schema_place()` | `hejlocation_map()`, `hejlocation_schema_place()` |
+  | REST field `hej_location` in `wp/v2` | `hejlocation` |
+  | Namespace `HejChris\Location` | `HejChris\HejLocation` |
+  | Constants `HEJ_LOCATION_…` | `HEJLOCATION_…` |
+  | JavaScript globals `hejLocation…` | `hejlocation…` |
+  | Script and style handles `hej-location-…` | `hejlocation-…` |
+
+  Unchanged: slug, text domain, REST namespace, WP-CLI command, block names, CSS classes, Bricks
+  elements and dynamic tags `{hej_location…}`, `geo_*`.
+- The functions of the plugin are no longer wrapped in `function_exists()`.
+- Bundled data only as `.json` and `.txt`: `map-countries.json` (run-length encoded, checked when it is
+  read) instead of `map-countries.raster`; `places-base.txt` and `names-cities15000.txt` instead of
+  `.tsv`. Same content.
+- `CHANGELOG.md` is no longer in the release ZIP; `readme.txt` has the short version.
+
+### Fixed
+
+- Place database: the index `lang_search` is shorter (`search_key(180)`), so the tables can also be
+  created where an index may have only 767 bytes. Search results do not change.
+- The schema version is stored only after both tables and all columns were checked. If the database
+  server refuses to create, fill or switch the tables, nothing is printed and nothing is retried on
+  every request: the tab "Place database" shows the message of the database and "Try again", REST and
+  WP-CLI name it too, and existing tables stay as they are.
+
+### Added
+
+- `bin/migrate-prefix.php` (development only, not in the ZIP): moves the data of 1.0.3 and older to
+  the new names. Dry run by default, per site or network, safe to run twice, with a comparison of the
+  figures before and after.
+- Tests `map-data.php`, `list-filter.php`, `schema-failure.php` and `migrate-prefix.php`.
+
 ## [1.0.3] - 2026-12-29
 
 Security release after the review of the WordPress.org Plugins Team. Requires WordPress 6.8. On

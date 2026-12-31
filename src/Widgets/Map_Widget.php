@@ -2,18 +2,18 @@
 /**
  * Classic widget: dot map.
  *
- * @package HejChris\Location
+ * @package HejChris\HejLocation
  */
 
 declare(strict_types=1);
 
-namespace HejChris\Location\Widgets;
+namespace HejChris\HejLocation\Widgets;
 
-use HejChris\Location\Blocks\Blocks;
-use HejChris\Location\Map\Grid;
-use HejChris\Location\Map\Region;
-use HejChris\Location\Map\Renderer;
-use HejChris\Location\Settings\Settings;
+use HejChris\HejLocation\Blocks\Blocks;
+use HejChris\HejLocation\Map\Grid;
+use HejChris\HejLocation\Map\Region;
+use HejChris\HejLocation\Map\Renderer;
+use HejChris\HejLocation\Settings\Settings;
 use WP_Widget;
 
 defined( 'ABSPATH' ) || exit;
@@ -33,7 +33,7 @@ final class Map_Widget extends WP_Widget {
 	 *
 	 * @var string
 	 */
-	public const string ID = 'hej_location_map';
+	public const string ID = 'hejlocation_map';
 
 	/**
 	 * Region types, as in the block.

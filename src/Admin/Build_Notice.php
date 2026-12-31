@@ -2,15 +2,15 @@
 /**
  * Admin notice: JS build missing.
  *
- * @package HejChris\Location
+ * @package HejChris\HejLocation
  */
 
 declare(strict_types=1);
 
-namespace HejChris\Location\Admin;
+namespace HejChris\HejLocation\Admin;
 
-use HejChris\Location\Editor\Build;
-use HejChris\Location\Settings\Settings_Page;
+use HejChris\HejLocation\Editor\Build;
+use HejChris\HejLocation\Settings\Settings_Page;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -71,6 +71,6 @@ final class Build_Notice {
 	 */
 	private static function is_development(): bool {
 		// .git is a file in a worktree, a directory otherwise.
-		return ( defined( 'WP_DEBUG' ) && WP_DEBUG ) || file_exists( HEJ_LOCATION_PATH . '.git' );
+		return ( defined( 'WP_DEBUG' ) && WP_DEBUG ) || file_exists( HEJLOCATION_PATH . '.git' );
 	}
 }

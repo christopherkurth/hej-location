@@ -2,14 +2,14 @@
 /**
  * Place name formatter.
  *
- * @package HejChris\Location
+ * @package HejChris\HejLocation
  */
 
 declare(strict_types=1);
 
-namespace HejChris\Location\Places;
+namespace HejChris\HejLocation\Places;
 
-use HejChris\Location\Settings\Settings;
+use HejChris\HejLocation\Settings\Settings;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -77,7 +77,7 @@ final class Formatter {
 		 * @param Place  $place   Place.
 		 * @param string $format  Name format setting.
 		 */
-		$filtered = apply_filters( 'hej_location_format_address', $address, $place, $format );
+		$filtered = apply_filters( 'hejlocation_format_address', $address, $place, $format );
 
 		return is_string( $filtered ) ? sanitize_text_field( $filtered ) : $address;
 	}

@@ -2,17 +2,17 @@
 /**
  * PSR-4 autoloader.
  *
- * @package HejChris\Location
+ * @package HejChris\HejLocation
  */
 
 declare(strict_types=1);
 
-namespace HejChris\Location;
+namespace HejChris\HejLocation;
 
 defined( 'ABSPATH' ) || exit;
 
 /**
- * Maps the namespace HejChris\Location\ to src/.
+ * Maps the namespace HejChris\HejLocation\ to src/.
  *
  * The release ships without Composer's vendor/ folder, so the plugin brings
  * its own loader. It registers no hooks and defines no constants, so
@@ -25,7 +25,7 @@ final class Autoloader {
 	 *
 	 * @var string
 	 */
-	private const string PREFIX = 'HejChris\\Location\\';
+	private const string PREFIX = 'HejChris\\HejLocation\\';
 
 	/**
 	 * Registers the loader once.

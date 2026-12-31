@@ -3,6 +3,6 @@
  *
  * @type {Object}
  */
-const config = window.hejLocationConfig || {};
+const config = window.hejlocationConfig || {};
 
 export default config;

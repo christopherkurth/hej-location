@@ -2,20 +2,20 @@
 /**
  * REST endpoint for the current location.
  *
- * @package HejChris\Location
+ * @package HejChris\HejLocation
  */
 
 declare(strict_types=1);
 
-namespace HejChris\Location\Rest;
+namespace HejChris\HejLocation\Rest;
 
-use HejChris\Location\Current\Builder;
-use HejChris\Location\Current\Current_Source;
-use HejChris\Location\Current\Editor_State;
-use HejChris\Location\Current\Public_State;
-use HejChris\Location\Current\Store;
-use HejChris\Location\Location\Location_Input;
-use HejChris\Location\Location\Name_Origin;
+use HejChris\HejLocation\Current\Builder;
+use HejChris\HejLocation\Current\Current_Source;
+use HejChris\HejLocation\Current\Editor_State;
+use HejChris\HejLocation\Current\Public_State;
+use HejChris\HejLocation\Current\Store;
+use HejChris\HejLocation\Location\Location_Input;
+use HejChris\HejLocation\Location\Name_Origin;
 use InvalidArgumentException;
 use WP_Error;
 use WP_REST_Request;
@@ -217,6 +217,6 @@ final class Current_Controller {
 	 * @return WP_Error
 	 */
 	private static function disabled(): WP_Error {
-		return new WP_Error( 'hej_location_current_disabled', __( 'The current location is switched off.', 'hej-location' ), array( 'status' => 409 ) );
+		return new WP_Error( 'hejlocation_current_disabled', __( 'The current location is switched off.', 'hej-location' ), array( 'status' => 409 ) );
 	}
 }

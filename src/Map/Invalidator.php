@@ -2,16 +2,16 @@
 /**
  * Keeps the map data fresh.
  *
- * @package HejChris\Location
+ * @package HejChris\HejLocation
  */
 
 declare(strict_types=1);
 
-namespace HejChris\Location\Map;
+namespace HejChris\HejLocation\Map;
 
-use HejChris\Location\Meta\Meta_Registry;
-use HejChris\Location\Meta\Renamed_Fields;
-use HejChris\Location\Settings\Settings;
+use HejChris\HejLocation\Meta\Meta_Registry;
+use HejChris\HejLocation\Meta\Renamed_Fields;
+use HejChris\HejLocation\Settings\Settings;
 use WP_Post;
 
 defined( 'ABSPATH' ) || exit;
@@ -32,9 +32,9 @@ final class Invalidator {
 	 * @return void
 	 */
 	public function register(): void {
-		add_action( 'hej_location_location_saved', array( $this, 'invalidate' ) );
-		add_action( 'hej_location_location_deleted', array( $this, 'invalidate' ) );
-		add_action( 'hej_location_name_updated', array( $this, 'invalidate' ) );
+		add_action( 'hejlocation_location_saved', array( $this, 'invalidate' ) );
+		add_action( 'hejlocation_location_deleted', array( $this, 'invalidate' ) );
+		add_action( 'hejlocation_name_updated', array( $this, 'invalidate' ) );
 		add_action( 'added_post_meta', array( $this, 'on_meta' ), 10, 3 );
 		add_action( 'updated_post_meta', array( $this, 'on_meta' ), 10, 3 );
 		add_action( 'deleted_post_meta', array( $this, 'on_meta' ), 10, 3 );

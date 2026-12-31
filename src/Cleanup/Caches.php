@@ -2,27 +2,27 @@
 /**
  * Cleanup: caches.
  *
- * @package HejChris\Location
+ * @package HejChris\HejLocation
  */
 
 declare(strict_types=1);
 
-namespace HejChris\Location\Cleanup;
+namespace HejChris\HejLocation\Cleanup;
 
-use HejChris\Location\Current\Resolver;
-use HejChris\Location\Location\Public_Location;
-use HejChris\Location\Map\Grid;
-use HejChris\Location\Map\Points;
-use HejChris\Location\Map\Renderer as Map_Renderer;
-use HejChris\Location\Meta\Meta_Registry;
-use HejChris\Location\Stats\Statistics;
+use HejChris\HejLocation\Current\Resolver;
+use HejChris\HejLocation\Location\Public_Location;
+use HejChris\HejLocation\Map\Grid;
+use HejChris\HejLocation\Map\Points;
+use HejChris\HejLocation\Map\Renderer as Map_Renderer;
+use HejChris\HejLocation\Meta\Meta_Registry;
+use HejChris\HejLocation\Stats\Statistics;
 
 defined( 'ABSPATH' ) || exit;
 
 /**
  * Resets every cache of the current site: map points and rendered maps
  * (public and admin), grids, statistics, the name of the current location
- * and the place parts of posts (_hej_location_parts).
+ * and the place parts of posts (_hejlocation_parts).
  *
  * All of them are rebuilt on the next read; nothing here is data. The one
  * place that knows these caches: the uninstaller and WP-CLI use it too.
@@ -69,7 +69,7 @@ final class Caches {
 		 *
 		 * @since 0.8.0
 		 */
-		do_action( 'hej_location_caches_flushed' );
+		do_action( 'hejlocation_caches_flushed' );
 
 		return $counts;
 	}

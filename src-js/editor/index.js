@@ -3,7 +3,7 @@
  *
  * Saving: when the post is saved (not on autosave or preview), the
  * location is written with PUT or DELETE, only if it changed. A change
- * bumps the helper meta _hej_location_rev, so "Save"/"Update" becomes
+ * bumps the helper meta _hejlocation_rev, so "Save"/"Update" becomes
  * active even if nothing else changed.
  */
 import { Notice, Spinner } from '@wordpress/components';

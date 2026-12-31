@@ -2,15 +2,15 @@
 /**
  * Schema.org Place of a post.
  *
- * @package HejChris\Location
+ * @package HejChris\HejLocation
  */
 
 declare(strict_types=1);
 
-namespace HejChris\Location\Schema;
+namespace HejChris\HejLocation\Schema;
 
-use HejChris\Location\Location\Public_Location;
-use HejChris\Location\Settings\Settings;
+use HejChris\HejLocation\Location\Public_Location;
+use HejChris\HejLocation\Settings\Settings;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -19,7 +19,7 @@ defined( 'ABSPATH' ) || exit;
  *
  * HEJ Location prints no JSON-LD of its own: SEOPress gets the Place through
  * Integration\Seopress, every other SEO plugin or theme through
- * hej_location_schema_place(). Null if the setting "schema" is off or the
+ * hejlocation_schema_place(). Null if the setting "schema" is off or the
  * location is not public.
  */
 final class Schema_Place {
@@ -102,14 +102,14 @@ final class Schema_Place {
 		/**
 		 * Filters the Schema.org Place of a post.
 		 *
-		 * Built from hej_location_public_location; return null for none.
+		 * Built from hejlocation_public_location; return null for none.
 		 *
 		 * @since 0.7.0
 		 *
 		 * @param array $place   Place with name, address (PostalAddress) and geo (GeoCoordinates) where known.
 		 * @param int   $post_id Post ID.
 		 */
-		$filtered = apply_filters( 'hej_location_schema_place', $place, $post_id );
+		$filtered = apply_filters( 'hejlocation_schema_place', $place, $post_id );
 
 		return is_array( $filtered ) && array() !== $filtered ? $filtered : null;
 	}

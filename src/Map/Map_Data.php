@@ -2,12 +2,12 @@
 /**
  * Bundled map data.
  *
- * @package HejChris\Location
+ * @package HejChris\HejLocation
  */
 
 declare(strict_types=1);
 
-namespace HejChris\Location\Map;
+namespace HejChris\HejLocation\Map;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -15,10 +15,11 @@ defined( 'ABSPATH' ) || exit;
  * Country raster and country table from data/ (built by bin/build-map.php
  * from Natural Earth).
  *
- * The raster holds one byte per cell of an equal lat/lng grid (0 = sea,
+ * The file is run-length encoded JSON (map-countries.json). Decoded, the
+ * raster holds one byte per cell of an equal lat/lng grid (0 = sea,
  * else a country index). It is read only when a grid has to be computed and
  * kept for the rest of the request. It is never put into the object cache:
- * unpacked it is several megabytes, more than Memcached accepts per item.
+ * decoded it is several megabytes, more than Memcached accepts per item.
  * The derived grids are cached instead (Grid).
  *
  * @phpstan-type Country array{index: int, iso: string, continent: string, name: string, name_de: string, name_en: string, bbox: array{0: float, 1: float, 2: float, 3: float}}
@@ -40,7 +41,7 @@ final class Map_Data {
 	private static ?array $info = null;
 
 	/**
-	 * Unpacked raster, cached per request.
+	 * Decoded raster, cached per request.
 	 *
 	 * @var string|null
 	 */
@@ -63,7 +64,7 @@ final class Map_Data {
 			return self::$info;
 		}
 
-		$path = HEJ_LOCATION_PATH . 'data/' . self::INFO_FILE;
+		$path = HEJLOCATION_PATH . 'data/' . self::INFO_FILE;
 		$raw  = is_readable( $path ) ? file_get_contents( $path ) : false; // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- Local file of this plugin.
 		$json = is_string( $raw ) ? json_decode( $raw, true ) : null;
 		$json = is_array( $json ) ? $json : array();
@@ -108,7 +109,7 @@ final class Map_Data {
 	public static function is_available(): bool {
 		$info = self::info();
 
-		return $info['resolution'] > 0 && $info['width'] > 0 && $info['height'] > 0 && '' !== $info['file'] && is_readable( HEJ_LOCATION_PATH . 'data/' . $info['file'] );
+		return $info['resolution'] > 0 && $info['width'] > 0 && $info['height'] > 0 && '' !== $info['file'] && is_readable( HEJLOCATION_PATH . 'data/' . $info['file'] );
 	}
 
 	/**
@@ -207,7 +208,7 @@ final class Map_Data {
 	}
 
 	/**
-	 * Size of the unpacked raster in bytes (0 while not loaded).
+	 * Size of the decoded raster in bytes (0 while not loaded).
 	 *
 	 * @return int
 	 */
@@ -216,7 +217,7 @@ final class Map_Data {
 	}
 
 	/**
-	 * The unpacked raster, loaded on first use.
+	 * The decoded raster, loaded on first use.
 	 *
 	 * @return string Empty if the data is missing or broken.
 	 */
@@ -232,15 +233,66 @@ final class Map_Data {
 		}
 
 		$info = self::info();
-		// Stored unpacked: WordPress.org allows no compressed files in a
-		// plugin, and the release ZIP packs it to about 70 KB anyway.
-		$raw = file_get_contents( HEJ_LOCATION_PATH . 'data/' . basename( $info['file'] ) ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- Local file of this plugin.
+		$raw  = file_get_contents( HEJLOCATION_PATH . 'data/' . basename( $info['file'] ) ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- Local file of this plugin.
 
-		// A truncated file would shift every row: better no map than a wrong one.
-		if ( is_string( $raw ) && strlen( $raw ) === $info['width'] * $info['height'] ) {
-			self::$raster = $raw;
-		}
+		self::$raster = is_string( $raw ) ? self::decode( $raw, $info['width'], $info['height'], array_keys( $info['countries'] ) ) : '';
 
 		return self::$raster;
+	}
+
+	/**
+	 * Decodes the run-length encoded raster (written by bin/build-map.php).
+	 *
+	 * One array per row, in it value and length alternating. Every row must
+	 * have the full width and only known values: a missing run would shift
+	 * everything after it, and no map is better than a wrong one.
+	 *
+	 * @param string $json    File content.
+	 * @param int    $width   Cells per row.
+	 * @param int    $height  Rows.
+	 * @param int[]  $indexes Known country indexes.
+	 * @return string One byte per cell; empty if anything is wrong.
+	 */
+	public static function decode( string $json, int $width, int $height, array $indexes ): string {
+		$rows = json_decode( $json, true, 3 );
+
+		if ( ! is_array( $rows ) || ! array_is_list( $rows ) || $height < 1 || count( $rows ) !== $height ) {
+			return '';
+		}
+
+		$bytes = array( 0 => "\0" );
+		foreach ( $indexes as $index ) {
+			if ( $index > 0 && $index < 256 ) {
+				$bytes[ $index ] = chr( $index );
+			}
+		}
+
+		$raster = '';
+		foreach ( $rows as $runs ) {
+			if ( ! is_array( $runs ) || ! array_is_list( $runs ) || 0 !== count( $runs ) % 2 ) {
+				return '';
+			}
+
+			$left  = $width;
+			$count = count( $runs );
+			for ( $i = 0; $i < $count; $i += 2 ) {
+				$value  = $runs[ $i ];
+				$length = $runs[ $i + 1 ];
+
+				// Checked before str_repeat(): a wrong length must not fill the memory.
+				if ( ! is_int( $value ) || ! is_int( $length ) || ! isset( $bytes[ $value ] ) || $length < 1 || $length > $left ) {
+					return '';
+				}
+
+				$raster .= str_repeat( $bytes[ $value ], $length );
+				$left   -= $length;
+			}
+
+			if ( 0 !== $left ) {
+				return '';
+			}
+		}
+
+		return $raster;
 	}
 }

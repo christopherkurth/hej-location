@@ -217,7 +217,7 @@ const steps = {
 	// 5. Dashboard: "Update location" and "At a Glance".
 	5: async () => {
 		await admin( 'wp-admin/index.php' );
-		await page.locator( '#hej_location_current' ).waitFor();
+		await page.locator( '#hejlocation_current' ).waitFor();
 		await shot( 5 );
 	},
 

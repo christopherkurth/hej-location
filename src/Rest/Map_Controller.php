@@ -2,14 +2,14 @@
 /**
  * REST endpoint for the live current location on maps.
  *
- * @package HejChris\Location
+ * @package HejChris\HejLocation
  */
 
 declare(strict_types=1);
 
-namespace HejChris\Location\Rest;
+namespace HejChris\HejLocation\Rest;
 
-use HejChris\Location\Map\Renderer;
+use HejChris\HejLocation\Map\Renderer;
 use WP_Error;
 use WP_REST_Request;
 use WP_REST_Response;
@@ -98,7 +98,7 @@ final class Map_Controller {
 		$args = $this->renderer->stored_args( Renderer::CACHE_PREFIX . (string) $request->get_param( 'map' ) );
 
 		if ( null === $args || ! $args['show_current'] ) {
-			return new WP_Error( 'hej_location_unknown_map', __( 'Unknown map.', 'hej-location' ), array( 'status' => 404 ) );
+			return new WP_Error( 'hejlocation_unknown_map', __( 'Unknown map.', 'hej-location' ), array( 'status' => 404 ) );
 		}
 
 		$result  = $this->renderer->cached( $args );

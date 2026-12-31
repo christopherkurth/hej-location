@@ -1,5 +1,5 @@
 /**
- * HEJ Location: dot map ([hej_location_map], hej_location_map()).
+ * HEJ Location: dot map ([hejlocation_map], hejlocation_map()).
  *
  * Colours only through CSS variables. Set them on the map or any parent:
  *   --hej-location-map-land, --hej-location-map-border (dots at a country
